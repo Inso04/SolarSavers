@@ -2,4 +2,4 @@
 
 * Håkon Tveitstøl
 * Ingrid Nymo Søbstad
-* Ine Sofie Lodsby
+* Ine Sofie Lodsby 

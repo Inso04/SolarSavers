@@ -5,4 +5,4 @@
 * Ine Sofie Lodsby 
 * akil Sherif
 * Magnus Hissingby
-* Åsmund Olai Sand-Larsen
+* Åsmund Olai Sand-Larsen :)

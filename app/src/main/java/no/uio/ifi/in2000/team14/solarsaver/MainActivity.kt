@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
             SolarSaverTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Greeting(
-                        name = "Android",
+                        name = "Team 14",
                         modifier = Modifier.padding(innerPadding)
                     )
                 }

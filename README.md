@@ -4,3 +4,4 @@
 * Ingrid Nymo Søbstad
 * Ine Sofie Lodsby 
 * akil Sherif
+* Magnus Hissingby

@@ -3,3 +3,4 @@
 * Håkon Tveitstøl
 * Ingrid Nymo Søbstad
 * Ine Sofie Lodsby 
+* akil Sherif

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 class RadiationDataTest {
 
     @Test
-    fun testRadiationAPIRequest() = runTest {
+    fun testRadiationAPIRequest() = runTest{
 
         // Arrange
         val repo = RadiationRepository()

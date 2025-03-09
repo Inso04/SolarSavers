@@ -12,8 +12,7 @@ data class MetaDataLocation(
 
 @Serializable
 data class LocationInfo(
-    val id: String,
-    val name: String
+    val id: String
 )
 
 @Serializable

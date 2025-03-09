@@ -49,6 +49,8 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.slf4j.simple)
 
+    implementation(libs.ktor.client.auth)
+
     implementation(libs.ktor.server.core)
 
     implementation(libs.ktor.client.logging)

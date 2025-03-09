@@ -5,25 +5,33 @@ import no.uio.ifi.in2000.team14.solarsaver.data.weather.model.ObservationInfo
 
 class WeatherRepository {
 
-    private val datasource = FrostDatasource()
+    private val datasource = FrostDatasource(clientId = "bf9bb916-9b2d-48c1-b521-77040f83b947", clientPassword = "7d4c6c4b-b118-46f0-96ac-c44bf86c0ef5")
 
     suspend fun getCurrentWeatherData(longitude: Double, latitude: Double): List<ObservationInfo>{
 
-        val locationId = datasource.getLocationInfo(longitude, latitude)[0].id
-        val cloudData = datasource.getObservation(locationId, "cloud")
-        val snowData = datasource.getObservation(locationId, "snow")
-        val temperatureData = datasource.getObservation(locationId, "temperature")
+        val locationIdsForCloud = datasource.getLocationInfo(longitude, latitude, "cloud").map{ it.id }
+        //val locationIdsForSnow = datasource.getLocationInfo(longitude, latitude, "snow").map{ it.id }
+        //val locationIdsForTemperature = datasource.getLocationInfo(longitude, latitude, "temperature").map{ it.id }
 
-        return listOf(cloudData[0], snowData[0], temperatureData[0])
+        val cloudData = datasource.getObservation(locationIdsForCloud, "cloud")
+        //val snowData = datasource.getObservation(locationIdsForSnow, "snow")
+        //val temperatureData = datasource.getObservation(locationIdsForTemperature, "temperature")
+
+        return cloudData
     }
 
     suspend fun getHistoricalAverageWeatherData(longitude: Double, latitude: Double, timeframe: String): List<Double>{
 
-        val locationId = datasource.getLocationInfo(longitude, latitude)[0].id
-        val cloudDataAverage = datasource.getObservation(locationId, "cloud", timeframe).map{it.value}.average()
-        val snowDataAverage = datasource.getObservation(locationId, "snow", timeframe).map{it.value}.average()
-        val temperatureDataAverage = datasource.getObservation(locationId, "temperature", timeframe).map{it.value}.average()
+        val locationIdsForCloud = datasource.getLocationInfo(longitude, latitude, "cloud", timeframe).map{ it.id }
+        //val locationIdsForSnow = datasource.getLocationInfo(longitude, latitude, "snow", timeframe).map{ it.id }
+        //val locationIdsForTemperature = datasource.getLocationInfo(longitude, latitude, "temperature", timeframe).map{ it.id }
 
-        return listOf(cloudDataAverage, snowDataAverage, temperatureDataAverage)
+        val cloudDataAverage = datasource.getObservation(locationIdsForCloud, "cloud", timeframe).map{it.value}.average()
+        //val snowDataAverage = datasource.getObservation(locationIdsForSnow, "snow", timeframe).map{it.value}.average()
+        //val temperatureDataAverage = datasource.getObservation(locationIdsForTemperature, "temperature", timeframe).map{it.value}.average()
+
+        return listOf(cloudDataAverage,
+            //snowDataAverage, temperatureDataAverage)
+        )
     }
 }

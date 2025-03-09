@@ -9,6 +9,7 @@ junitVersion = "1.2.1"
 espressoCore = "3.6.1"
 kotlinxCoroutinesTest = "1.10.1"
 kotlinxSerializationJson = "1.8.0"
+ktorClientAuth = "3.0.3"
 ktorClientCioVersion = "3.0.3"
 ktorClientContentNegotiationVersion = "3.0.3"
 ktorClientCore = "3.0.3"
@@ -47,6 +48,7 @@ firebase-crashlytics-buildtools = { group = "com.google.firebase", name = "fireb
 junit-jupiter-v590 = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junitJupiterVersion" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesTest" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktorClientAuth" }
 ktor-client-cio-v303 = { module = "io.ktor:ktor-client-cio", version.ref = "ktorClientCioVersion" }
 ktor-client-content-negotiation-v303 = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktorClientContentNegotiationVersion" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktorClientCore" }

@@ -38,18 +38,25 @@ class FrostDatasource(private val clientId: String, private val clientPassword: 
     }
 
     // Function to get the location-source IDs, which we can use for observation requests
-    suspend fun getLocationInfo(longitude: Double, latitude: Double, element: String, timeframe: String = "now"): List<LocationInfo> {
+    suspend fun getLocationInfo(longitude: Double, latitude: Double, timeframe: String = "now"): List<LocationInfo> {
 
         val urlEncodedTimeframe = timeframe.replace("/", "%2F")
 
-        val elementName = when(element){
-            "temperature" -> "air_temperature"
-            "snow" -> "liquid_water_content_of_surface_snow"
-            "cloud" -> "cloud_area_fraction"
-            else -> return emptyList()
+        val elements = if (timeframe == "now"){
+            listOf(
+                "air_temperature",
+                "cloud_area_fraction",
+                "snow_coverage_type"
+            ).joinToString(separator = "%2C%20")
+        } else {
+            listOf(
+                "mean(air_temperature%20P1M)",
+                "mean(cloud_area_fraction%20P1M)",
+                "mean(snow_coverage_type%20P1M)"
+            ).joinToString(separator = "%2C%20")
         }
 
-        val url = "https://frost.met.no/sources/v0.jsonld?types=SensorSystem&elements=$elementName&geometry=nearest(POINT($longitude%20$latitude))&nearestmaxcount=10&validtime=$urlEncodedTimeframe&fields=id"
+        val url = "https://frost.met.no/sources/v0.jsonld?types=SensorSystem&elements=$elements&geometry=nearest(POINT($longitude%20$latitude))&nearestmaxcount=10&validtime=$urlEncodedTimeframe&fields=id"
 
         return try{
             val serializedResponse: MetaDataLocation = ktorHttpClient.get(url).body()
@@ -60,13 +67,20 @@ class FrostDatasource(private val clientId: String, private val clientPassword: 
         }
     }
 
-    suspend fun getObservation(ids: List<String>, element: String, timeframe: String = "latest"): List<ObservationInfo>{
+    suspend fun getObservations(ids: List<String>, timeframe: String = "latest"): List<ObservationInfo>{
 
-        val elementName = when(element){
-            "temperature" -> "mean(air_temperature P1D)"
-            "snow" -> "mean(liquid_water_content_of_surface_snow P1D)"
-            "cloud" -> "mean(cloud_area_fraction P1D)"
-            else -> return emptyList()
+        val elements = if (timeframe == "latest"){
+            listOf(
+                "air_temperature",
+                "cloud_area_fraction",
+                "snow_coverage_type"
+            ).joinToString(separator = "%2C%20")
+        } else {
+            listOf(
+                "mean(air_temperature%20P1M)",
+                "mean(cloud_area_fraction%20P1M)",
+                "mean(snow_coverage_type%20P1M)"
+            ).joinToString(separator = "%2C%20")
         }
 
         // Make the list of ids into correct format
@@ -76,11 +90,11 @@ class FrostDatasource(private val clientId: String, private val clientPassword: 
         // Make timeframe into correct format as well
         val urlEncodedTimeframe = timeframe.replace("/", "%2F")
 
-        val url = "https://frost.met.no/observations/v0.jsonld?sources=$urlEncodedIds&referencetime=$urlEncodedTimeframe&elements=$elementName"
+        val url = "https://frost.met.no/observations/v0.jsonld?sources=$urlEncodedIds&referencetime=$urlEncodedTimeframe&elements=$elements&fields=referenceTime%2C%20value%2C%20elementId"
 
         return try{
             val serializedResponse: OutputObservation = ktorHttpClient.get(url).body()
-            serializedResponse.data.flatMap { it -> it.observations}
+            serializedResponse.data.flatMap { it.observations }
 
         } catch (e: Exception){
             e.printStackTrace()

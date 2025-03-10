@@ -27,6 +27,7 @@ data class ObservationMetaData(
 
 @Serializable
 data class ObservationInfo(
+    val elementId: String,
     val value: Double
 )
 

@@ -2,9 +2,7 @@ package no.uio.ifi.in2000.team14.solarsaver.data.weather.model
 
 import kotlinx.serialization.Serializable
 
-// TODO: Create serializable data class for weather data
-
-// First, retrieve id for a given location in coordinates
+// These two classes are used to serialize the location-data (sources)
 @Serializable
 data class MetaDataLocation(
     val data: List<LocationInfo>
@@ -15,6 +13,7 @@ data class LocationInfo(
     val id: String
 )
 
+// These three classes are used to serialize the observation-data
 @Serializable
 data class OutputObservation(
     val data: List<ObservationMetaData>

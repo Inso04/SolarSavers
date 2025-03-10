@@ -9,8 +9,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 
 class WeatherDataTest {
 
-    // Test the api-requests, and ensure that the result is a list of size 3,
-    // e.g one value for each of the elements temp, cloud, snow
+    // Test the api-requests for weather-data from Frost
     @Test
     fun test_Frost_API_Request() = runTest {
 
@@ -22,7 +21,10 @@ class WeatherDataTest {
         val lat = 59.221
 
         // Act
+
+        // Averages from current date
         val resultsCurrentDate = repo.getCurrentWeatherData(lon, lat)
+        // Averages from 2022-2025
         val resultsHistoricalAverage = repo.getHistoricalAverageWeatherData(lon, lat,"2022-01-01/2025-01-01")
 
         // Assert
@@ -30,10 +32,8 @@ class WeatherDataTest {
         assertEquals(resultsHistoricalAverage.size, 3)
     }
 
-    // Test the response-values if they are in the correct ranges
-    // Using the actual values from MET-s test-interface with the same input
     @Test
-    fun test_FrostAPI_Response_Values() = runTest {
+    fun test_Frost_API_response_values() = runTest {
 
         // Arrange
         val repo = WeatherRepository()
@@ -44,11 +44,8 @@ class WeatherDataTest {
         val resultsHistoricalAverage = repo.getHistoricalAverageWeatherData(lon, lat, "2022-01-01/2025-01-01")
 
         // Assert
-
-        // The average temperature within these 3 years should be within the range (0, 10) in any place of Norway
         assertTrue(resultsHistoricalAverage[0] > 0 && resultsHistoricalAverage[0] < 10)
 
-        // Add more tests for current dates using repo.getCurrentWeatherData to see
-        // if it matches the actual weather the day you are running the tests.
     }
+    // TODO: Add more specific tests
 }

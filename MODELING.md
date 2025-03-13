@@ -20,6 +20,20 @@ class RadiationRepository {
         - calculateAverage(items) List~Double~
     }
 
+class RadiationOutputs {
+        + Outputs outputs
+    }
+
+class Outputs {
+        + List~MontlyRadiation~ monthly
+    }
+
+class MonthlyRadiation {
+        + Int year
+        + Int month
+        + Double radiation
+    }
+
 %% Class relations
 %% ...
 

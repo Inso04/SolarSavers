@@ -35,7 +35,7 @@ class MonthlyRadiation {
         + Double radiation
     }
 
-class FrostDataSource {
+class FrostDatasource {
         - String clientId
         - String clientPassword
         - HttpClient ktorHttpClient
@@ -49,6 +49,27 @@ class WeatherRepository {
         + getHistoricalAverageWeatherData(Double longitude, Double latitude, String timeframe) List~Double~
     }
 
+class MetaDataLocation {
+        + List~LocationInfo~ data
+    }
+
+class LocationInfo {
+        + String id
+    }
+
+class OutputObservation {
+        List~ObservationMetaData~ data
+    }
+
+class ObservationMetaData {
+        List~ObservationInfo~ observations
+    }
+
+class ObservationInfo {
+        + String elementId
+        + Double value
+    }
+
 %% Class relations
 RadiationDatasource "1" --* "1" RadiationRepository
 
@@ -56,4 +77,5 @@ RadiationOutputs "1" --* "1" Outputs
 
 Outputs "1" --* "*" MonthlyRadiation
 
+FrostDatasource "1" --* "1" WeatherRepository
 ```

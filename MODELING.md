@@ -43,6 +43,12 @@ class FrostDataSource {
         + getObservations(List~String~ ids, String timeframe = "latest") List~ObservationInfo~
     }
 
+class WeatherRepository {
+        - FrostDataSource datasource
+        + getCurrentWeatherData(Double longitude, Double latitude), List~Double~
+        + getHistoricalAverageWeatherData(Double longitude, Double latitude, String timeframe) List~Double~
+    }
+
 %% Class relations
 RadiationDatasource "1" --* "1" RadiationRepository
 

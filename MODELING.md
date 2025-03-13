@@ -29,7 +29,7 @@ sequenceDiagram
 
 # Aktivitetsdiagram
 ```mermaid
-flowchart TB;
+flowchart LR;
 %%flowchart TB; 
 
     Start((Start))

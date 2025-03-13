@@ -35,6 +35,14 @@ class MonthlyRadiation {
         + Double radiation
     }
 
+class FrostDataSource {
+        - String clientId
+        - String clientPassword
+        - HttpClient ktorHttpClient
+        + getLocationInfo(Double longitude, Double latitude) List~LocationInfo~
+        + getObservations(List~String~ ids, String timeframe = "latest") List~ObservationInfo~
+    }
+
 %% Class relations
 RadiationDatasource "1" --* "1" RadiationRepository
 

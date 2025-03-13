@@ -11,13 +11,13 @@ direction LR
 %% Class definitions
 class RadiationDatasource {
         - HttpClient ktorHttpClient
-        + getRadiationForLocation(latitude, longitude) List~MonthlyRadiation~
+        + getRadiationForLocation(Double latitude, Double longitude) List~MonthlyRadiation~
     }
 
 class RadiationRepository {
         - RadiationDatasource datasource
-        + getRadiationData(latitude, longitude) List~Double~
-        + getRadiationDataForMonth(latitude, longitude, month) Double
+        + getRadiationData(Double latitude, Double longitude) List~Double~
+        + getRadiationDataForMonth(Double latitude, Double longitude, Int month) Double
         - calculateAverage(items) List~Double~
     }
 

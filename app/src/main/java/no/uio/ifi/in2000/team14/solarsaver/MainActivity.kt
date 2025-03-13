@@ -11,6 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,10 +22,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SolarSaverTheme {
-                // TODO: Initialize navHost
+                NavHost()
             }
         }
     }
 }
 
 // TODO: Create navHost
+@Composable
+fun NavHost() {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = "HomeScreen"
+    ) {
+        //TODO: Create screen-navigators
+    }
+}

@@ -7,6 +7,7 @@ valgt og hva dere ønsker å med det.
 # Klassediagram
 ```mermaid
 classDiagram
+direction LR
 %% Class definitions
 class RadiationDatasource {
         - HttpClient ktorHttpClient
@@ -36,5 +37,9 @@ class MonthlyRadiation {
 
 %% Class relations
 RadiationDatasource "1" --* "1" RadiationRepository
+
+RadiationOutputs "1" --* "1" Outputs
+
+Outputs "1" --* "*" MonthlyRadiation
 
 ```

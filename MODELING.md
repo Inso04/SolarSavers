@@ -35,6 +35,6 @@ class MonthlyRadiation {
     }
 
 %% Class relations
-%% ...
+RadiationDatasource "1" --* "1" RadiationRepository
 
 ```

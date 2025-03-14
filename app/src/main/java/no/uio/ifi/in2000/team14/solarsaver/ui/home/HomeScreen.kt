@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,17 +22,21 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 
 @Composable
 fun HomeScreen(
     navController: NavController,
 ) {
     var address: String by remember { mutableStateOf(value = "") }
-    var textLength: String by remember { mutableStateOf(value = "") }
-    var textWidth: String by remember { mutableStateOf(value = "") }
+    var textArea: String by remember { mutableStateOf(value = "") }
     var textDegrees: String by remember { mutableStateOf(value = "") }
     Column(
-        modifier = Modifier.fillMaxWidth().padding(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ){
@@ -46,18 +52,12 @@ fun HomeScreen(
         )
         Text(text = "Skriv inn takarealet på taket du ønsker å legge solceller på:")
         OutlinedTextField(
-            value = textLength,
-            onValueChange = { if (it.isDigitsOnly()) textLength = it },
-            label = { Text(text = "Lengde") },
+            value = textArea,
+            onValueChange = { if (it.isDigitsOnly()) textArea = it },
+            label = { Text(text = "Areal") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true
-        )
-        OutlinedTextField(
-            value = textWidth,
-            onValueChange = { if (it.isDigitsOnly()) textWidth = it },
-            label = { Text(text = "Bredde") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true
+            singleLine = true,
+            suffix = { Text(text = "m\u00B2") }
         )
         Text(text = "Skriv inn vinkelen på taket ditt:")
         OutlinedTextField(
@@ -65,7 +65,18 @@ fun HomeScreen(
             onValueChange = { if (it.isDigitsOnly()) textDegrees = it },
             label = { Text(text = "Grader") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true
+            singleLine = true,
+            suffix = { Text(text = "\u00B0") }
+        )
+        var chosenOption: Name by remember{mutableStateOf(Direction.NORTH)}
+        var expanded: Boolean by remember{ mutableStateOf(false)}
+        DropDownMenu(
+            nameList = Direction.entries,
+            chosenOption = chosenOption,
+            onOptionChange = { chosenOption = it },
+            expanded = expanded,
+            setExpanded = { expanded = it },
+            label = "Velg retning"
         )
     }
 }

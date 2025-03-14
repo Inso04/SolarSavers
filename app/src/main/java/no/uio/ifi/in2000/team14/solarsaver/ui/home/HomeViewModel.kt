@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.home
 
+import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -7,10 +8,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.calculateNetRadiation
+import no.uio.ifi.in2000.team14.solarsaver.calculatePowerProduction
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import no.uio.ifi.in2000.team14.solarsaver.data.radiation.repository.RadiationRepository
 import no.uio.ifi.in2000.team14.solarsaver.data.weather.repository.WeatherRepository
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import java.net.UnknownHostException
+import java.text.SimpleDateFormat
 import java.util.Calendar
 
 class HomeViewModel: ViewModel() {
@@ -21,70 +26,91 @@ class HomeViewModel: ViewModel() {
     private val _homeUIState = MutableStateFlow(HomeUIState())
     val homeUIState =_homeUIState.asStateFlow()
 
-    fun calculateCurrentWeather(addressName: String, addressNumber: Int) {
+    fun onButtonClick(
+        address: String,
+        roofArea: Double,
+        roofDegrees: Double,
+        roofDirection: Name
+    ){
+        _homeUIState.update {homeUIState ->
+            homeUIState.copy(
+                address = address,
+                roofArea = roofArea,
+                roofDegrees = roofDegrees,
+                roofDirection = roofDirection
+            )
+        }
+        calculateSolarPower()
+    }
+
+    @SuppressLint("SimpleDateFormat")
+    fun calculateSolarPower() {
         viewModelScope.launch (Dispatchers.IO) {
+
+            val addressSplit = _homeUIState.value.address.split(" ")
+            val addressName = addressSplit[0]
+            val addressNumber = addressSplit[1].toInt()
+
             val coordinateList: List<Double> = try {
-                _coordinateRepository.convertAddressToCoordinates(addressName = addressName, addressNumber= addressNumber)
+                _coordinateRepository.convertAddressToCoordinates(addressName, addressNumber)
             } catch (e: UnknownHostException) {
                 listOf(0.0, 0.0)
             }
 
-            val longitude: Double = coordinateList[0]
-            val latitude: Double = coordinateList[1]
+            val latitude: Double = coordinateList[0]
+            val longitude: Double = coordinateList[1]
 
             val radiationList: List<Double> = try {
                 _radiationRepository.getRadiationData(longitude = longitude, latitude = latitude)
             } catch (e: UnknownHostException) {
-                listOf(0.0, 0.0)
+                listOf(0.0, 0.0, 0.0)
             }
-            // TODO: Designate variables for radiationList that can be used in calculations
 
             val lastYearDate: Calendar = Calendar.getInstance().apply {
-                    add(Calendar.YEAR, -1)
+                add(Calendar.YEAR, -1)
             }
+            val currentDate: Calendar = Calendar.getInstance()
+
+            val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd")
+            val formattedDateStringLastYear = simpleDateFormat.format(lastYearDate.time)
+            val formattedDateStringCurrentDate = simpleDateFormat.format(currentDate.time)
+
+            val timeframe = listOf(formattedDateStringLastYear, formattedDateStringCurrentDate).joinToString(separator = "/")
+
             val weatherList: List<Double> = try {
                 _weatherRepository.getHistoricalAverageWeatherData(
                     longitude = longitude,
                     latitude = latitude,
-                    timeframe = lastYearDate.toString()  // Chooses last calender year (IF this does not work, just write a random year)
+                    timeframe = timeframe
                 )
             } catch (e: UnknownHostException) {
-                listOf(0.0, 0.0)
+                listOf(0.0, 0.0, 0.0)
             }
 
             val degreesCelsius: Double = weatherList[0]
             val cloudiness: Double = weatherList[1]
             val snowLevel: Double = weatherList[2]
 
-
-            val expectedPower: Double = solarProductionCalculation(
-                degreesCelsius = degreesCelsius,
-                cloudiness = cloudiness,
-                snowLevel = snowLevel
+            val incomingEnergy = calculateNetRadiation(
+                radiationList[0],
+                degreesCelsius,
+                cloudiness,
+                snowLevel
             )
-            val incomingEnergy: Double = incomingSolarEnergyCalculation()
+
+            val expectedPower: Double = calculatePowerProduction(
+                incomingEnergy,
+                _homeUIState.value.roofArea,
+                _homeUIState.value.roofDegrees,
+                _homeUIState.value.roofDirection.fetchName()
+            )
 
             _homeUIState.update {homeUIState ->
                 homeUIState.copy(
-                    expectedPowerProduction = expectedPower,
-                    incomingSolarEnergy = incomingEnergy
+                    incomingSolarEnergy = incomingEnergy,
+                    expectedPowerProduction = expectedPower
                 )
             }
         }
-    }
-
-    /*
-    TODO: Write the mathematical formula for calculating solar production
-     */
-    private fun solarProductionCalculation(degreesCelsius: Double, cloudiness: Double, snowLevel: Double): Double {
-        return 0.0
-    }
-
-    /*
-    TODO: Figure out inputs for the method, alongside writing the mathematical
-     formula for calculating incoming solar energy
-     */
-    private fun incomingSolarEnergyCalculation(): Double {
-        return 0.0
     }
 }

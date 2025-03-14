@@ -2,14 +2,17 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,10 +32,13 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 @Composable
 fun HomeScreen(
     navController: NavController,
+    viewModel: HomeViewModel,
+    modifier: Modifier = Modifier
 ) {
     var address: String by remember { mutableStateOf(value = "") }
     var textArea: String by remember { mutableStateOf(value = "") }
     var textDegrees: String by remember { mutableStateOf(value = "") }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -40,6 +46,7 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ){
+        Spacer(modifier = Modifier.height(50.dp))
         Text(text = "Skriv inn din adresse:")
         /*
         Known bug: Æ, Ø and Å is not allowed to type in the input field of "Adresse"
@@ -50,7 +57,8 @@ fun HomeScreen(
             label = { Text(text = "Adresse") },
             singleLine = true
         )
-        Text(text = "Skriv inn takarealet på taket du ønsker å legge solceller på:")
+        Spacer(modifier = Modifier.height(20.dp))
+        Text(text = "Skriv inn takarealet på taket du ønsker å legge solceller på:", modifier = Modifier.padding(start=70.dp, end=70.dp))
         OutlinedTextField(
             value = textArea,
             onValueChange = { if (it.isDigitsOnly()) textArea = it },
@@ -59,6 +67,7 @@ fun HomeScreen(
             singleLine = true,
             suffix = { Text(text = "m\u00B2") }
         )
+        Spacer(modifier = Modifier.height(20.dp))
         Text(text = "Skriv inn vinkelen på taket ditt:")
         OutlinedTextField(
             value = textDegrees,
@@ -68,8 +77,10 @@ fun HomeScreen(
             singleLine = true,
             suffix = { Text(text = "\u00B0") }
         )
-        var chosenOption: Name by remember{mutableStateOf(Direction.NORTH)}
-        var expanded: Boolean by remember{ mutableStateOf(false)}
+        var chosenOption: Name by remember { mutableStateOf(Direction.NORTH) }
+        var expanded: Boolean by remember { mutableStateOf(false) }
+
+        Spacer(modifier = Modifier.height(20.dp))
         DropDownMenu(
             nameList = Direction.entries,
             chosenOption = chosenOption,
@@ -78,11 +89,55 @@ fun HomeScreen(
             setExpanded = { expanded = it },
             label = "Velg retning"
         )
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(
+            onClick = { viewModel.onButtonClick(
+                address,
+                textArea.toDouble(),
+                textDegrees.toDouble(),
+                chosenOption
+            )
+            }
+        ){
+            Text(text = "Beregn estimert energi")
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        ResultCard(viewModel)
+
+    }
+}
+
+@Composable
+fun ResultCard(viewModel: HomeViewModel, modifier: Modifier = Modifier){
+    val uiState by viewModel.homeUIState.collectAsState()
+
+    Card(modifier = Modifier.padding(8.dp)){
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ){
+            Text(
+                text = "Estimert netto inkommende solstråling",
+                modifier = Modifier.padding(10.dp)
+            )
+            Text(
+                text = "${Math.round(uiState.incomingSolarEnergy)} kWh/m²"
+            )
+            Text(
+                text = "Estimert månedlig strømproduksjon",
+                modifier = Modifier.padding(10.dp)
+            )
+            Text(
+                text = "${Math.round(uiState.expectedPowerProduction)} kWh",
+                modifier = Modifier.padding(bottom = 10.dp)
+            )
+        }
     }
 }
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen(navController = rememberNavController())
+    HomeScreen(navController = rememberNavController(), viewModel = HomeViewModel())
 }

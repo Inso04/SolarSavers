@@ -5,7 +5,7 @@ fun calculatePowerProduction(
     roofArea: Double,
     roofDegrees: Double,
     roofDirection: String
-): Double{
+): Double {
 
     // Very simplified for MVP purposes
 
@@ -20,5 +20,5 @@ fun calculatePowerProduction(
     val angleOptimal = 20.0..40.0
     val angleAdjustment = if (roofDegrees in angleOptimal) 1.0 else 0.9
 
-    return radiation * roofArea * directionAdjustment * angleAdjustment
+    return (radiation * roofArea * directionAdjustment * angleAdjustment) * 0.2175
 }

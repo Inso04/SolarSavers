@@ -72,10 +72,10 @@ class HomeViewModel: ViewModel() {
             val currentDate: Calendar = Calendar.getInstance()
 
             val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd")
-            val formattedDateStringLastYear = simpleDateFormat.format(lastYearDate.time)
-            val formattedDateStringCurrentDate = simpleDateFormat.format(currentDate.time)
+            val formattedDateStringLastYear: String = simpleDateFormat.format(lastYearDate.time)  // "2023-01-01" for året 2023
+            val formattedDateStringCurrentDate: String = simpleDateFormat.format(currentDate.time)  // "2024-01-01" for året 2023
 
-            val timeframe = listOf(formattedDateStringLastYear, formattedDateStringCurrentDate).joinToString(separator = "/")
+            val timeframe: String = listOf(formattedDateStringLastYear, formattedDateStringCurrentDate).joinToString(separator = "/")
 
             val weatherList: List<Double> = try {
                 _weatherRepository.getHistoricalAverageWeatherData(

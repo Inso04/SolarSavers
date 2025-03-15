@@ -1,5 +1,7 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
+import android.util.Log
+
 fun calculateNetRadiation(
     radiation: Double,
     temperature: Double,
@@ -16,8 +18,12 @@ fun calculateNetRadiation(
         else -> 1.0
     }
 
-    val cloudAdjustment = 1 - (cloudiness * 0.05)
-    val snowAdjustment = 1 - (snowLevel * 0.1)
+    val cloudAdjustment = 1 - (cloudiness/12 * 0.05)
+    val snowAdjustment = 1 - (snowLevel/12 * 0.25)
+
+    Log.d("Temperaturverdi", temperature.toString())
+    Log.d("Skyverdi", cloudiness.toString())
+    Log.d("Snøverdi", snowLevel.toString())
 
     return radiation*temperatureAdjustment*cloudAdjustment*snowAdjustment
 }

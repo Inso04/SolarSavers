@@ -18,9 +18,11 @@ fun calculateNetRadiation(
         else -> 1.0
     }
 
-    val cloudAdjustment = 1 - (cloudiness/12 * 0.05)
-    val snowAdjustment = 1 - (snowLevel/12 * 0.25)
+    val cloudAdjustment = 1 - (cloudiness/8 * 0.05)
+    val snowAdjustment = 1 - (snowLevel/4 * 0.25)
 
+    Log.d("cloudAdj", cloudAdjustment.toString())
+    Log.d("snowAdj", snowAdjustment.toString())
     Log.d("Temperaturverdi", temperature.toString())
     Log.d("Skyverdi", cloudiness.toString())
     Log.d("Snøverdi", snowLevel.toString())

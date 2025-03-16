@@ -78,4 +78,10 @@ RadiationOutputs "1" --* "1" Outputs
 Outputs "1" --* "*" MonthlyRadiation
 
 FrostDatasource "1" --* "1" WeatherRepository
+
+MetaDataLocation "1" --* "*" LocationInfo
+
+OutputObservation "1" --* "*" ObservationMetaData
+
+ObservationMetaData "1" --* "*" ObservationInfo
 ```

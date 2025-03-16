@@ -1,0 +1,143 @@
+package no.uio.ifi.in2000.team14.solarsaver.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.core.text.isDigitsOnly
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
+
+@Composable
+fun HomeScreen(
+    navController: NavController,
+    viewModel: HomeViewModel,
+    modifier: Modifier = Modifier
+) {
+    var address: String by remember { mutableStateOf(value = "") }
+    var textArea: String by remember { mutableStateOf(value = "") }
+    var textDegrees: String by remember { mutableStateOf(value = "") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ){
+        Spacer(modifier = Modifier.height(50.dp))
+        Text(text = "Skriv inn din adresse:")
+        /*
+        Known bug: Æ, Ø and Å is not allowed to type in the input field of "Adresse"
+         */
+        OutlinedTextField(
+            value = address,
+            onValueChange = { address = it },
+            label = { Text(text = "Adresse") },
+            singleLine = true
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        Text(text = "Skriv inn takarealet på taket du ønsker å legge solceller på:", modifier = Modifier.padding(start=70.dp, end=70.dp))
+        OutlinedTextField(
+            value = textArea,
+            onValueChange = { if (it.isDigitsOnly()) textArea = it },
+            label = { Text(text = "Areal") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            suffix = { Text(text = "m\u00B2") }
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        Text(text = "Skriv inn vinkelen på taket ditt:")
+        OutlinedTextField(
+            value = textDegrees,
+            onValueChange = { if (it.isDigitsOnly()) textDegrees = it },
+            label = { Text(text = "Grader") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            suffix = { Text(text = "\u00B0") }
+        )
+        var chosenOption: Name by remember { mutableStateOf(Direction.NORTH) }
+        var expanded: Boolean by remember { mutableStateOf(false) }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        DropDownMenu(
+            nameList = Direction.entries,
+            chosenOption = chosenOption,
+            onOptionChange = { chosenOption = it },
+            expanded = expanded,
+            setExpanded = { expanded = it },
+            label = "Velg retning"
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(
+            onClick = { viewModel.onButtonClick(
+                address,
+                textArea.toDouble(),
+                textDegrees.toDouble(),
+                chosenOption
+            )
+            }
+        ){
+            Text(text = "Beregn estimert energi")
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        ResultCard(viewModel)
+
+    }
+}
+
+@Composable
+fun ResultCard(viewModel: HomeViewModel, modifier: Modifier = Modifier){
+    val uiState by viewModel.homeUIState.collectAsState()
+
+    Card(modifier = Modifier.padding(8.dp)){
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ){
+            Text(
+                text = "Estimert netto inkommende solstråling",
+                modifier = Modifier.padding(10.dp)
+            )
+            Text(
+                text = "${Math.round(uiState.incomingSolarEnergy)} kWh/m²"
+            )
+            Text(
+                text = "Estimert månedlig strømproduksjon",
+                modifier = Modifier.padding(10.dp)
+            )
+            Text(
+                text = "${Math.round(uiState.expectedPowerProduction)} kWh",
+                modifier = Modifier.padding(bottom = 10.dp)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun HomeScreenPreview() {
+    HomeScreen(navController = rememberNavController(), viewModel = HomeViewModel())
+}

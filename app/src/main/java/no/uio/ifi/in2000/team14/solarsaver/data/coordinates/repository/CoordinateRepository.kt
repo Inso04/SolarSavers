@@ -7,8 +7,8 @@ class CoordinateRepository {
     private val datasource = GeoNorgeDatasource()
 
     // Returns a list of size 2, where list[0] = latitude, list[1] = longitude
-    suspend fun convertAddressToCoordinates(addressName: String, addressNumber: Int): List<Double>{
-        val result = datasource.convertAddressIntoCoordinates(addressName, addressNumber)
+    suspend fun convertAddressToCoordinates(address: String): List<Double>{
+        val result = datasource.convertAddressIntoCoordinates(address)
         return listOf(result.lat, result.lon)
     }
 }

@@ -47,12 +47,8 @@ class HomeViewModel: ViewModel() {
     fun calculateSolarPower() {
         viewModelScope.launch (Dispatchers.IO) {
 
-            val addressSplit = _homeUIState.value.address.split(" ")
-            val addressName = addressSplit[0]
-            val addressNumber = addressSplit[1].toInt()
-
             val coordinateList: List<Double> = try {
-                _coordinateRepository.convertAddressToCoordinates(addressName, addressNumber)
+                _coordinateRepository.convertAddressToCoordinates(_homeUIState.value.address)
             } catch (e: UnknownHostException) {
                 listOf(0.0, 0.0)
             }

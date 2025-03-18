@@ -25,9 +25,11 @@ class GeoNorgeDatasource {
         }
     }
 
-    suspend fun convertAddressIntoCoordinates(addressName: String, addressNumber: Int = 0): AddressInfo{
+    suspend fun convertAddressIntoCoordinates(address: String): AddressInfo{
 
-        val url = "https://ws.geonorge.no/adresser/v1/sok?fuzzy=false&adressenavn=$addressName&nummer=$addressNumber&filtrer=adresser.representasjonspunkt&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
+        val addressFormated = address.split(" ").joinToString(separator = "%20")
+
+        val url = "https://ws.geonorge.no/adresser/v1/sok?fuzzy=false&adressetekst=$addressFormated&filtrer=adresser.representasjonspunkt&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
 
         return try{
             val serializedResponse: AddressOutput = ktorHttpClient.get(url).body()

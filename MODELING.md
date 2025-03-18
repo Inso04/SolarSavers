@@ -87,7 +87,7 @@ OutputObservation "1" --* "*" ObservationMetaData
 ObservationMetaData "1" --* "*" ObservationInfo
 ```
 # Use Case Diagram
-Use Case helpe developers to see the overview of the main functionality of the app. I want to see the change we can make together
+
 ``` mermaid
 graph TD
     A[Homeowner] -->|Uses| B(Estimate Solar Power Production)

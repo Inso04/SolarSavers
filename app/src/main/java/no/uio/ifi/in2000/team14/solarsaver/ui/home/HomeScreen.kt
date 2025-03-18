@@ -23,6 +23,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -135,6 +136,15 @@ fun HomeScreen(
                 var chosenOption: Name by remember { mutableStateOf(Direction.NORTH) }
                 var expanded: Boolean by remember { mutableStateOf(false) }
 
+                // Sjekker om tekstfeltene er tomme
+                val isButtonEnabled by remember {
+                    derivedStateOf {
+                        address.isNotBlank() &&
+                        textArea.toDoubleOrNull() != null &&
+                        textDegrees.toDoubleOrNull() != null
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(20.dp))
                 DropDownMenu(
                     nameList = Direction.entries,
@@ -154,6 +164,7 @@ fun HomeScreen(
                             chosenOption
                         )
                     },
+                    enabled = isButtonEnabled, // gjør knappen enabled/disabled
                     colors = ButtonColors(
                         containerColor = buttonColor, // uses buttonColor
                         contentColor = Color.White,

@@ -5,6 +5,7 @@ valgt og hva dere ønsker å med det.
 
 
 # Klassediagram
+Klassediagrammet er her for at utviklere skal ha oversikt over hvilke klasser vi har i appen og sammenhengene mellom dem.
 ```mermaid
 classDiagram
 direction LR

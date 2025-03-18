@@ -18,7 +18,7 @@ class RadiationRepository {
         - RadiationDatasource datasource
         + getRadiationData(Double latitude, Double longitude) List~Double~
         + getRadiationDataForMonth(Double latitude, Double longitude, Int month) Double
-        - calculateAverage(items) List~Double~
+        - calculateAverage(List~MonthlyRadiation~ items) List~Double~
     }
 
 class RadiationOutputs {
@@ -44,7 +44,7 @@ class FrostDatasource {
     }
 
 class WeatherRepository {
-        - FrostDataSource datasource
+        - FrostDataource datasource
         + getCurrentWeatherData(Double longitude, Double latitude), List~Double~
         + getHistoricalAverageWeatherData(Double longitude, Double latitude, String timeframe) List~Double~
     }

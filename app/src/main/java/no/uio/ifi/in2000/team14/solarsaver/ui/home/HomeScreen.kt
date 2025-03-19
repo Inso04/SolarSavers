@@ -136,15 +136,6 @@ fun HomeScreen(
                 var chosenOption: Name by remember { mutableStateOf(Direction.NORTH) }
                 var expanded: Boolean by remember { mutableStateOf(false) }
 
-                // Sjekker om tekstfeltene er tomme
-                val isButtonEnabled by remember {
-                    derivedStateOf {
-                        address.isNotBlank() &&
-                        textArea.toDoubleOrNull() != null &&
-                        textDegrees.toDoubleOrNull() != null
-                    }
-                }
-
                 Spacer(modifier = Modifier.height(20.dp))
                 DropDownMenu(
                     nameList = Direction.entries,
@@ -164,7 +155,6 @@ fun HomeScreen(
                             chosenOption
                         )
                     },
-                    enabled = isButtonEnabled, // gjør knappen enabled/disabled
                     colors = ButtonColors(
                         containerColor = buttonColor, // uses buttonColor
                         contentColor = Color.White,

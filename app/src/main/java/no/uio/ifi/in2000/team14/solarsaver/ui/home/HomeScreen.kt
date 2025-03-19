@@ -195,14 +195,14 @@ fun ResultCard(viewModel: HomeViewModel, modifier: Modifier = Modifier){
                 modifier = Modifier.padding(10.dp)
             )
             Text(
-                text = "${Math.round(uiState.incomingSolarEnergy)} kWh/m²"
+                text = "${Math.round(uiState.incomingSolarEnergy)} kWh/m²/måned"
             )
             Text(
                 text = "Estimert månedlig strømproduksjon",
                 modifier = Modifier.padding(10.dp)
             )
             Text(
-                text = "${Math.round(uiState.expectedPowerProduction)} kWh",
+                text = "${Math.round(uiState.expectedPowerProduction)} kWh/måned",
                 modifier = Modifier.padding(bottom = 10.dp)
             )
         }

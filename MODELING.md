@@ -86,7 +86,7 @@ OutputObservation "1" --* "*" ObservationMetaData
 
 ObservationMetaData "1" --* "*" ObservationInfo
 ```
-# Use Case Diagram
+# Use case-diagram
 Use case-diagram hjelper utviklere med å forstå kravene og gir en visuell oversikt over systemets funksjonalitet og hvordan brukere interagerer med det.
 ``` mermaid
 graph TD
@@ -99,6 +99,8 @@ graph TD
     B --> H[Calculate Net Radiation]
     B --> I[Calculate Power Production]
 ```
+# Use case-beskrivelse 
+Use case-beskrivelse hjelper utviklere med å forstå systemets funksjonelle krav og gir en detaljert beskrivelse av hvordan brukere interagerer med systemet.
 
 Bruksområde: Estimering av solenergiproduksjon for en boligeiendom
 

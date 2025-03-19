@@ -32,15 +32,32 @@ class HomeViewModel: ViewModel() {
         roofDegrees: Double,
         roofDirection: Name
     ){
-        _homeUIState.update {homeUIState ->
-            homeUIState.copy(
-                address = address,
-                roofArea = roofArea,
-                roofDegrees = roofDegrees,
-                roofDirection = roofDirection
-            )
+        if (address.isBlank() ||!isValidAddress(address)){
+            _homeUIState.update {
+                it.copy(snackbarMessage = "Adresse må være i formatet: 'navn nummer'")
+            }
         }
-        calculateSolarPower()
+        else if (roofArea <= 0) {
+            _homeUIState.update {
+                it.copy(snackbarMessage = "Areal må være større enn 0")
+            }
+        }
+        else {
+            _homeUIState.update { homeUIState ->
+                homeUIState.copy(
+                    address = address,
+                    roofArea = roofArea,
+                    roofDegrees = roofDegrees,
+                    roofDirection = roofDirection
+                )
+            }
+            calculateSolarPower()
+        }
+    }
+
+    private fun isValidAddress(address: String): Boolean {
+        val regex = Regex("^[a-zA-ZæøåÆØÅ ]+\\s\\d+[a-zA-Z]?$")
+        return regex.matches(address)
     }
 
     @SuppressLint("SimpleDateFormat")

@@ -17,6 +17,8 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
@@ -25,6 +27,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
@@ -56,6 +60,10 @@ fun HomeScreen(
 
     var chosenOption: Name by remember { mutableStateOf(Direction.NORTH) }
     var expanded: Boolean by remember { mutableStateOf(false) }
+
+    val uiState by viewModel.homeUIState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     // Check if inputs are empty
     val isButtonEnabled by remember {
@@ -79,7 +87,9 @@ fun HomeScreen(
                     containerColor = topBarColor  //uses topBarColor
                 ),
             )
-                 },
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+
         content = {
             Column(
                 modifier = Modifier
@@ -159,6 +169,11 @@ fun HomeScreen(
                             textDegrees.toDouble(),
                             chosenOption
                         )
+                        coroutineScope.launch {
+                            uiState.snackbarMessage?.let { message ->
+                                snackbarHostState.showSnackbar(message)
+                            }
+                        }
                     },
                     enabled = isButtonEnabled,
                     colors = ButtonColors(
@@ -166,7 +181,7 @@ fun HomeScreen(
                         contentColor = Color.White,
                         disabledContainerColor = Color.Gray,
                         disabledContentColor = Color.White
-                    ),
+                        ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 50.dp, end = 50.dp)

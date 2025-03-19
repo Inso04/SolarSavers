@@ -83,6 +83,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
+    implementation("org.maplibre.gl:android-sdk:11.8.3")
 }
 
 tasks.withType<Test> {

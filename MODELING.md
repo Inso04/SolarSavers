@@ -87,7 +87,7 @@ OutputObservation "1" --* "*" ObservationMetaData
 ObservationMetaData "1" --* "*" ObservationInfo
 ```
 # Use Case Diagram
-
+Use case-diagram hjelper utviklere med å forstå kravene og gir en visuell oversikt over systemets funksjonalitet og hvordan brukere interagerer med det.
 ``` mermaid
 graph TD
     A[Homeowner] -->|Uses| B(Estimate Solar Power Production)

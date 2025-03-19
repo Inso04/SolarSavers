@@ -48,7 +48,8 @@ class HomeViewModel: ViewModel() {
                     address = address,
                     roofArea = roofArea,
                     roofDegrees = roofDegrees,
-                    roofDirection = roofDirection
+                    roofDirection = roofDirection,
+                    snackbarMessage = null
                 )
             }
             calculateSolarPower()

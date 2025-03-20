@@ -22,6 +22,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -40,6 +41,7 @@ import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
@@ -74,21 +76,31 @@ fun HomeScreen(
         }
     }
 
+    // Launches the snackbarmessage if it is not null on recomposition
+    LaunchedEffect(uiState.snackbarMessage) {
+        uiState.snackbarMessage?.let {
+            coroutineScope.launch {
+                snackbarHostState.showSnackbar(it)
+                viewModel.clearSnackbarMessage()
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 modifier = Modifier.fillMaxWidth(),
                 title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarColors(
-                    scrolledContainerColor = topBarColor, //uses topBarColor
+                    scrolledContainerColor = topBarColor,
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
                     actionIconContentColor = Color.White,
-                    containerColor = topBarColor  //uses topBarColor
+                    containerColor = topBarColor
                 ),
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { CustomSnackbar(snackbarHostState = snackbarHostState) },
 
         content = {
             Column(
@@ -149,7 +161,6 @@ fun HomeScreen(
                         )
                     }
                 }
-                //Spacer(modifier = Modifier.height(20.dp))
 
                 Spacer(modifier = Modifier.height(20.dp))
                 DropDownMenu(
@@ -169,15 +180,10 @@ fun HomeScreen(
                             textDegrees.toDouble(),
                             chosenOption
                         )
-                        coroutineScope.launch {
-                            uiState.snackbarMessage?.let { message ->
-                                snackbarHostState.showSnackbar(message)
-                            }
-                        }
                     },
                     enabled = isButtonEnabled,
                     colors = ButtonColors(
-                        containerColor = buttonColor, // uses buttonColor
+                        containerColor = buttonColor,
                         contentColor = Color.White,
                         disabledContainerColor = Color.Gray,
                         disabledContentColor = Color.White

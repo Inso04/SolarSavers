@@ -65,10 +65,11 @@ class FrostDatasource(private val clientId: String, private val clientPassword: 
         // Return the "data" value, which includes the "source" values
         return try{
             val serializedResponse: MetaDataLocation = ktorHttpClient.get(url).body()
-            serializedResponse.data
+            serializedResponse.data.ifEmpty {
+                throw IllegalArgumentException("Ingen værstasjoner i nærheten av adressen ble funnet")
+            }
         } catch (e: Exception){
-            e.printStackTrace()
-            return emptyList()
+            throw e
         }
     }
 
@@ -101,11 +102,11 @@ class FrostDatasource(private val clientId: String, private val clientPassword: 
         // Return a list of observationInfo-items
         return try{
             val serializedResponse: OutputObservation = ktorHttpClient.get(url).body()
-            serializedResponse.data.flatMap { it.observations }
-
+            serializedResponse.data.flatMap { it.observations }.ifEmpty {
+                throw IllegalArgumentException("Ingen vær-observasjoner for lokasjonen funnet")
+            }
         } catch (e: Exception){
-            e.printStackTrace()
-            return emptyList()
+            throw e
         }
     }
 }

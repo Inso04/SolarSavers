@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
+import org.maplibre.android.geometry.LatLng
 import java.net.UnknownHostException
 
 class LocationScreenViewModel : ViewModel() {
@@ -24,11 +25,17 @@ class LocationScreenViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             val coordinateList: List<Double>? = try {
                 _coordinateRepository.convertAddressToCoordinates(_locationUIState.value.address)
-            } catch (_: UnknownHostException) { null }
+            } catch (_: UnknownHostException) {
+                null
+            }
 
             coordinateList?.let {
-                _locationUIState.update { currentState -> currentState.copy(coordinate = Pair(
-                    coordinateList[0], coordinateList[1]))
+                _locationUIState.update { currentState ->
+                    currentState.copy(
+                        coordinate = LatLng(
+                            coordinateList[0], coordinateList[1]
+                        )
+                    )
                 }
             }
         }

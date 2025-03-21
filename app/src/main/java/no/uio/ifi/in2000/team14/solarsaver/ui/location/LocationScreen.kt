@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.Style
 import org.ramani.compose.CameraPosition
 import org.ramani.compose.MapLibre
 import org.ramani.compose.Symbol
@@ -95,7 +96,9 @@ fun LocationScreen(viewModel: LocationScreenViewModel) {
                 MapLibre(
                     modifier = Modifier.fillMaxSize(),
                     onMapClick = { viewModel.onMapClick(it) },
-                    cameraPosition = cameraPosition.value
+                    cameraPosition = cameraPosition.value,
+                    styleBuilder = Style.Builder()
+                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1")
                 ) {
                     val coordinate = state.coordinate
                     coordinate?.let {

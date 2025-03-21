@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.data.finance.repository
 
+import android.util.Log
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.datasource.FinanceDatasource
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.model.FinanceInfo
 import java.util.Calendar
@@ -14,8 +15,11 @@ class FinanceRepository {
         var monthString = month.toString()
         var dayString = day.toString()
 
-        if (month < 10) monthString = "0" + monthString
-        if (day < 10) dayString = "0" + dayString
+        if (month < 10) monthString = "0$monthString"
+        if (day < 10) dayString = "0$dayString"
+
+        Log.d("MonthString", monthString)
+        Log.d("DayString", dayString)
 
         val financeResults = _datasource.getFinanceDataForDate(year = year.toString(), month = monthString, day = dayString, area = area)
         return financeResults

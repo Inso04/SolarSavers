@@ -35,7 +35,7 @@ class FinanceViewModel: ViewModel() {
     fun findMontlyAverage() {
         viewModelScope.launch (Dispatchers.IO) {
             val monthList = try {
-                _financeRepository.getFinanceDataForMonth(year = 2025, month = 2, area = "NO1")
+                _financeRepository.getFinanceDataForMonth(year = 2024, month = 12, area = "NO1")
             } catch (e: UnknownHostException) {
                 throw e
             }

@@ -47,7 +47,7 @@ class LocationScreenViewModel : ViewModel() {
         )
     }
 
-    fun setCameraPosition(cameraPosition: CameraPosition) {
+    private fun setCameraPosition(cameraPosition: CameraPosition) {
         _locationUIState.update { currentState -> currentState.copy(cameraPosition = cameraPosition) }
     }
 }

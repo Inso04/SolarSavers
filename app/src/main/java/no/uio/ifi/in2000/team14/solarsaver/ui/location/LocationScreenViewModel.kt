@@ -40,4 +40,8 @@ class LocationScreenViewModel : ViewModel() {
             }
         }
     }
+
+    fun onMapClick(coordinate: LatLng) {
+        _locationUIState.update { currentState -> currentState.copy(coordinate = coordinate) }
+    }
 }

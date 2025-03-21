@@ -80,7 +80,9 @@ fun LocationScreen(viewModel: LocationScreenViewModel) {
             Box(
                 modifier = Modifier.fillMaxSize()
             ) {
-                MapLibre(modifier = Modifier.fillMaxSize()) {
+                MapLibre(
+                    modifier = Modifier.fillMaxSize(),
+                    onMapClick = { viewModel.onMapClick(it) }) {
                     val coordinate = state.coordinate
                     coordinate?.let {
                         Symbol(

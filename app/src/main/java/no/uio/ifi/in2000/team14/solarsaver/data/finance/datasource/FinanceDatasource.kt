@@ -27,11 +27,13 @@ class FinanceDatasource {
     }
 
     suspend fun getFinanceDataForDate(year: String, month: String, day: String, area: String = "NO1"): List<FinanceInfo> {
+        // needed to split the url with a '+' due to it not being able to handle the undercore at $day_$area
         val url: String = "https://www.hvakosterstrommen.no/api/v1/prices/$year/$month-$day"+"_$area.json"
 
         return try {
-            val serializedResponse: FinanceInfoList = ktorHttpClient.get(url).body()
-            serializedResponse.financeInfoList
+            val serializedResponse: List<FinanceInfo> = ktorHttpClient.get(url).body()
+            serializedResponse
+
         } catch (e: UnknownHostException) {
             throw e
         }

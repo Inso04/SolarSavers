@@ -11,6 +11,7 @@ data class FinanceInfo(
     val time_end: String
 )
 
+// TODO: check if needed
 @Serializable
 data class FinanceInfoList(
     val financeInfoList: List<FinanceInfo>

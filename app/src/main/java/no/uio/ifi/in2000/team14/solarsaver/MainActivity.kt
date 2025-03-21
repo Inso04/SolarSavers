@@ -10,6 +10,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.ui.home.HomeScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.home.HomeViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme
 
 class MainActivity : ComponentActivity() {
@@ -29,8 +31,11 @@ fun MainApp() {
     val navController = rememberNavController()
     val homeViewModel = HomeViewModel()
 
-    NavHost(navController = navController, startDestination = "HomeScreen")
+    val locationViewModel = LocationScreenViewModel()
+
+    NavHost(navController = navController, startDestination = "LocationScreen")
     {
-        composable("HomeScreen") { HomeScreen(navController, homeViewModel)}
+        composable("HomeScreen") { HomeScreen(navController, homeViewModel) }
+        composable("LocationScreen") { LocationScreen(locationViewModel) }
     }
 }

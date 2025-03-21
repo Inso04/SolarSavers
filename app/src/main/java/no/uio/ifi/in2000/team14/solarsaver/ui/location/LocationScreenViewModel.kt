@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import org.maplibre.android.geometry.LatLng
+import org.ramani.compose.CameraPosition
 import java.net.UnknownHostException
+import kotlin.math.max
 
 class LocationScreenViewModel : ViewModel() {
     private val _coordinateRepository: CoordinateRepository = CoordinateRepository()
@@ -30,18 +32,22 @@ class LocationScreenViewModel : ViewModel() {
             }
 
             coordinateList?.let {
-                _locationUIState.update { currentState ->
-                    currentState.copy(
-                        coordinate = LatLng(
-                            coordinateList[0], coordinateList[1]
-                        )
-                    )
-                }
+                onCoordinateChange(LatLng(coordinateList[0], coordinateList[1]))
             }
         }
     }
 
-    fun onMapClick(coordinate: LatLng) {
+    fun onCoordinateChange(coordinate: LatLng) {
         _locationUIState.update { currentState -> currentState.copy(coordinate = coordinate) }
+        setCameraPosition(
+            CameraPosition(
+                coordinate,
+                zoom = max(_locationUIState.value.cameraPosition.zoom!!, 15.0)
+            )
+        )
+    }
+
+    fun setCameraPosition(cameraPosition: CameraPosition) {
+        _locationUIState.update { currentState -> currentState.copy(cameraPosition = cameraPosition) }
     }
 }

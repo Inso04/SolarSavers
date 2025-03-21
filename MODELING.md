@@ -4,87 +4,310 @@ lenger ned i dette dokumentet. Ha med hvorfor diagrammet er
 valgt og hva dere ønsker å med det.
 
 
+# Sekvensdiagram
+```mermaid
+sequenceDiagram
+    actor Bruker
+    participant App
+    participant Repository
+    participant DataSource
+    participant Api
+
+    Bruker->>App: Fill in address
+    Bruker->>App: Fill in area, angle & direction for roof
+    Bruker ->>App: Click on "next" button
+
+    App->>Repository: convertAddressToCoordinates()
+    Repository->>DataSource: convertAddressIntoCoordinates()
+    DataSource->>Api: Calls on geonorge.no with given address
+    Api->>DataSource: Returns address coordinates
+
+    alt Success
+        DataSource->>Repository: Returns address coordinates
+        Repository->>App: Returns a list of latitude & longitude coordinates
+
+        App->>Repository: getRadiationData()
+        Repository->>DataSource: getRadiationForLocation()
+        DataSource->>Api: Calls on re.jrc.ec.europa.eu with given coordinates
+        Api->>DataSource: Returns radiation from coordinates
+
+        alt Success
+            DataSource->>Repository: Returns a list of monthly radiation
+            Repository->>Repository: calculateAverage()
+            Repository->>App: Returns a list of average radiation for overall, summer & winter
+
+            App->>Repository: getHistoricalAverageWeatherData()
+            Repository->>DataSource: getLocationInfo()
+            DataSource->>Api: Calls on frost.met.no with given coordinates, timeframe & elements
+            Api->>DataSource: Returns a list of location info
+            
+            alt Success
+                DataSource->>Repository: Returns "data" value (includes "source" values)
+                Repository->>DataSource: getObservations()
+                DataSource->>Api: Calls on frost.met.no with given ids, timeframe & elements
+                Api->>DataSource: Returns a two-dimensional list with observation info
+
+                alt Success
+                    DataSource->>Repository: Return a list of observationInfo-items
+                    Repository->>App: Returns a list of average temp, cloud & snow data
+                    App->>App: Calculates power production based on radiation & weather data 
+                    App->>Bruker: Shows expected power production
+                    
+                else IllegalArgumentException
+                    DataSource->>Repository: Throws an IllegalArgumentException
+                    Repository->>App: Throws an IllegalArgumentException
+                    App->>Bruker: Snackbar pop-up with error message
+                else Exception
+                    DataSource->>Repository: Throws an exception
+                    Repository->>App: Throws an exception
+                    App->>Bruker: Snackbar pop-up with error message
+                end
+
+            else IllegalArgumentException
+                DataSource->>Repository: Throws an IllegalArgumentException
+                Repository->>App: Throws an IllegalArgumentException
+                App->>Bruker: Snackbar pop-up with error message
+            else Exception
+                DataSource->>Repository: Throws an exception
+                Repository->>App: Throws an exception
+                App->>Bruker: Snackbar pop-up with error message
+            end
+
+        else IllegalArgumentException
+            DataSource->>Repository: Throws an IllegalArgumentException
+            Repository->>App: Throws an IllegalArgumentException
+            App->>Bruker: Snackbar pop-up with error message
+        else Exception
+            DataSource->>Repository: Throws an exception
+            Repository->>App: Throws an exception
+            App->>Bruker: Snackbar pop-up with error message
+        end
+
+    else IllegalArgumentException
+        DataSource->>Repository: Throws an IllegalArgumentException
+        Repository->>App: Throws an IllegalArgumentException
+        App->>Bruker: Snackbar pop-up with error message
+    else Exception
+        DataSource->>Repository: Throws an exception
+        Repository->>App: Throws an exception
+        App->>Bruker: Snackbar pop-up with error message
+    end
+```
+
+# Aktivitetsdiagram
+```mermaid
+flowchart LR
+%%flowchart TB
+    Start((Start))
+    Address([Fill in address])
+    Roof([Fill in area, angle & direction for roof])
+    AddrToCoord([Convert address to coordinates])
+
+    getRad([Get radiation data])
+    getWeather([Get historical weather data])
+    calculate([Calculate power production])
+
+    Info([Show expected power production])
+
+    Snack1([Show Snackbar with 'Invalid Address'])
+    Snack2([Show Snackbar with 'Error fetching radiation data'])
+    Snack3([Show Snackbar with 'Error fetching weather data'])
+
+    Button{Click on 'Beregn estimert energi' button}
+    ConSuccess{Is conversion successful?}
+    RadSuccess{Is radiation data successful?} 
+    WeatherSuccess{Is weather data successful?} 
+
+    End((End))
+
+    Start-->Address
+    Address-->Roof
+    Roof-->Button
+    Button-->AddrToCoord
+
+    AddrToCoord-->ConSuccess
+    ConSuccess-- YES -->getRad
+    ConSuccess-- NO -->Snack1
+
+    getRad-->RadSuccess
+    RadSuccess-- YES -->getWeather
+    RadSuccess-- NO -->Snack2
+
+    getWeather-->WeatherSuccess
+    WeatherSuccess-- YES -->calculate
+    WeatherSuccess-- NO -->Snack3
+
+    calculate-->Info
+
+    Snack1-->End
+    Snack2-->End
+    Snack3-->End
+    Info-->End
+```
+
 # Klassediagram
 Klassediagrammet er her for at utviklere skal ha oversikt over hvilke klasser vi har i appen og sammenhengene mellom dem.
 ```mermaid
 classDiagram
 direction LR
 %% Class definitions
-class RadiationDatasource {
-        - HttpClient ktorHttpClient
-        + getRadiationForLocation(Double latitude, Double longitude) List~MonthlyRadiation~
+    %% UI Layer
+    class MainActivity {
+        +onCreate(savedInstanceState: Bundle)
+    }
+    class HomeScreen {
+        +HomeScreen(navController: NavController, viewModel: HomeViewModel, modifier: Modifier)
+    }
+    class HomeViewModel {
+        -_coordinateRepository: CoordinateRepository
+        -_weatherRepository: WeatherRepository
+        -_radiationRepository: RadiationRepository
+        -_homeUIState: MutableStateFlow<HomeUIState>
+        +homeUIState: StateFlow<HomeUIState>
+        +onButtonClick(address: String, roofArea: Double, roofDegrees: Double, roofDirection: Name)
+        +calculateSolarPower()
+    }
+    class HomeUIState {
+        +expectedPowerProduction: Double
+        +incomingSolarEnergy: Double
+        +address: String
+        +roofArea: Double
+        +roofDegrees: Double
+        +roofDirection: Name
     }
 
-class RadiationRepository {
-        - RadiationDatasource datasource
-        + getRadiationData(Double latitude, Double longitude) List~Double~
-        + getRadiationDataForMonth(Double latitude, Double longitude, Int month) Double
-        - calculateAverage(List~MonthlyRadiation~ items) List~Double~
+    %% Data Layer - Repositories
+    class CoordinateRepository {
+        -datasource: GeoNorgeDatasource
+        +convertAddressToCoordinates(addressName: String, addressNumber: Int): List<Double>
+    }
+    class RadiationRepository {
+        -datasource: RadiationDatasource
+        +getRadiationData(latitude: Double, longitude: Double): List<Double>
+        +getRadiationDataForMonth(latitude: Double, longitude: Double, month: Int): Double
+        -calculateAverage(items: List<MonthlyRadiation>): List<Double>
+    }
+    class WeatherRepository {
+        -datasource: FrostDatasource
+        +getCurrentWeatherData(longitude: Double, latitude: Double): List<Double>
+        +getHistoricalAverageWeatherData(longitude: Double, latitude: Double, timeframe: String): List<Double>
     }
 
-class RadiationOutputs {
-        + Outputs outputs
+    %% Data Layer - Datasources
+    class GeoNorgeDatasource {
+        -ktorHttpClient: HttpClient
+        +convertAddressIntoCoordinates(addressName: String, addressNumber: Int): AddressInfo
+    }
+    class RadiationDatasource {
+        -ktorHttpClient: HttpClient
+        +getRadiationForLocation(latitude: Double, longitude: Double): List<MonthlyRadiation>
+    }
+    class FrostDatasource {
+        -clientId: String
+        -clientPassword: String
+        -ktorHttpClient: HttpClient
+        +getLocationInfo(longitude: Double, latitude: Double, timeframe: String): List<LocationInfo>
+        +getObservations(ids: List<String>, timeframe: String): List<ObservationInfo>
     }
 
-class Outputs {
-        + List~MontlyRadiation~ monthly
+    %% Model Layer - Data Classes
+    class AddressInfo {
+        +lat: Double
+        +lon: Double
+    }
+    class AddressOutput {
+        +addresses: List<AddressMeta>
+    }
+    class AddressMeta {
+        +representation: AddressInfo
+    }
+    class MonthlyRadiation {
+        +year: Int
+        +month: Int
+        +radiation: Double
+    }
+    class RadiationOutputs {
+        +outputs: Outputs
+    }
+    class Outputs {
+        +monthly: List<MonthlyRadiation>
+    }
+    class LocationInfo {
+        +id: String
+    }
+    class MetaDataLocation {
+        +data: List<LocationInfo>
+    }
+    class ObservationInfo {
+        +elementId: String
+        +value: Double
+    }
+    class OutputObservation {
+        +data: List<ObservationMetaData>
+    }
+    class ObservationMetaData {
+        +observations: List<ObservationInfo>
     }
 
-class MonthlyRadiation {
-        + Int year
-        + Int month
-        + Double radiation
+    %% Utility Functions (as standalone)
+    class Calculations {
+        +calculatePowerProduction(radiation: Double, roofArea: Double, roofDegrees: Double, roofDirection: String): Double
+        +calculateNetRadiation(radiation: Double, temperature: Double, cloudiness: Double, snowLevel: Double): Double
     }
 
-class FrostDatasource {
-        - String clientId
-        - String clientPassword
-        - HttpClient ktorHttpClient
-        + getLocationInfo(Double longitude, Double latitude) List~LocationInfo~
-        + getObservations(List~String~ ids, String timeframe = "latest") List~ObservationInfo~
+    %% Enums and Interfaces
+    class Direction {
+        +NORTH
+        +SOUTH
+        +EAST
+        +WEST
+        +fetchName(): String
+    }
+    class Name {
+        <<interface>>
+        +fetchName(): String
     }
 
-class WeatherRepository {
-        - FrostDataource datasource
-        + getCurrentWeatherData(Double longitude, Double latitude), List~Double~
-        + getHistoricalAverageWeatherData(Double longitude, Double latitude, String timeframe) List~Double~
-    }
+   %% Class Relations
+    %% UI Layer
+    MainActivity "1" --* "1" HomeScreen : Launches
+    HomeScreen "1" --* "1" HomeViewModel : Uses
+    HomeViewModel "1" --* "1" HomeUIState : Manages
+    HomeViewModel "1" --* "1" CoordinateRepository : Depends on
+    HomeViewModel "1" --* "1" RadiationRepository : Depends on
+    HomeViewModel "1" --* "1" WeatherRepository : Depends on
+    HomeViewModel "1" --* "1" Calculations : Calls
+    HomeUIState "1" --* "1" Name : Holds
 
-class MetaDataLocation {
-        + List~LocationInfo~ data
-    }
+    %% Data Layer - Repositories and Datasources
+    CoordinateRepository "1" --* "1" GeoNorgeDatasource : Uses
+    RadiationRepository "1" --* "1" RadiationDatasource : Uses
+    WeatherRepository "1" --* "1" FrostDatasource : Uses
 
-class LocationInfo {
-        + String id
-    }
+    %% Data Layer - Model Classes (GeoNorge)
+    GeoNorgeDatasource "1" --* "1" AddressInfo : Returns
+    AddressOutput "1" --* "*" AddressMeta : Contains
+    AddressMeta "1" --* "1" AddressInfo : Contains
 
-class OutputObservation {
-        List~ObservationMetaData~ data
-    }
+    %% Data Layer - Model Classes (PVGIS)
+    RadiationDatasource "1" --* "*" MonthlyRadiation : Returns
+    RadiationOutputs "1" --* "1" Outputs : Contains
+    Outputs "1" --* "*" MonthlyRadiation : Contains
 
-class ObservationMetaData {
-        List~ObservationInfo~ observations
-    }
+    %% Data Layer - Model Classes (Frost)
+    FrostDatasource "1" --* "*" LocationInfo : Returns (location)
+    FrostDatasource "1" --* "*" ObservationInfo : Returns (observations)
+    MetaDataLocation "1" --* "*" LocationInfo : Contains
+    OutputObservation "1" --* "*" ObservationMetaData : Contains
+    ObservationMetaData "1" --* "*" ObservationInfo : Contains
 
-class ObservationInfo {
-        + String elementId
-        + Double value
-    }
+    %% Enums and Interfaces
+    Direction "1" --* "1" Name : Implements
 
-%% Class relations
-RadiationDatasource "1" --* "1" RadiationRepository
+    %% Utility Functions (Standalone)
+    %% Merk: Calculations er ikke en klasse, men en plassholder for funksjoner; ingen kardinalitet gjelder direkte
+    %% Inkludert for fullstendighetens skyld, men vanligvis ikke knyttet til kardinalitet i dette formatet
 
-RadiationOutputs "1" --* "1" Outputs
-
-Outputs "1" --* "*" MonthlyRadiation
-
-FrostDatasource "1" --* "1" WeatherRepository
-
-MetaDataLocation "1" --* "*" LocationInfo
-
-OutputObservation "1" --* "*" ObservationMetaData
-
-ObservationMetaData "1" --* "*" ObservationInfo
 ```
 # Use case-diagram
 Use case-diagram hjelper utviklere med å forstå kravene og gir en visuell oversikt over systemets funksjonalitet og hvordan brukere interagerer med det.
@@ -177,4 +400,3 @@ Unntak:
 Merknader:
    •	Denne brukssaken gjenspeiler appens minimum viable product (MVP) i henhold til koden, og oppfyller de obligatoriske funksjonskravene: adresseoppslag, frostklimadata, strålingsberegning og effektestimering.
    •	Valgfrie funksjoner (f.eks. kartvisning, kostnadsbesparelser, Enova-støtte) er ikke implementert ennå, men kan forlenge denne brukstilfellet.
-

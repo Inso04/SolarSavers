@@ -17,18 +17,22 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,11 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,19 +55,32 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     modifier: Modifier = Modifier
 ) {
-    var address: String by remember { mutableStateOf(value = "") }
-    var textArea: String by remember { mutableStateOf(value = "") }
-    var textDegrees: String by remember { mutableStateOf(value = "") }
 
-    var chosenOption: Name by remember { mutableStateOf(Direction.NORTH) }
     var expanded: Boolean by remember { mutableStateOf(false) }
+
+    val uiState by viewModel.homeUIState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+
+    // controller for closing keyboard
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     // Check if inputs are empty
     val isButtonEnabled by remember {
         derivedStateOf {
-            address.isNotBlank() &&
-                    textArea.toDoubleOrNull() != null &&
-                    textDegrees.toDoubleOrNull() != null
+            uiState.address.isNotBlank() &&
+            uiState.roofArea.isNotBlank() &&
+            uiState.roofDegrees.isNotBlank()
+        }
+    }
+
+    // Launches the snackbarmessage if it is not null on recomposition
+    LaunchedEffect(uiState.snackbarMessage) {
+        uiState.snackbarMessage?.let {
+            coroutineScope.launch {
+                snackbarHostState.showSnackbar(it)
+                viewModel.clearSnackbarMessage()
+            }
         }
     }
 
@@ -72,14 +90,16 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarColors(
-                    scrolledContainerColor = topBarColor, //uses topBarColor
+                    scrolledContainerColor = topBarColor,
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
                     actionIconContentColor = Color.White,
-                    containerColor = topBarColor  //uses topBarColor
+                    containerColor = topBarColor
                 ),
             )
-                 },
+        },
+        snackbarHost = { CustomSnackbar(snackbarHostState = snackbarHostState) },
+
         content = {
             Column(
                 modifier = Modifier
@@ -95,8 +115,8 @@ fun HomeScreen(
                 Known bug: Æ, Ø and Å is not allowed to type in the input field of "Adresse"
                  */
                 OutlinedTextField(
-                    value = address,
-                    onValueChange = { address = it },
+                    value = uiState.address,
+                    onValueChange = { viewModel.updateAddress(it) },
                     label = { Text(text = "Adresse") },
                     singleLine = true
                 )
@@ -113,8 +133,8 @@ fun HomeScreen(
                             text = "Areal:"
                         )
                         OutlinedTextField(
-                            value = textArea,
-                            onValueChange = { if (it.isDigitsOnly()) textArea = it },
+                            value = uiState.roofArea,
+                            onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
                             modifier = Modifier.width(130.dp),
                             label = { Text(text = "Areal") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -127,10 +147,9 @@ fun HomeScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(text = "Takets vinkel:")
-
                         OutlinedTextField(
-                            value = textDegrees,
-                            onValueChange = { if (it.isDigitsOnly()) textDegrees = it },
+                            value = uiState.roofDegrees,
+                            onValueChange = { if (it.isDigitsOnly()) viewModel.updateDegrees(it) },
                             modifier = Modifier.width(130.dp),
                             label = { Text(text = "Grader") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -139,13 +158,12 @@ fun HomeScreen(
                         )
                     }
                 }
-                //Spacer(modifier = Modifier.height(20.dp))
 
                 Spacer(modifier = Modifier.height(20.dp))
                 DropDownMenu(
                     nameList = Direction.entries,
-                    chosenOption = chosenOption,
-                    onOptionChange = { chosenOption = it },
+                    chosenOption = uiState.roofDirection,
+                    onOptionChange = { viewModel.updateDirection(it) },
                     expanded = expanded,
                     setExpanded = { expanded = it },
                     label = "Velg retning"
@@ -153,20 +171,17 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(20.dp))
                 Button(
                     onClick = {
-                        viewModel.onButtonClick(
-                            address,
-                            textArea.toDouble(),
-                            textDegrees.toDouble(),
-                            chosenOption
-                        )
+                        viewModel.onButtonClick()
+                        keyboardController?.hide() // closes the keyboard
+
                     },
                     enabled = isButtonEnabled,
                     colors = ButtonColors(
-                        containerColor = buttonColor, // uses buttonColor
+                        containerColor = buttonColor,
                         contentColor = Color.White,
                         disabledContainerColor = Color.Gray,
                         disabledContentColor = Color.White
-                    ),
+                        ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 50.dp, end = 50.dp)

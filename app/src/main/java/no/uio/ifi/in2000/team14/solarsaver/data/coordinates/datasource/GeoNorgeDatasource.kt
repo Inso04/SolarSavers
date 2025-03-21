@@ -33,10 +33,13 @@ class GeoNorgeDatasource {
 
         return try{
             val serializedResponse: AddressOutput = ktorHttpClient.get(url).body()
-            serializedResponse.addresses[0].representation
+            if (serializedResponse.addresses.isNotEmpty()){
+                serializedResponse.addresses[0].representation
+            } else {
+                throw IllegalArgumentException("Adresse ikke funnet. Vennligst sjekk adressen og prøv igjen")
+            }
         } catch (e: Exception){
-            e.printStackTrace()
-            return AddressInfo(0.0, 0.0)
+            throw e
         }
     }
 }

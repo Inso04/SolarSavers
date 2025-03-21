@@ -8,8 +8,15 @@ class CoordinateRepository {
 
     // Returns a list of size 2, where list[0] = latitude, list[1] = longitude
     suspend fun convertAddressToCoordinates(address: String): List<Double>{
-        val result = datasource.convertAddressIntoCoordinates(address)
-        return listOf(result.lat, result.lon)
+
+        return try {
+            val result = datasource.convertAddressIntoCoordinates(address)
+            listOf(result.lat, result.lon)
+        } catch (e: IllegalArgumentException){
+            throw e
+        } catch (e: Exception){
+            throw e
+        }
     }
 }
 

@@ -10,16 +10,28 @@ class RadiationRepository {
 
     // Returns a list of average radiations in kW/m^2/month ; Total, summertime and wintertime over multiple years
     suspend fun getRadiationData(latitude: Double, longitude: Double): List<Double>{
-        val radiationResults = datasource.getRadiationForLocation(latitude, longitude)
 
-        // Calculate the historically average radiation for the location
-        return calculateAverage(radiationResults)
+        return try {
+            val radiationResults = datasource.getRadiationForLocation(latitude, longitude)
+            calculateAverage(radiationResults)
+        } catch (e: IllegalArgumentException){
+            throw e
+        } catch (e: Exception){
+            throw e
+        }
     }
 
     // Returns the average radiations in kW/m^2 for the specified month over the years
     suspend fun getRadiationDataForMonth(latitude: Double, longitude: Double, month: Int): Double{
-        val radiationResults = datasource.getRadiationForLocation(latitude, longitude)
-        return radiationResults.filter { it.month == month }.map { it.radiation }.average()
+
+        return try {
+            val radiationResults = datasource.getRadiationForLocation(latitude, longitude)
+            radiationResults.filter { it.month == month }.map { it.radiation }.average()
+        } catch (e: IllegalArgumentException){
+            throw e
+        } catch (e: Exception){
+            throw e
+        }
     }
 
     // Helper function to split the data into summer, winter and total

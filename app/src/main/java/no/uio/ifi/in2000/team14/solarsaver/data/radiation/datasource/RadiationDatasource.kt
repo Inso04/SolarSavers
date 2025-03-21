@@ -31,10 +31,11 @@ class RadiationDatasource {
 
         return try {
             val serializedResponse: RadiationOutputs = ktorHttpClient.get(url).body()
-            serializedResponse.outputs.monthly
+            serializedResponse.outputs.monthly.ifEmpty {
+                throw IllegalArgumentException("Ingen stråling-data ble funnet for koordinatene")
+            }
         } catch (e: Exception) {
-            e.printStackTrace()
-            emptyList()
+            throw e
         }
     }
 }

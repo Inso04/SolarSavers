@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,6 +61,9 @@ fun HomeScreen(
     val uiState by viewModel.homeUIState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+
+    // controller for closing keyboard
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     // Check if inputs are empty
     val isButtonEnabled by remember {
@@ -168,6 +172,8 @@ fun HomeScreen(
                 Button(
                     onClick = {
                         viewModel.onButtonClick()
+                        keyboardController?.hide() // closes the keyboard
+
                     },
                     enabled = isButtonEnabled,
                     colors = ButtonColors(

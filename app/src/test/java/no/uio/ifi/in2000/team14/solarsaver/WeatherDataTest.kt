@@ -43,6 +43,7 @@ class WeatherDataTest {
         // Act
         val resultsHistoricalAverage = repo.getHistoricalAverageWeatherData(lon, lat, "2022-01-01/2025-01-01")
 
+        print(resultsHistoricalAverage)
         // Assert
         assertTrue(resultsHistoricalAverage[0] > 0 && resultsHistoricalAverage[0] < 10)
 

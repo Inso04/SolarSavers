@@ -18,7 +18,11 @@ class FinanceDatasource {
 
     private val ktorHttpClient = HttpClient{
         install(ContentNegotiation){
-            json(Json { ignoreUnknownKeys = true })
+            json(Json {
+                ignoreUnknownKeys = true
+                prettyPrint = true
+                isLenient = true
+            })
         }
         install(Logging){
             logger = Logger.DEFAULT

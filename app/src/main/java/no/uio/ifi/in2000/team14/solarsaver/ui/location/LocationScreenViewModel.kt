@@ -20,7 +20,7 @@ class LocationScreenViewModel : ViewModel() {
     val locationUIState = _locationUIState.asStateFlow()
 
     fun onAddressChange(newString: String) {
-        _locationUIState.update { currentState -> currentState.copy(address = newString) }
+        _locationUIState.update { it.copy(address = newString) }
     }
 
     fun onAddressCommitted() {
@@ -38,16 +38,23 @@ class LocationScreenViewModel : ViewModel() {
     }
 
     fun onCoordinateChange(coordinate: LatLng) {
-        _locationUIState.update { currentState -> currentState.copy(coordinate = coordinate) }
+        _locationUIState.update { it.copy(coordinate = coordinate) }
         setCameraPosition(
-            CameraPosition(
-                coordinate,
-                zoom = max(_locationUIState.value.cameraPosition.zoom!!, 15.0)
-            )
+            target = coordinate,
+            zoom = max(_locationUIState.value.cameraPosition.zoom!!, 15.0)
         )
     }
 
-    private fun setCameraPosition(cameraPosition: CameraPosition) {
-        _locationUIState.update { currentState -> currentState.copy(cameraPosition = cameraPosition) }
+    private fun setCameraPosition(target: LatLng? = null, zoom: Double? = null) {
+        _locationUIState.update {
+            val oldTarget = it.cameraPosition.target
+            val oldZoom = it.cameraPosition.zoom
+            it.copy(
+                cameraPosition = CameraPosition(
+                    target = target ?: oldTarget,
+                    zoom = zoom ?: oldZoom
+                )
+            )
+        }
     }
 }

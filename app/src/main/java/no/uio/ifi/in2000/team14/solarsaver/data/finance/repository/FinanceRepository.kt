@@ -10,7 +10,14 @@ class FinanceRepository {
     private val _datasource: FinanceDatasource = FinanceDatasource()
 
     private suspend fun _getFinanceDataForDate(year: Int, month: Int, day: Int, area: String = "NO1"): List<FinanceInfo> {
-        val financeResults = _datasource.getFinanceDataForDate(year = year.toString(), month = month.toString(), day = day.toString(), area = area)
+
+        var monthString = month.toString()
+        var dayString = day.toString()
+
+        if (month < 10) monthString = "0" + monthString
+        if (day < 10) dayString = "0" + dayString
+
+        val financeResults = _datasource.getFinanceDataForDate(year = year.toString(), month = monthString, day = dayString, area = area)
         return financeResults
     }
 

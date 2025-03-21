@@ -25,32 +25,20 @@ class HomeViewModel: ViewModel() {
     private val _homeUIState = MutableStateFlow(HomeUIState())
     val homeUIState =_homeUIState.asStateFlow()
 
-    fun onButtonClick(
-        address: String,
-        roofArea: Double,
-        roofDegrees: Double,
-        roofDirection: Name
-    ){
-        if (address.isBlank() ||!isValidAddress(address)){
+    fun onButtonClick(){
+
+        if (_homeUIState.value.address.isBlank() ||!isValidAddress(_homeUIState.value.address)){
             _homeUIState.update {
                 it.copy(snackbarMessage = "Adresse må være i formatet: 'navn nummer'")
             }
         }
-        else if (roofArea <= 0) {
+        else if (_homeUIState.value.roofArea.toDouble() <= 0) {
             _homeUIState.update {
                 it.copy(snackbarMessage = "Areal må være større enn 0")
             }
         }
         else {
-            _homeUIState.update { homeUIState ->
-                homeUIState.copy(
-                    address = address,
-                    roofArea = roofArea,
-                    roofDegrees = roofDegrees,
-                    roofDirection = roofDirection,
-                    snackbarMessage = null
-                )
-            }
+            clearSnackbarMessage()
             calculateSolarPower()
         }
     }
@@ -114,8 +102,8 @@ class HomeViewModel: ViewModel() {
 
             val expectedPower: Double = calculatePowerProduction(
                 incomingEnergy,
-                _homeUIState.value.roofArea,
-                _homeUIState.value.roofDegrees,
+                _homeUIState.value.roofArea.toDouble(),
+                _homeUIState.value.roofDegrees.toDouble(),
                 _homeUIState.value.roofDirection.fetchName()
             )
 
@@ -163,5 +151,29 @@ class HomeViewModel: ViewModel() {
     private fun isValidAddress(address: String): Boolean {
         val regex = Regex("^[a-zA-ZæøåÆØÅ ]+\\s\\d+[a-zA-Z]?$")
         return regex.matches(address)
+    }
+
+    fun updateAddress(value: String){
+        _homeUIState.update {
+            it.copy(address = value)
+        }
+    }
+
+    fun updateArea(value: String){
+        _homeUIState.update {
+            it.copy(roofArea = value)
+        }
+    }
+
+    fun updateDegrees(value: String){
+        _homeUIState.update {
+            it.copy(roofDegrees = value)
+        }
+    }
+
+    fun updateDirection(value: Name){
+        _homeUIState.update {
+            it.copy(roofDirection = value)
+        }
     }
 }

@@ -41,7 +41,7 @@ class LocationScreenViewModel : ViewModel() {
         _locationUIState.update { it.copy(coordinate = coordinate) }
         setCameraPosition(
             target = coordinate,
-            zoom = max(_locationUIState.value.cameraPosition.zoom!!, 15.0)
+            zoom = max(_locationUIState.value.cameraPosition.zoom!!, 16.0)
         )
     }
 

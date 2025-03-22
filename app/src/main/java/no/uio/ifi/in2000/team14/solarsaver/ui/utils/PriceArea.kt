@@ -6,6 +6,4 @@ enum class PriceArea(private val area: String) : Name {
     NO3("Trondheim / Midt-Norge"),
     NO4("Tromsø / Nord-Norge"),
     NO5("Bergen / Vest-Norge");
-
-    override fun fetchName() = this.area
 }

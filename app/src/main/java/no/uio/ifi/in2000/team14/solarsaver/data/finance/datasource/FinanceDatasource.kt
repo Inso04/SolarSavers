@@ -45,6 +45,7 @@ class FinanceDatasource {
         } catch (e: UnknownHostException) {
             throw e
         } catch (e: NoTransformationFoundException) {  // Will be catched when it is NOT a leap year
+            Log.w("DateWarning", "$year-$month-$day is not a legal date")
             null
         }
     }

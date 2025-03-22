@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.finance
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,6 +37,7 @@ import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.model.FinanceInfo
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Dates
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.PriceArea
@@ -55,10 +57,12 @@ fun FinanceScreen(
     var year by remember { mutableStateOf(value = "") }
     var month by remember { mutableStateOf(value = "") }
     var day by remember { mutableStateOf(value = "") }
-    var chosenOption: Name by remember { mutableStateOf(PriceArea.NO1) }
+    var areas: Name by remember { mutableStateOf(PriceArea.NO1) }
+    var date: Name by remember { mutableStateOf(Dates.DATE1) }
     var financeData by remember { mutableStateOf<List<FinanceInfo>>(emptyList()) }
 
-    var expanded: Boolean by remember { mutableStateOf(false) }
+    var areasExpanded: Boolean by remember { mutableStateOf(false) }
+    var dateExpanded: Boolean by remember { mutableStateOf(false) }
 
     // Check if inputs are empty
     val isButtonEnabled by remember {
@@ -93,6 +97,7 @@ fun FinanceScreen(
                 verticalArrangement = Arrangement.Center,
 
                 ) {
+                Spacer(modifier = Modifier.height(20.dp))
                 Text(text = "Skriv inn din dag, måned og år")
                 Row(
                     horizontalArrangement = Arrangement.SpaceEvenly,
@@ -125,15 +130,37 @@ fun FinanceScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(20.dp))
-                Text(text = "Velg området du tilhører")
-                DropDownMenu(
-                    nameList = PriceArea.entries,
-                    chosenOption = chosenOption,
-                    onOptionChange = { chosenOption = it },
-                    expanded = expanded,
-                    setExpanded = { expanded = it },
-                    label = "Velg området"
-                )
+                Text(text = "Velg området du tilhører og tidsintervallet du er interresert i")
+                Row(
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        DropDownMenu(
+                            nameList = PriceArea.entries,
+                            chosenOption = areas,
+                            onOptionChange = {areas = it},
+                            expanded = areasExpanded,
+                            setExpanded = {areasExpanded = it},
+                            label = "Velg tidsintervall"
+
+                        )
+                    }
+
+                    Box(modifier = Modifier.weight(1f)) {
+                        DropDownMenu(
+                            nameList = Dates.entries,
+                            chosenOption = date,
+                            onOptionChange = {date = it},
+                            expanded = dateExpanded,
+                            setExpanded = {dateExpanded = it},
+                            label = "Velg tidsintervall"
+
+                        )
+                    }
+
+                }
                 Spacer(modifier = Modifier.height(20.dp))
                 Button(
                     // TODO: onClick funksjon
@@ -158,6 +185,7 @@ fun FinanceScreen(
                 ) {
                     Text(text = "Beregn estimert energi")
                 }
+                Spacer(modifier = Modifier.height(20.dp))
                 Text("Output:")
                 Text(uiState.yearlyAverage.toString())
             }

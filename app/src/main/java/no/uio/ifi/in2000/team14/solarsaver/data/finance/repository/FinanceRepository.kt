@@ -8,16 +8,17 @@ import java.util.Date
 class FinanceRepository {
     private val _datasource: FinanceDatasource = FinanceDatasource()
 
-    private suspend fun _getFinanceDataForDate(year: Int, month: Int, day: Int, area: String = "NO1"): List<FinanceInfo> {
+    private suspend fun _getFinanceDataForDate(year: Int, month: Int, day: Int, area: String = "NO1"): List<FinanceInfo>? {
         // Inputs under 10 will be be formated as 01 - 09, number 10 will skip that and just become string
         val formattedMonth = "%02d".format(month)
         val formattedDay = "%02d".format(day)
 
         val financeResults = _datasource.getFinanceDataForDate(
-            year = year.toString(), // formated due to url not handeling int
+            year = year.toString(), // formated due to url not handling int
             month = formattedMonth, // was formated to string above
             day = formattedDay,     // was formated to string above
-            area = area)
+            area = area
+        )
         return financeResults
     }
 
@@ -68,7 +69,10 @@ class FinanceRepository {
         // Loops over all days in the month
         for (day: Int in 1..maxDay) {
             calendar[Calendar.DAY_OF_MONTH] = day
-            averageList += _getAverageFinanceDataForDate(year, month, day, area)
+            val dailyAverage: Double? = _getAverageFinanceDataForDate(year, month, day, area)
+            if (dailyAverage != null) {
+                averageList.add(dailyAverage)
+            }
         }
         return averageList
     }
@@ -86,18 +90,26 @@ class FinanceRepository {
         // Loops over all days in the month
         for (day: Int in 1..maxDay) {
             calendar[Calendar.DAY_OF_MONTH] = day
-            average += _getAverageFinanceDataForDate(year, month, day, area)
+            val dailyAverage: Double? = _getAverageFinanceDataForDate(year, month, day, area)
+            if (dailyAverage != null) {
+                average += dailyAverage
+            }
         }
         return average/maxDay
     }
 
-    private suspend fun _getAverageFinanceDataForDate(year: Int, month: Int, day: Int, area: String = "NO1"): Double {
+    private suspend fun _getAverageFinanceDataForDate(year: Int, month: Int, day: Int, area: String = "NO1"): Double? {
         val financeDayResults = _getFinanceDataForDate(year, month, day, area)
 
         var average = 0.0
-        financeDayResults.forEach { hour ->
+        financeDayResults?.forEach { hour ->
             average += hour.NOK_per_kWh
         }
-        return average/financeDayResults.size
+
+        return if (financeDayResults != null) {
+            average/financeDayResults.size
+        } else {
+            null
+        }
     }
 }

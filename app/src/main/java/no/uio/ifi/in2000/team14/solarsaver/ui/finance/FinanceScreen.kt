@@ -47,11 +47,10 @@ fun FinanceScreen(
     viewModel: FinanceViewModel,
     modifier: Modifier = Modifier) {
 
-    viewModel.findMontlyAverage()
+    //viewModel.findMonthlyAverage(year = 2024, month = 2)
+    viewModel.findYearAverage()
 
     val uiState by viewModel.financeUIState.collectAsState()
-
-    Text(uiState.montlyAverage.toString())
 
     var year by remember { mutableStateOf(value = "") }
     var month by remember { mutableStateOf(value = "") }
@@ -159,6 +158,8 @@ fun FinanceScreen(
                 ) {
                     Text(text = "Beregn estimert energi")
                 }
+                Text("Output:")
+                Text(uiState.yearlyAverage.toString())
             }
         }
     )

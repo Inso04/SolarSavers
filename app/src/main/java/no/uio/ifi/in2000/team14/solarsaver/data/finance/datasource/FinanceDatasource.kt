@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.team14.solarsaver.data.finance.datasource
 
+import android.util.Log
 import io.ktor.client.HttpClient
+import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.DEFAULT
@@ -11,7 +13,6 @@ import io.ktor.client.request.get
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.model.FinanceInfo
-import no.uio.ifi.in2000.team14.solarsaver.data.finance.model.FinanceInfoList
 import java.net.UnknownHostException
 
 class FinanceDatasource {
@@ -30,9 +31,12 @@ class FinanceDatasource {
         }
     }
 
-    suspend fun getFinanceDataForDate(year: String, month: String, day: String, area: String = "NO1"): List<FinanceInfo> {
+    suspend fun getFinanceDataForDate(year: String, month: String, day: String, area: String = "NO1"): List<FinanceInfo>? {
         // needed to split the url with a '+' due to it not being able to handle the undercore at $day_$area
         val url: String = "https://www.hvakosterstrommen.no/api/v1/prices/$year/$month-$day"+"_$area.json"
+
+        Log.d("Monthstring", month)
+        Log.d("Daystring", day)
 
         return try {
             val serializedResponse: List<FinanceInfo> = ktorHttpClient.get(url).body()
@@ -40,6 +44,8 @@ class FinanceDatasource {
 
         } catch (e: UnknownHostException) {
             throw e
+        } catch (e: NoTransformationFoundException) {  // Will be catched when it is NOT a leap year
+            null
         }
     }
 

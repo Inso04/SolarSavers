@@ -11,6 +11,11 @@ import no.uio.ifi.in2000.team14.solarsaver.data.finance.repository.FinanceReposi
 import java.net.UnknownHostException
 
 class FinanceViewModel: ViewModel() {
+    /*
+    TODO: Check if 00 month (check logcat) can be fixed. If so, revert all previous bug-fixes for
+     non-leap year. Suspicion: When turning to a new year, the calender starts at 00. We need 01.
+     */
+
     private val _financeRepository: FinanceRepository = FinanceRepository()
 
     private val _financeUIState = MutableStateFlow(FinanceUIState())
@@ -32,10 +37,10 @@ class FinanceViewModel: ViewModel() {
         }
     }
 
-    fun findMontlyAverage() {
+    fun findMonthlyAverage(year: Int, month: Int, area: String = "NO1") {
         viewModelScope.launch (Dispatchers.IO) {
             val monthList = try {
-                _financeRepository.getFinanceDataForMonth(year = 2024, month = 12, area = "NO1")
+                _financeRepository.getFinanceDataForMonth(year = year, month = month, area = area)
             } catch (e: UnknownHostException) {
                 throw e
             }

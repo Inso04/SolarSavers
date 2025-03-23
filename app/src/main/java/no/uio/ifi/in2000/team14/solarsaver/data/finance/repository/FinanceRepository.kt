@@ -10,7 +10,7 @@ class FinanceRepository {
 
     private suspend fun _getFinanceDataForDate(year: Int, month: Int, day: Int, area: String = "NO1"): List<FinanceInfo>? {
         // Inputs under 10 will be be formated as 01 - 09, number 10 will skip that and just become string
-        val formattedMonth = "%02d".format(month)
+        val formattedMonth = "%02d".format(month+1)  // Needs to be month+1 due to January being month 0 in input, but API month 1 in API
         val formattedDay = "%02d".format(day)
 
         val financeResults = _datasource.getFinanceDataForDate(
@@ -52,6 +52,10 @@ class FinanceRepository {
             // Updates relevant/current(?) year and month
             currentYear = startCalendar.get(Calendar.YEAR)
             currentMonth = startCalendar.get(Calendar.MONTH)
+
+            if (currentMonth == 12) {  // When the Calendar/month becomes "UNDECEMBER", an illegal month according to the Gregorian calendar
+                currentMonth = startCalendar.get(Calendar.MONTH+1)  // Sets the month to Janurary
+            }
         }
         return averageList
     }

@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
@@ -37,7 +38,7 @@ import org.ramani.compose.UiSettings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LocationScreen(viewModel: LocationScreenViewModel) {
+fun LocationScreen(navController: NavController, viewModel: LocationScreenViewModel) {
     val state by viewModel.locationUIState.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -116,7 +117,7 @@ fun LocationScreen(viewModel: LocationScreenViewModel) {
                     ) {
 
                         Button(
-                            onClick = {},
+                            onClick = { navController.navigate("HomeScreen") },
                             modifier = Modifier.padding(bottom = 10.dp, end = 7.dp)
                         ) {
                             Text("Ferdig")

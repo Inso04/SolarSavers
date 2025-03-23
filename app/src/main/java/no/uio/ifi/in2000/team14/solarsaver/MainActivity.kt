@@ -36,6 +36,6 @@ fun MainApp() {
     NavHost(navController = navController, startDestination = "LocationScreen")
     {
         composable("HomeScreen") { HomeScreen(navController, homeViewModel) }
-        composable("LocationScreen") { LocationScreen(locationViewModel) }
+        composable("LocationScreen") { LocationScreen(navController, locationViewModel) }
     }
 }

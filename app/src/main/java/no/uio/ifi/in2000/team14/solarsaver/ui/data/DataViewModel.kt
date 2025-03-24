@@ -17,7 +17,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 
 class DataViewModel : ViewModel() {
-    // private val _coordinateRepository: CoordinateRepository = CoordinateRepository()
     private val _weatherRepository: WeatherRepository = WeatherRepository()
     private val _radiationRepository: RadiationRepository = RadiationRepository()
 
@@ -31,22 +30,6 @@ class DataViewModel : ViewModel() {
     }
 
     fun onButtonClick() {
-
-        /*
-        if (_dataUIState.value.address.isBlank() || !isValidAddress(_dataUIState.value.address)) {
-            _dataUIState.update {
-                it.copy(snackBarMessage = "Adresse må være i formatet: 'navn nummer'")
-            }
-        } else if (_dataUIState.value.roofArea.toDouble() <= 0) {
-            _dataUIState.update {
-                it.copy(snackBarMessage = "Areal må være større enn 0")
-            }
-        } else {
-            clearSnackBarMessage()
-            calculateSolarPower()
-        }
-         */
-
         if (_dataUIState.value.roofArea.toDouble() <= 0) {
             _dataUIState.update {
                 it.copy(snackBarMessage = "Areal må være større enn 0")
@@ -71,22 +54,6 @@ class DataViewModel : ViewModel() {
 
     private fun calculateSolarPower() {
         viewModelScope.launch(Dispatchers.IO) {
-
-            /*
-            val coordinateList: List<Double> = try {
-                _coordinateRepository.convertAddressToCoordinates(_dataUIState.value.address)
-            } catch (e: IllegalArgumentException) {
-                setSnackBarMessage(e.message)
-                return@launch
-            } catch (_: Exception) {
-                setSnackBarMessage("Feil ved innhenting av koordinater. Vennligst sjekk internettforbindelse og prøv igjen")
-                return@launch
-            }
-
-            val latitude: Double = coordinateList[0]
-            val longitude: Double = coordinateList[1]
-
-             */
             val radiationList: List<Double> = try {
                 _radiationRepository.getRadiationData(
                     longitude = dataUIState.value.longitude,
@@ -125,22 +92,6 @@ class DataViewModel : ViewModel() {
             )
 
             _dataUIState.update { it.copy(incomingSolarEnergy = incomingEnergy) }
-
-            /*
-            val expectedPower: Double = calculatePowerProduction(
-                incomingEnergy,
-                _dataUIState.value.roofArea.toDouble(),
-                _dataUIState.value.roofDegrees.toDouble(),
-                _dataUIState.value.roofDirection.fetchName()
-            )
-
-            _dataUIState.update { homeUIState ->
-                homeUIState.copy(
-                    incomingSolarEnergy = incomingEnergy,
-                    expectedPowerProduction = expectedPower
-                )
-            }
-             */
         }
     }
 
@@ -179,14 +130,6 @@ class DataViewModel : ViewModel() {
         val regex = Regex("^[a-zA-ZæøåÆØÅ ]+\\s\\d+[a-zA-Z]?$")
         return regex.matches(address)
     }
-
-    /*
-    fun updateAddress(value: String) {
-        _dataUIState.update {
-            it.copy(address = value)
-        }
-    }
-     */
 
     fun updateArea(value: String) {
         _dataUIState.update {

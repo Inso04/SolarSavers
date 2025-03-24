@@ -11,8 +11,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team14.solarsaver.ui.home.HomeScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.home.HomeViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.data.DataScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.data.DataViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme
@@ -38,8 +38,7 @@ data class DataScreen(val lat: Double, val lon: Double)
 @Composable
 fun MainApp() {
     val navController = rememberNavController()
-    val homeViewModel = HomeViewModel()
-
+    val dataViewModel = DataViewModel()
     val locationViewModel = LocationScreenViewModel()
 
     NavHost(navController = navController, startDestination = LocationScreen)
@@ -52,7 +51,7 @@ fun MainApp() {
                 "Navigated to DataScreen with latitude " +
                         "${dataScreen.lat} and longitude ${dataScreen.lon}"
             )
-            HomeScreen(navController, homeViewModel)
+            DataScreen(navController, dataViewModel)
         }
     }
 }

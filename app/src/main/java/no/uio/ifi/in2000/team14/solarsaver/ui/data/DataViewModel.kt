@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team14.solarsaver.ui.home
+package no.uio.ifi.in2000.team14.solarsaver.ui.data
 
 import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
@@ -17,27 +17,25 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import java.text.SimpleDateFormat
 import java.util.Calendar
 
-class HomeViewModel: ViewModel() {
+class DataViewModel : ViewModel() {
     private val _coordinateRepository: CoordinateRepository = CoordinateRepository()
     private val _weatherRepository: WeatherRepository = WeatherRepository()
     private val _radiationRepository: RadiationRepository = RadiationRepository()
 
-    private val _homeUIState = MutableStateFlow(HomeUIState())
-    val homeUIState =_homeUIState.asStateFlow()
+    private val _dataUIState = MutableStateFlow(DataUIState())
+    val homeUIState = _dataUIState.asStateFlow()
 
-    fun onButtonClick(){
+    fun onButtonClick() {
 
-        if (_homeUIState.value.address.isBlank() ||!isValidAddress(_homeUIState.value.address)){
-            _homeUIState.update {
+        if (_dataUIState.value.address.isBlank() || !isValidAddress(_dataUIState.value.address)) {
+            _dataUIState.update {
                 it.copy(snackbarMessage = "Adresse må være i formatet: 'navn nummer'")
             }
-        }
-        else if (_homeUIState.value.roofArea.toDouble() <= 0) {
-            _homeUIState.update {
+        } else if (_dataUIState.value.roofArea.toDouble() <= 0) {
+            _dataUIState.update {
                 it.copy(snackbarMessage = "Areal må være større enn 0")
             }
-        }
-        else {
+        } else {
             clearSnackbarMessage()
             calculateSolarPower()
         }
@@ -45,14 +43,14 @@ class HomeViewModel: ViewModel() {
 
 
     private fun calculateSolarPower() {
-        viewModelScope.launch (Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.IO) {
 
             val coordinateList: List<Double> = try {
-                _coordinateRepository.convertAddressToCoordinates(_homeUIState.value.address)
-            } catch (e: IllegalArgumentException){
+                _coordinateRepository.convertAddressToCoordinates(_dataUIState.value.address)
+            } catch (e: IllegalArgumentException) {
                 setSnackbarMessage(e.message)
                 return@launch
-            } catch (e: Exception){
+            } catch (e: Exception) {
                 setSnackbarMessage("Feil ved innhenting av koordinater. Vennligst sjekk internettforbindelse og prøv igjen")
                 return@launch
             }
@@ -65,10 +63,10 @@ class HomeViewModel: ViewModel() {
                     longitude = longitude,
                     latitude = latitude
                 )
-            } catch (e: IllegalArgumentException){
+            } catch (e: IllegalArgumentException) {
                 setSnackbarMessage(e.message)
                 return@launch
-            } catch (e: Exception){
+            } catch (e: Exception) {
                 setSnackbarMessage("Feil ved innhenting av stråling-data. Vennligst sjekk internettforbindelse og prøv igjen")
                 return@launch
             }
@@ -81,10 +79,10 @@ class HomeViewModel: ViewModel() {
                     latitude = latitude,
                     timeframe = timeframe
                 )
-            } catch (e: IllegalArgumentException){
+            } catch (e: IllegalArgumentException) {
                 setSnackbarMessage(e.message)
                 return@launch
-            } catch (e: Exception){
+            } catch (e: Exception) {
                 setSnackbarMessage("Feil ved innhenting av vær-data. Vennligst sjekk internettforbindelse og prøv igjen")
                 return@launch
             }
@@ -102,12 +100,12 @@ class HomeViewModel: ViewModel() {
 
             val expectedPower: Double = calculatePowerProduction(
                 incomingEnergy,
-                _homeUIState.value.roofArea.toDouble(),
-                _homeUIState.value.roofDegrees.toDouble(),
-                _homeUIState.value.roofDirection.fetchName()
+                _dataUIState.value.roofArea.toDouble(),
+                _dataUIState.value.roofDegrees.toDouble(),
+                _dataUIState.value.roofDirection.fetchName()
             )
 
-            _homeUIState.update { homeUIState ->
+            _dataUIState.update { homeUIState ->
                 homeUIState.copy(
                     incomingSolarEnergy = incomingEnergy,
                     expectedPowerProduction = expectedPower
@@ -117,7 +115,7 @@ class HomeViewModel: ViewModel() {
     }
 
     @SuppressLint("SimpleDateFormat")
-    private fun getOneYearTimeFrame(): String{
+    private fun getOneYearTimeFrame(): String {
 
         val lastYearDate: Calendar = Calendar.getInstance().apply {
             add(Calendar.YEAR, -1)
@@ -136,14 +134,14 @@ class HomeViewModel: ViewModel() {
         ).joinToString(separator = "/")
     }
 
-    private fun setSnackbarMessage(msg: String?){
-        _homeUIState.update {
+    private fun setSnackbarMessage(msg: String?) {
+        _dataUIState.update {
             it.copy(snackbarMessage = msg)
         }
     }
 
-    fun clearSnackbarMessage(){
-        _homeUIState.update {
+    fun clearSnackbarMessage() {
+        _dataUIState.update {
             it.copy(snackbarMessage = null)
         }
     }
@@ -153,26 +151,26 @@ class HomeViewModel: ViewModel() {
         return regex.matches(address)
     }
 
-    fun updateAddress(value: String){
-        _homeUIState.update {
+    fun updateAddress(value: String) {
+        _dataUIState.update {
             it.copy(address = value)
         }
     }
 
-    fun updateArea(value: String){
-        _homeUIState.update {
+    fun updateArea(value: String) {
+        _dataUIState.update {
             it.copy(roofArea = value)
         }
     }
 
-    fun updateDegrees(value: String){
-        _homeUIState.update {
+    fun updateDegrees(value: String) {
+        _dataUIState.update {
             it.copy(roofDegrees = value)
         }
     }
 
-    fun updateDirection(value: Name){
-        _homeUIState.update {
+    fun updateDirection(value: Name) {
+        _dataUIState.update {
             it.copy(roofDirection = value)
         }
     }

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team14.solarsaver.ui.home
+package no.uio.ifi.in2000.team14.solarsaver.ui.data
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
@@ -49,9 +49,9 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(
+fun DataScreen(
     navController: NavController,
-    viewModel: HomeViewModel,
+    viewModel: DataViewModel,
     modifier: Modifier = Modifier
 ) {
 
@@ -65,8 +65,8 @@ fun HomeScreen(
     val isButtonEnabled by remember {
         derivedStateOf {
             uiState.address.isNotBlank() &&
-            uiState.roofArea.isNotBlank() &&
-            uiState.roofDegrees.isNotBlank()
+                    uiState.roofArea.isNotBlank() &&
+                    uiState.roofDegrees.isNotBlank()
         }
     }
 
@@ -175,7 +175,7 @@ fun HomeScreen(
                         contentColor = Color.White,
                         disabledContainerColor = Color.Gray,
                         disabledContentColor = Color.White
-                        ),
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 50.dp, end = 50.dp)
@@ -191,14 +191,14 @@ fun HomeScreen(
 }
 
 @Composable
-fun ResultCard(viewModel: HomeViewModel, modifier: Modifier = Modifier){
+fun ResultCard(viewModel: DataViewModel, modifier: Modifier = Modifier) {
     val uiState by viewModel.homeUIState.collectAsState()
 
-    Card(modifier = Modifier.padding(8.dp)){
+    Card(modifier = Modifier.padding(8.dp)) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
-        ){
+        ) {
             Text(
                 text = "Estimert netto inkommende solstråling",
                 modifier = Modifier.padding(10.dp)
@@ -221,5 +221,5 @@ fun ResultCard(viewModel: HomeViewModel, modifier: Modifier = Modifier){
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen(navController = rememberNavController(), viewModel = HomeViewModel())
+    DataScreen(navController = rememberNavController(), viewModel = DataViewModel())
 }

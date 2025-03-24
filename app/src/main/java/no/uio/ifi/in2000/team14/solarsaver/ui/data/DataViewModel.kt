@@ -50,7 +50,7 @@ class DataViewModel : ViewModel() {
             } catch (e: IllegalArgumentException) {
                 setSnackbarMessage(e.message)
                 return@launch
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 setSnackbarMessage("Feil ved innhenting av koordinater. Vennligst sjekk internettforbindelse og prøv igjen")
                 return@launch
             }
@@ -66,7 +66,7 @@ class DataViewModel : ViewModel() {
             } catch (e: IllegalArgumentException) {
                 setSnackbarMessage(e.message)
                 return@launch
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 setSnackbarMessage("Feil ved innhenting av stråling-data. Vennligst sjekk internettforbindelse og prøv igjen")
                 return@launch
             }
@@ -82,7 +82,7 @@ class DataViewModel : ViewModel() {
             } catch (e: IllegalArgumentException) {
                 setSnackbarMessage(e.message)
                 return@launch
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 setSnackbarMessage("Feil ved innhenting av vær-data. Vennligst sjekk internettforbindelse og prøv igjen")
                 return@launch
             }

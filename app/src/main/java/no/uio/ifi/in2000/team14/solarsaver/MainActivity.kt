@@ -51,6 +51,7 @@ fun MainApp() {
                 "Navigated to DataScreen with latitude " +
                         "${dataScreen.lat} and longitude ${dataScreen.lon}"
             )
+            dataViewModel.setPosition(longitude = dataScreen.lon, latitude = dataScreen.lat)
             DataScreen(navController, dataViewModel)
         }
     }

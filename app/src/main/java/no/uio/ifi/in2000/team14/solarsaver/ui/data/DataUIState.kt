@@ -8,9 +8,10 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 data class DataUIState(
     val expectedPowerProduction: Double = 0.0,
     val incomingSolarEnergy: Double = 0.0,
-    val address: String = "",
     val roofArea: String = "",
     val roofDegrees: String = "",
     val roofDirection: Name = Direction.NORTH,
-    val snackBarMessage: String? = null
+    val snackBarMessage: String? = null,
+    val latitude: Double = Double.MAX_VALUE,
+    val longitude: Double = Double.MAX_VALUE,
 )

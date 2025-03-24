@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.data
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,13 +45,10 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
-    navController: NavController,
-    viewModel: DataViewModel,
-    modifier: Modifier = Modifier
+    navController: NavController, viewModel: DataViewModel, modifier: Modifier = Modifier
 ) {
 
     var expanded: Boolean by remember { mutableStateOf(false) }
@@ -64,9 +60,8 @@ fun DataScreen(
     // Check if inputs are empty
     val isButtonEnabled by remember {
         derivedStateOf {
-            uiState.address.isNotBlank() &&
-                    uiState.roofArea.isNotBlank() &&
-                    uiState.roofDegrees.isNotBlank()
+            //uiState.address.isNotBlank() &&
+            uiState.roofArea.isNotBlank() && uiState.roofDegrees.isNotBlank()
         }
     }
 
@@ -75,7 +70,7 @@ fun DataScreen(
         uiState.snackBarMessage?.let {
             coroutineScope.launch {
                 snackbarHostState.showSnackbar(it)
-                viewModel.clearSnackbarMessage()
+                viewModel.clearSnackBarMessage()
             }
         }
     }
@@ -95,99 +90,93 @@ fun DataScreen(
             )
         },
         snackbarHost = { CustomSnackbar(snackbarHostState = snackbarHostState) },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(innerPadding)
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
 
-        content = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-
+            ) {
+            /*
+            Spacer(modifier = Modifier.height(100.dp))
+            Text(text = "Skriv inn din adresse:")
+            Known bug: Æ, Ø and Å is not allowed to type in the input field of "Adresse"
+             *//*
+            OutlinedTextField(
+                value = uiState.address,
+                onValueChange = { viewModel.updateAddress(it) },
+                label = { Text(text = "Adresse") },
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+            */
+            Row(
+                modifier = Modifier.padding(8.dp),
+            ) {
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                Spacer(modifier = Modifier.height(100.dp))
-                Text(text = "Skriv inn din adresse:")
-                /*
-                Known bug: Æ, Ø and Å is not allowed to type in the input field of "Adresse"
-                 */
-                OutlinedTextField(
-                    value = uiState.address,
-                    onValueChange = { viewModel.updateAddress(it) },
-                    label = { Text(text = "Adresse") },
-                    singleLine = true
-                )
-                Spacer(modifier = Modifier.height(20.dp))
-                Row(
-                    modifier = Modifier
-                        .padding(8.dp),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Areal:"
-                        )
-                        OutlinedTextField(
-                            value = uiState.roofArea,
-                            onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
-                            modifier = Modifier.width(130.dp),
-                            label = { Text(text = "Areal") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true,
-                            suffix = { Text(text = "m\u00B2") }
-                        )
-                    }
-                    Column(
-                        modifier = Modifier.padding(10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(text = "Takets vinkel:")
-                        OutlinedTextField(
-                            value = uiState.roofDegrees,
-                            onValueChange = { if (it.isDigitsOnly()) viewModel.updateDegrees(it) },
-                            modifier = Modifier.width(130.dp),
-                            label = { Text(text = "Grader") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true,
-                            suffix = { Text(text = "\u00B0") }
-                        )
-                    }
+                    Text(
+                        text = "Areal:"
+                    )
+                    OutlinedTextField(
+                        value = uiState.roofArea,
+                        onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
+                        modifier = Modifier.width(130.dp),
+                        label = { Text(text = "Areal") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        suffix = { Text(text = "m\u00B2") })
                 }
-
-                Spacer(modifier = Modifier.height(20.dp))
-                DropDownMenu(
-                    nameList = Direction.entries,
-                    chosenOption = uiState.roofDirection,
-                    onOptionChange = { viewModel.updateDirection(it) },
-                    expanded = expanded,
-                    setExpanded = { expanded = it },
-                    label = "Velg retning"
-                )
-                Spacer(modifier = Modifier.height(20.dp))
-                Button(
-                    onClick = {
-                        viewModel.onButtonClick()
-                    },
-                    enabled = isButtonEnabled,
-                    colors = ButtonColors(
-                        containerColor = buttonColor,
-                        contentColor = Color.White,
-                        disabledContainerColor = Color.Gray,
-                        disabledContentColor = Color.White
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 50.dp, end = 50.dp)
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(text = "Beregn estimert energi")
+                    Text(text = "Takets vinkel:")
+                    OutlinedTextField(
+                        value = uiState.roofDegrees,
+                        onValueChange = { if (it.isDigitsOnly()) viewModel.updateDegrees(it) },
+                        modifier = Modifier.width(130.dp),
+                        label = { Text(text = "Grader") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        suffix = { Text(text = "\u00B0") })
                 }
-
-                Spacer(modifier = Modifier.height(20.dp))
-                ResultCard(viewModel)
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
+            DropDownMenu(
+                nameList = Direction.entries,
+                chosenOption = uiState.roofDirection,
+                onOptionChange = { viewModel.updateDirection(it) },
+                expanded = expanded,
+                setExpanded = { expanded = it },
+                label = "Velg retning"
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+            Button(
+                onClick = {
+                    viewModel.onButtonClick()
+                }, enabled = isButtonEnabled, colors = ButtonColors(
+                    containerColor = buttonColor,
+                    contentColor = Color.White,
+                    disabledContainerColor = Color.Gray,
+                    disabledContentColor = Color.White
+                ), modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 50.dp, end = 50.dp)
+            ) {
+                Text(text = "Beregn estimert energi")
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+            ResultCard(viewModel)
         }
-    )
+    }
 }
 
 @Composable
@@ -200,15 +189,13 @@ fun ResultCard(viewModel: DataViewModel, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Estimert netto inkommende solstråling",
-                modifier = Modifier.padding(10.dp)
+                text = "Estimert netto inkommende solstråling", modifier = Modifier.padding(10.dp)
             )
             Text(
                 text = "${Math.round(uiState.incomingSolarEnergy)} kWh/m²/måned"
             )
             Text(
-                text = "Estimert månedlig strømproduksjon",
-                modifier = Modifier.padding(10.dp)
+                text = "Estimert månedlig strømproduksjon", modifier = Modifier.padding(10.dp)
             )
             Text(
                 text = "${Math.round(uiState.expectedPowerProduction)} kWh/måned",

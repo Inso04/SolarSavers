@@ -57,7 +57,7 @@ fun DataScreen(
 
     var expanded: Boolean by remember { mutableStateOf(false) }
 
-    val uiState by viewModel.homeUIState.collectAsState()
+    val uiState by viewModel.dataUIState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
@@ -192,7 +192,7 @@ fun DataScreen(
 
 @Composable
 fun ResultCard(viewModel: DataViewModel, modifier: Modifier = Modifier) {
-    val uiState by viewModel.homeUIState.collectAsState()
+    val uiState by viewModel.dataUIState.collectAsState()
 
     Card(modifier = Modifier.padding(8.dp)) {
         Column(

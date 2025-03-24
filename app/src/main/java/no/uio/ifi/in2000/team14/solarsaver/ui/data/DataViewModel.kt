@@ -23,7 +23,7 @@ class DataViewModel : ViewModel() {
     private val _radiationRepository: RadiationRepository = RadiationRepository()
 
     private val _dataUIState = MutableStateFlow(DataUIState())
-    val homeUIState = _dataUIState.asStateFlow()
+    val dataUIState = _dataUIState.asStateFlow()
 
     fun onButtonClick() {
 

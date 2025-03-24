@@ -61,7 +61,6 @@ fun DataScreen(
     // Check if inputs are empty
     val isButtonEnabled by remember {
         derivedStateOf {
-            //uiState.address.isNotBlank() &&
             uiState.roofArea.isNotBlank() && uiState.roofDegrees.isNotBlank()
         }
     }

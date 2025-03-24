@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -8,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team14.solarsaver.ui.home.HomeScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.home.HomeViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
@@ -26,6 +29,12 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@Serializable
+object LocationScreen
+
+@Serializable
+data class DataScreen(val lat: Double, val lon: Double)
+
 @Composable
 fun MainApp() {
     val navController = rememberNavController()
@@ -33,9 +42,17 @@ fun MainApp() {
 
     val locationViewModel = LocationScreenViewModel()
 
-    NavHost(navController = navController, startDestination = "LocationScreen")
+    NavHost(navController = navController, startDestination = LocationScreen)
     {
-        composable("HomeScreen") { HomeScreen(navController, homeViewModel) }
-        composable("LocationScreen") { LocationScreen(navController, locationViewModel) }
+        composable<LocationScreen> { LocationScreen(navController, locationViewModel) }
+        composable<DataScreen> { backStackEntry ->
+            val dataScreen: DataScreen = backStackEntry.toRoute()
+            Log.i(
+                "MainApp navigation",
+                "Navigated to DataScreen with latitude " +
+                        "${dataScreen.lat} and longitude ${dataScreen.lon}"
+            )
+            HomeScreen(navController, homeViewModel)
+        }
     }
 }

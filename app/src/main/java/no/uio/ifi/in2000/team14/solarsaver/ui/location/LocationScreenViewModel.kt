@@ -32,13 +32,19 @@ class LocationScreenViewModel : ViewModel() {
             }
 
             coordinateList?.let {
-                onCoordinateChange(LatLng(coordinateList[0], coordinateList[1]))
+                onCoordinateChange(LatLng(coordinateList[0], coordinateList[1]), onTap = false)
             }
         }
     }
 
-    fun onCoordinateChange(coordinate: LatLng) {
-        _locationUIState.update { it.copy(coordinate = coordinate) }
+    fun onCoordinateChange(coordinate: LatLng, onTap: Boolean = true) {
+        _locationUIState.update {
+            it.copy(
+                coordinate = coordinate,
+                hasLocation = true,
+                address = if (onTap) "" else it.address
+            )
+        }
         setCameraPosition(
             target = coordinate,
             zoom = max(_locationUIState.value.cameraPosition.zoom!!, 16.0)

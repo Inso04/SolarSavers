@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import no.uio.ifi.in2000.team14.solarsaver.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
@@ -117,8 +118,16 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                     ) {
 
                         Button(
-                            onClick = { navController.navigate("HomeScreen") },
-                            modifier = Modifier.padding(bottom = 10.dp, end = 7.dp)
+                            onClick = {
+                                navController.navigate(
+                                    DataScreen(
+                                        state.coordinate!!.latitude,
+                                        state.coordinate!!.longitude
+                                    )
+                                )
+                            },
+                            modifier = Modifier.padding(bottom = 10.dp, end = 7.dp),
+                            enabled = state.hasLocation
                         ) {
                             Text("Ferdig")
                         }

@@ -10,6 +10,7 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.get
+import io.ktor.serialization.JsonConvertException
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.model.FinanceInfo
@@ -47,6 +48,9 @@ class FinanceDatasource {
             throw e
         } catch (e: NoTransformationFoundException) {  // Invalid date
             Log.w("DateWarning", "$year-$month-$day is not a legal date")
+            null
+        } catch (e: JsonConvertException) {
+            Log.w("ConvertWarning", "$year-$month-$day is date. $area is area")
             null
         }
     }

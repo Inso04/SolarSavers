@@ -71,8 +71,8 @@ fun DataScreen(
     }
 
     // Launches the snackbarmessage if it is not null on recomposition
-    LaunchedEffect(uiState.snackbarMessage) {
-        uiState.snackbarMessage?.let {
+    LaunchedEffect(uiState.snackBarMessage) {
+        uiState.snackBarMessage?.let {
             coroutineScope.launch {
                 snackbarHostState.showSnackbar(it)
                 viewModel.clearSnackbarMessage()

@@ -12,5 +12,5 @@ data class DataUIState(
     val roofArea: String = "",
     val roofDegrees: String = "",
     val roofDirection: Name = Direction.NORTH,
-    val snackbarMessage: String? = null
+    val snackBarMessage: String? = null
 )

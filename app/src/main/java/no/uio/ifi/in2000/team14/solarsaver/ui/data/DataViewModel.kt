@@ -29,11 +29,11 @@ class DataViewModel : ViewModel() {
 
         if (_dataUIState.value.address.isBlank() || !isValidAddress(_dataUIState.value.address)) {
             _dataUIState.update {
-                it.copy(snackbarMessage = "Adresse må være i formatet: 'navn nummer'")
+                it.copy(snackBarMessage = "Adresse må være i formatet: 'navn nummer'")
             }
         } else if (_dataUIState.value.roofArea.toDouble() <= 0) {
             _dataUIState.update {
-                it.copy(snackbarMessage = "Areal må være større enn 0")
+                it.copy(snackBarMessage = "Areal må være større enn 0")
             }
         } else {
             clearSnackbarMessage()
@@ -136,13 +136,13 @@ class DataViewModel : ViewModel() {
 
     private fun setSnackbarMessage(msg: String?) {
         _dataUIState.update {
-            it.copy(snackbarMessage = msg)
+            it.copy(snackBarMessage = msg)
         }
     }
 
     fun clearSnackbarMessage() {
         _dataUIState.update {
-            it.copy(snackbarMessage = null)
+            it.copy(snackBarMessage = null)
         }
     }
 

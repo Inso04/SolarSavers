@@ -33,6 +33,7 @@ class FinanceDatasource {
 
     suspend fun getFinanceDataForDate(year: String, month: String, day: String, area: String = "NO1"): List<FinanceInfo>? {
         // needed to split the url with a '+' due to it not being able to handle the undercore at $day_$area
+        Log.d("RunningTestBefore", "Dette er før krasj")
         val url: String = "https://www.hvakosterstrommen.no/api/v1/prices/$year/$month-$day"+"_$area.json"
 
         Log.d("Monthstring", month)
@@ -44,7 +45,7 @@ class FinanceDatasource {
 
         } catch (e: UnknownHostException) {
             throw e
-        } catch (e: NoTransformationFoundException) {  // Will be catched when it is NOT a leap year
+        } catch (e: NoTransformationFoundException) {  // Invalid date
             Log.w("DateWarning", "$year-$month-$day is not a legal date")
             null
         }

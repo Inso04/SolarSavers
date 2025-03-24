@@ -49,8 +49,8 @@ fun FinanceScreen(
     viewModel: FinanceViewModel,
     modifier: Modifier = Modifier) {
 
-    //viewModel.findMonthlyAverage(year = 2024, month = 2)
-    viewModel.findYearAverage()
+    // viewModel.findMonthlyAverage(year = 2024, month = 1)
+    viewModel.findYearAverage(area = "NO1")
 
     val uiState by viewModel.financeUIState.collectAsState()
 
@@ -187,7 +187,7 @@ fun FinanceScreen(
                 }
                 Spacer(modifier = Modifier.height(20.dp))
                 Text("Output:")
-                Text(uiState.yearlyAverage.toString())
+                Text(uiState.coroutineYearlyAverage.toString())
             }
         }
     )

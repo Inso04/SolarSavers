@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.data.finance.repository
 
+import android.util.Log
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.datasource.FinanceDatasource
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.model.FinanceInfo
 import java.util.Calendar
@@ -78,6 +79,8 @@ class FinanceRepository {
                 averageList.add(dailyAverage)
             }
         }
+        Log.d("MaxDayInMonth", "$month: $maxDay")
+        Log.d("ReturnConfirmed", "Listen for måned $month er returnert - $averageList")
         return averageList
     }
 

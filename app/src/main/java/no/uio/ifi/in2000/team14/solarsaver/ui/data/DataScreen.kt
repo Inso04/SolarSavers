@@ -44,6 +44,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +55,7 @@ fun DataScreen(
     var expanded: Boolean by remember { mutableStateOf(false) }
 
     val uiState by viewModel.dataUIState.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackBarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
     // Check if inputs are empty
@@ -65,11 +66,11 @@ fun DataScreen(
         }
     }
 
-    // Launches the snackbarmessage if it is not null on recomposition
+    // Launches the snackBarMessage if it is not null on recomposition
     LaunchedEffect(uiState.snackBarMessage) {
         uiState.snackBarMessage?.let {
             coroutineScope.launch {
-                snackbarHostState.showSnackbar(it)
+                snackBarHostState.showSnackbar(it)
                 viewModel.clearSnackBarMessage()
             }
         }
@@ -89,7 +90,7 @@ fun DataScreen(
                 ),
             )
         },
-        snackbarHost = { CustomSnackbar(snackbarHostState = snackbarHostState) },
+        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -100,19 +101,6 @@ fun DataScreen(
             verticalArrangement = Arrangement.Center,
 
             ) {
-            /*
-            Spacer(modifier = Modifier.height(100.dp))
-            Text(text = "Skriv inn din adresse:")
-            Known bug: Æ, Ø and Å is not allowed to type in the input field of "Adresse"
-             *//*
-            OutlinedTextField(
-                value = uiState.address,
-                onValueChange = { viewModel.updateAddress(it) },
-                label = { Text(text = "Adresse") },
-                singleLine = true
-            )
-            Spacer(modifier = Modifier.height(20.dp))
-            */
             Row(
                 modifier = Modifier.padding(8.dp),
             ) {
@@ -192,13 +180,13 @@ fun ResultCard(viewModel: DataViewModel, modifier: Modifier = Modifier) {
                 text = "Estimert netto inkommende solstråling", modifier = Modifier.padding(10.dp)
             )
             Text(
-                text = "${Math.round(uiState.incomingSolarEnergy)} kWh/m²/måned"
+                text = "${uiState.incomingSolarEnergy.roundToInt()} kWh/m²/måned"
             )
             Text(
                 text = "Estimert månedlig strømproduksjon", modifier = Modifier.padding(10.dp)
             )
             Text(
-                text = "${Math.round(uiState.expectedPowerProduction)} kWh/måned",
+                text = "${uiState.expectedPowerProduction.roundToInt()} kWh/måned",
                 modifier = Modifier.padding(bottom = 10.dp)
             )
         }

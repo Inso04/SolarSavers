@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -8,8 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import no.uio.ifi.in2000.team14.solarsaver.ui.home.HomeScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.home.HomeViewModel
+import androidx.navigation.toRoute
+import kotlinx.serialization.Serializable
+import no.uio.ifi.in2000.team14.solarsaver.ui.data.DataScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.data.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme
 
 class MainActivity : ComponentActivity() {
@@ -24,13 +29,30 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@Serializable
+object LocationScreen
+
+@Serializable
+data class DataScreen(val lat: Double, val lon: Double)
+
 @Composable
 fun MainApp() {
     val navController = rememberNavController()
-    val homeViewModel = HomeViewModel()
+    val dataViewModel = DataViewModel()
+    val locationViewModel = LocationScreenViewModel()
 
-    NavHost(navController = navController, startDestination = "HomeScreen")
+    NavHost(navController = navController, startDestination = LocationScreen)
     {
-        composable("HomeScreen") { HomeScreen(navController, homeViewModel)}
+        composable<LocationScreen> { LocationScreen(navController, locationViewModel) }
+        composable<DataScreen> { backStackEntry ->
+            val dataScreen: DataScreen = backStackEntry.toRoute()
+            Log.i(
+                "MainApp navigation",
+                "Navigated to DataScreen with latitude " +
+                        "${dataScreen.lat} and longitude ${dataScreen.lon}"
+            )
+            dataViewModel.setPosition(longitude = dataScreen.lon, latitude = dataScreen.lat)
+            DataScreen(navController, dataViewModel)
+        }
     }
 }

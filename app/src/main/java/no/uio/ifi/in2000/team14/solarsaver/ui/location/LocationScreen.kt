@@ -34,6 +34,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
+import org.ramani.compose.Circle // Added for draggable circle
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
 
@@ -85,9 +86,16 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ) {
                     val coordinate = state.coordinate
                     coordinate?.let {
-                        Symbol(
-                            center = coordinate
+                        Circle(
+                            center = coordinate,
+                            radius = 50f,
+                            isDraggable = true,
+                            borderWidth = 2f,
+                            onCenterDragged = {
+                                    newCenter -> viewModel.onCoordinateChange(newCenter, onTap = true)
+                            }
                         )
+
                     }
                 }
                 Column(

@@ -1,0 +1,205 @@
+package no.uio.ifi.in2000.team14.solarsaver.ui.data
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Card
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.core.text.isDigitsOnly
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DataScreen(
+    navController: NavController, viewModel: DataViewModel, modifier: Modifier = Modifier
+) {
+
+    var expanded: Boolean by remember { mutableStateOf(false) }
+
+    val uiState by viewModel.dataUIState.collectAsState()
+    val snackBarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+
+    // controller for closing keyboard
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+
+    // Check if inputs are empty
+    val isButtonEnabled by remember {
+        derivedStateOf {
+            uiState.roofArea.isNotBlank() && uiState.roofDegrees.isNotBlank()
+        }
+    }
+
+    // Launches the snackBarMessage if it is not null on recomposition
+    LaunchedEffect(uiState.snackBarMessage) {
+        uiState.snackBarMessage?.let {
+            coroutineScope.launch {
+                snackBarHostState.showSnackbar(it)
+                viewModel.clearSnackBarMessage()
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                modifier = Modifier.fillMaxWidth(),
+                title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
+                colors = TopAppBarColors(
+                    scrolledContainerColor = topBarColor,
+                    navigationIconContentColor = Color.Black,
+                    titleContentColor = Color.Black,
+                    actionIconContentColor = Color.White,
+                    containerColor = topBarColor
+                ),
+            )
+        },
+        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(innerPadding)
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+
+            ) {
+            Row(
+                modifier = Modifier.padding(8.dp),
+            ) {
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Areal:"
+                    )
+                    OutlinedTextField(
+                        value = uiState.roofArea,
+                        onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
+                        modifier = Modifier.width(130.dp),
+                        label = { Text(text = "Areal") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        suffix = { Text(text = "m\u00B2") })
+                }
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(text = "Takets vinkel:")
+                    OutlinedTextField(
+                        value = uiState.roofDegrees,
+                        onValueChange = { if (it.isDigitsOnly()) viewModel.updateDegrees(it) },
+                        modifier = Modifier.width(130.dp),
+                        label = { Text(text = "Grader") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        suffix = { Text(text = "\u00B0") })
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+            DropDownMenu(
+                nameList = Direction.entries,
+                chosenOption = uiState.roofDirection,
+                onOptionChange = { viewModel.updateDirection(it) },
+                expanded = expanded,
+                setExpanded = { expanded = it },
+                label = "Velg retning"
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+            Button(
+                onClick = {
+                    viewModel.onButtonClick()
+                    keyboardController?.hide() // closes the keyboard
+                }, enabled = isButtonEnabled, colors = ButtonColors(
+                    containerColor = buttonColor,
+                    contentColor = Color.White,
+                    disabledContainerColor = Color.Gray,
+                    disabledContentColor = Color.White
+                ), modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 50.dp, end = 50.dp)
+            ) {
+                Text(text = "Beregn estimert energi")
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+            ResultCard(viewModel)
+        }
+    }
+}
+
+@Composable
+fun ResultCard(viewModel: DataViewModel, modifier: Modifier = Modifier) {
+    val uiState by viewModel.dataUIState.collectAsState()
+
+    Card(modifier = Modifier.padding(8.dp)) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "Estimert netto inkommende solstråling", modifier = Modifier.padding(10.dp)
+            )
+            Text(
+                text = "${uiState.incomingSolarEnergy.roundToInt()} kWh/m²/måned"
+            )
+            Text(
+                text = "Estimert månedlig strømproduksjon", modifier = Modifier.padding(10.dp)
+            )
+            Text(
+                text = "${uiState.expectedPowerProduction.roundToInt()} kWh/måned",
+                modifier = Modifier.padding(bottom = 10.dp)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun HomeScreenPreview() {
+    DataScreen(navController = rememberNavController(), viewModel = DataViewModel())
+}

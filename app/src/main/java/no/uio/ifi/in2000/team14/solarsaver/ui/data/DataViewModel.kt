@@ -38,9 +38,10 @@ class DataViewModel : ViewModel() {
             clearSnackBarMessage()
             val expectedPower: Double = calculatePowerProduction(
                 _dataUIState.value.incomingSolarEnergy,
+                _dataUIState.value.temperature,
                 _dataUIState.value.roofArea.toDouble(),
                 _dataUIState.value.roofDegrees.toDouble(),
-                _dataUIState.value.roofDirection.fetchName()
+                _dataUIState.value.roofDirection.fetchName(),
             )
 
             _dataUIState.update {
@@ -88,10 +89,10 @@ class DataViewModel : ViewModel() {
             val snowLevel: Double = weatherList[2]
 
             val incomingEnergy = calculateNetRadiation(
-                radiationList[0], degreesCelsius, cloudiness, snowLevel
+                radiationList[0], cloudiness, snowLevel
             )
 
-            _dataUIState.update { it.copy(incomingSolarEnergy = incomingEnergy) }
+            _dataUIState.update { it.copy(incomingSolarEnergy = incomingEnergy, temperature = degreesCelsius) }
         }
     }
 

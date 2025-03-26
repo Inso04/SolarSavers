@@ -11,8 +11,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team14.solarsaver.ui.data.DataScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.data.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme

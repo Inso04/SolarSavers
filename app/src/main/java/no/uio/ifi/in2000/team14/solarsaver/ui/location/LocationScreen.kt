@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -116,21 +118,31 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
+                        Column(
 
-                        Button(
-                            onClick = {
-                                navController.navigate(
-                                    DataScreen(
-                                        state.coordinate!!.latitude,
-                                        state.coordinate!!.longitude
-                                    )
-                                )
-                            },
-                            modifier = Modifier.padding(bottom = 10.dp, end = 7.dp),
-                            enabled = state.hasLocation
                         ) {
-                            Text("Ferdig")
+                            Button(
+                                modifier = Modifier,
+                                onClick = { viewModel.zoomIn() },
+                                content = { Icons.Outlined.Add }
+                            )
+                            Button(
+                                onClick = {
+                                    navController.navigate(
+                                        DataScreen(
+                                            state.coordinate!!.latitude,
+                                            state.coordinate!!.longitude
+                                        )
+                                    )
+                                },
+                                modifier = Modifier.padding(bottom = 10.dp, end = 7.dp),
+                                enabled = state.hasLocation
+                            ) {
+                                Text("Ferdig")
+                            }
                         }
+
+
                     }
                 }
 

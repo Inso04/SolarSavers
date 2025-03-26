@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team14.solarsaver.ui.data
+package no.uio.ifi.in2000.team14.solarsaver.ui.datascreen
 
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction

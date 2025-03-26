@@ -86,6 +86,10 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ) {
                     val coordinate = state.coordinate
                     coordinate?.let {
+                        Symbol (
+                            center = coordinate
+                        )
+
                         Circle(
                             center = coordinate,
                             radius = 50f,

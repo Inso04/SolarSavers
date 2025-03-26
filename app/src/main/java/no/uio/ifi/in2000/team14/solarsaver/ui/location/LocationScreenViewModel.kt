@@ -27,7 +27,7 @@ class LocationScreenViewModel : ViewModel() {
 
         if (isValidAddress(_locationUIState.value.address)) {
             viewModelScope.launch(Dispatchers.IO) {
-                val coordinateList: List<Double>? = try {
+                val coordinateList: LatLng? = try {
                     _coordinateRepository.convertAddressToCoordinates(_locationUIState.value.address)
                 } catch (e: IllegalArgumentException){
                     setSnackBarMessage("Adresse ikke funnet, vennligst sjekk for stavefeil og prøv igjen")
@@ -38,7 +38,7 @@ class LocationScreenViewModel : ViewModel() {
                 }
 
                 coordinateList?.let {
-                    onCoordinateChange(LatLng(coordinateList[0], coordinateList[1]), onTap = false)
+                    onCoordinateChange(coordinateList, onTap = false)
                 }
             }
         } else {

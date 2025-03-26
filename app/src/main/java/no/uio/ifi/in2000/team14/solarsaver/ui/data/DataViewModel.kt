@@ -126,11 +126,6 @@ class DataViewModel : ViewModel() {
         }
     }
 
-    private fun isValidAddress(address: String): Boolean {
-        val regex = Regex("^[a-zA-ZæøåÆØÅ ]+\\s\\d+[a-zA-Z]?$")
-        return regex.matches(address)
-    }
-
     fun updateArea(value: String) {
         _dataUIState.update {
             it.copy(roofArea = value)

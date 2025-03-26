@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 
 @Composable
@@ -32,12 +33,13 @@ fun StartScreen(
     navController: NavController
 ) {
     val themeColor = Color(0xFFffde59)  // The shade of yellow used in the
+    val backgroundColor = Color(0xFF313030)
     val buttonWidth = 300
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = Color(0xFF313030)),
+            .background(color = backgroundColor),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(
@@ -77,10 +79,10 @@ fun StartScreen(
             Button(
                 modifier = Modifier
                     .width(buttonWidth.dp),
-                onClick = { },
+                onClick = { navController.navigate(LocationScreen) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = themeColor,
-                    contentColor = Color.Black
+                    contentColor = backgroundColor
                 )
             ) {
                 Text(text = "Kom i gang")

@@ -29,8 +29,12 @@ class LocationScreenViewModel : ViewModel() {
             viewModelScope.launch(Dispatchers.IO) {
                 val coordinateList: List<Double>? = try {
                     _coordinateRepository.convertAddressToCoordinates(_locationUIState.value.address)
-                } catch (_: UnknownHostException) {
-                    null
+                } catch (e: IllegalArgumentException){
+                    setSnackBarMessage("Adresse ikke funnet, vennligst sjekk for stavefeil og prøv igjen")
+                    return@launch
+                } catch (e: Exception){
+                    setSnackBarMessage("Feil ved innhenting av data, vennligst prøv igjen")
+                    return@launch
                 }
 
                 coordinateList?.let {

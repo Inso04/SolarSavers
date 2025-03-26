@@ -25,14 +25,14 @@ class LocationScreenViewModel : ViewModel() {
 
     fun onAddressCommitted() {
         viewModelScope.launch(Dispatchers.IO) {
-            val coordinateList: List<Double>? = try {
+            val coordinateList: LatLng? = try {
                 _coordinateRepository.convertAddressToCoordinates(_locationUIState.value.address)
             } catch (_: UnknownHostException) {
                 null
             }
 
             coordinateList?.let {
-                onCoordinateChange(LatLng(coordinateList[0], coordinateList[1]), onTap = false)
+                onCoordinateChange(coordinateList, onTap = false)
             }
         }
     }

@@ -37,19 +37,22 @@ class DataViewModel : ViewModel() {
                 it.copy(snackBarMessage = "Areal må være større enn 0")
             }
         } else {
-            clearSnackBarMessage()
-            val expectedPower: Double = calculatePowerProduction(
-                _dataUIState.value.incomingSolarEnergy,
-                _dataUIState.value.temperature,
-                _dataUIState.value.roofArea.toDouble(),
-                _dataUIState.value.roofDegrees.toDouble(),
-                _dataUIState.value.roofDirection.fetchName(),
-            )
-
-            _dataUIState.update {
-                it.copy(
-                    expectedPowerProduction = expectedPower
+            viewModelScope.launch(Dispatchers.IO) {
+                clearSnackBarMessage()
+                solarPowerJob!!.join()
+                val expectedPower: Double = calculatePowerProduction(
+                    _dataUIState.value.incomingSolarEnergy,
+                    _dataUIState.value.temperature,
+                    _dataUIState.value.roofArea.toDouble(),
+                    _dataUIState.value.roofDegrees.toDouble(),
+                    _dataUIState.value.roofDirection.fetchName(),
                 )
+
+                _dataUIState.update {
+                    it.copy(
+                        expectedPowerProduction = expectedPower
+                    )
+                }
             }
         }
     }

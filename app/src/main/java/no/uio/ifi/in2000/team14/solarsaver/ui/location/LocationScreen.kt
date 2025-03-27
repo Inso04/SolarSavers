@@ -10,11 +10,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.ContentAlpha
+import androidx.compose.material.Icon
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -26,12 +36,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import no.uio.ifi.in2000.team14.solarsaver.DataScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
@@ -119,12 +131,41 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                         horizontalArrangement = Arrangement.End
                     ) {
                         Column(
-
+                            horizontalAlignment = Alignment.End
                         ) {
-                            Button(
-                                modifier = Modifier,
+                            IconButton(
+                                modifier = Modifier.padding(end = 7.dp),
+                                colors = IconButtonColors(
+                                    containerColor = buttonColor,
+                                    contentColor = Color.White,
+                                    disabledContainerColor = Color.Gray,
+                                    disabledContentColor = Color.Black
+                                ),
                                 onClick = { viewModel.zoomIn() },
-                                content = { Icons.Outlined.Add }
+                                content = {
+                                    Icon(
+                                        Icons.Filled.Search,
+                                        contentDescription = "zoom inn",
+                                        tint = Color.White
+                                    )
+                                }
+                            )
+                            IconButton(
+                                modifier = Modifier.padding(end = 7.dp),
+                                colors = IconButtonColors(
+                                    containerColor = buttonColor,
+                                    contentColor = Color.White,
+                                    disabledContainerColor = Color.Gray,
+                                    disabledContentColor = Color.Black
+                                ),
+                                onClick = { viewModel.zoomOut() },
+                                content = {
+                                    Icon(
+                                        Icons.Filled.Clear,
+                                        contentDescription = "zoom ut",
+                                        tint = Color.White
+                                    )
+                                }
                             )
                             Button(
                                 onClick = {
@@ -136,6 +177,12 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                                     )
                                 },
                                 modifier = Modifier.padding(bottom = 10.dp, end = 7.dp),
+                                colors = ButtonColors(
+                                    containerColor = buttonColor,
+                                    contentColor = Color.White,
+                                    disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
+                                    disabledContentColor = Color.Black.copy(alpha = 0.5f),
+                                ),
                                 enabled = state.hasLocation
                             ) {
                                 Text("Ferdig")

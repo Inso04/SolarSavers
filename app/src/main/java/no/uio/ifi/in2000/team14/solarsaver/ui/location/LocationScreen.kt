@@ -88,17 +88,10 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                     coordinate?.let {
                         Symbol (
                             center = coordinate
+                            isDraggable = true
                         )
 
-                        Circle(
-                            center = coordinate,
-                            radius = 50f,
-                            isDraggable = true,
-                            borderWidth = 2f,
-                            onCenterDragged = {
-                                    newCenter -> viewModel.onCoordinateChange(newCenter, onTap = true)
-                            }
-                        )
+                        
 
                     }
                 }

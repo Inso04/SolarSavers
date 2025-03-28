@@ -24,6 +24,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -124,6 +128,9 @@ fun StartScreen(
 
 @Composable
 fun Information() {
+    val informationCardList = InformationCardList()
+    var index: Int by remember { mutableStateOf(value = 0) }
+    val indexMax: Int = informationCardList.informationList.size
     Dialog(onDismissRequest = { }) {
         Card {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -134,7 +141,7 @@ fun Information() {
                     ) {
                         IconButton(
                             modifier = Modifier,
-                            onClick = {}
+                            onClick = { index -= 1 }
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.KeyboardArrowLeft,
@@ -143,9 +150,10 @@ fun Information() {
                         }
                     }
                     InformationCard(
-                        title = "Legge inn adresse",
-                        image = R.drawable.solarsaver_med_tekst,
-                        information = "Informasjon om hvordan man legger inn adresse for å sjekke estimert strøm"
+                        title = informationCardList.informationList.get(index).get(0).toString(),
+                        image = informationCardList.informationList.get(index).get(1) as Int?,
+                        information = informationCardList.informationList.get(index).get(2)
+                            .toString()
                     )
                     Box(
                         modifier = Modifier
@@ -153,7 +161,7 @@ fun Information() {
                     ) {
                         IconButton(
                             modifier = Modifier,
-                            onClick = {}
+                            onClick = { index += 1 }
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.KeyboardArrowRight,
@@ -179,7 +187,7 @@ fun Information() {
                 Spacer(modifier = Modifier.size(15.dp))
                 HorizontalDivider(thickness = 2.dp)
                 Spacer(modifier = Modifier.size(5.dp))
-                Text(text = "1/7")
+                Text(text = "${index + 1}/$indexMax")
                 Spacer(modifier = Modifier.size(5.dp))
             }
         }
@@ -191,5 +199,5 @@ fun Information() {
 @Composable
 fun StartScreenPreview() {
     StartScreen(rememberNavController())
-    // Information()
+    Information()
 }

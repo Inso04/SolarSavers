@@ -2,31 +2,43 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.start
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCard
 
 @Composable
 fun StartScreen(
@@ -39,7 +51,26 @@ fun StartScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = backgroundColor),
+            .drawWithCache {
+                val brush = Brush.linearGradient(
+                    listOf(
+                        // Primary color
+                        themeColor,
+                        //Color(0xFF0A7968),
+                        //Color.Blue,
+
+                        // Secondary color
+                        Color.Black
+                        //backgroundColor,
+                    )
+                )
+                onDrawBehind {
+                    drawRoundRect(
+                        brush,
+                        cornerRadius = CornerRadius(0.dp.toPx())
+                    )
+                }
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(
@@ -82,10 +113,74 @@ fun StartScreen(
                 onClick = { navController.navigate(LocationScreen) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = themeColor,
-                    contentColor = backgroundColor
+                    contentColor = Color.Black
                 )
             ) {
                 Text(text = "Kom i gang")
+            }
+        }
+    }
+}
+
+@Composable
+fun Information() {
+    Dialog(onDismissRequest = { }) {
+        Card {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row {
+                    Box(
+                        modifier = Modifier
+                            .align(alignment = Alignment.CenterVertically)
+                    ) {
+                        IconButton(
+                            modifier = Modifier,
+                            onClick = {}
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.KeyboardArrowLeft,
+                                contentDescription = ""
+                            )
+                        }
+                    }
+                    InformationCard(
+                        title = "Legge inn adresse",
+                        image = R.drawable.solarsaver_med_tekst,
+                        information = "Informasjon om hvordan man legger inn adresse for å sjekke estimert strøm"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .align(alignment = Alignment.CenterVertically)
+                    ) {
+                        IconButton(
+                            modifier = Modifier,
+                            onClick = {}
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.KeyboardArrowRight,
+                                contentDescription = ""
+                            )
+                        }
+                    }
+                }
+//                Box(
+//                    modifier = Modifier
+//                        .size(20.dp)
+//                ) {
+//                    IconButton(
+//                        modifier = Modifier,
+//                        onClick = {}
+//                    ) {
+//                        Icon(
+//                            imageVector = Icons.Filled.Close,
+//                            contentDescription = ""
+//                        )
+//                    }
+//                }
+                Spacer(modifier = Modifier.size(15.dp))
+                HorizontalDivider(thickness = 2.dp)
+                Spacer(modifier = Modifier.size(5.dp))
+                Text(text = "1/7")
+                Spacer(modifier = Modifier.size(5.dp))
             }
         }
     }
@@ -96,4 +191,5 @@ fun StartScreen(
 @Composable
 fun StartScreenPreview() {
     StartScreen(rememberNavController())
+    // Information()
 }

@@ -40,7 +40,6 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
-import org.ramani.compose.Circle // Added for draggable circle
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
 
@@ -63,21 +62,22 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
         }
     }
 
-    Scaffold(topBar = {
-        CenterAlignedTopAppBar(
-            modifier = Modifier.fillMaxWidth(),
-            title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
-            colors = TopAppBarColors(
-                scrolledContainerColor = topBarColor, //uses topBarColor
-                navigationIconContentColor = Color.Black,
-                titleContentColor = Color.Black,
-                actionIconContentColor = Color.White,
-                containerColor = topBarColor  //uses topBarColor
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                modifier = Modifier.fillMaxWidth(),
+                title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
+                colors = TopAppBarColors(
+                    scrolledContainerColor = topBarColor, //uses topBarColor
+                    navigationIconContentColor = Color.Black,
+                    titleContentColor = Color.Black,
+                    actionIconContentColor = Color.White,
+                    containerColor = topBarColor  //uses topBarColor
+                )
             )
-        )
-    },
-    snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
-    ){ innerPadding ->
+        },
+        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
+    ) { innerPadding ->
 
         Column(
             modifier = Modifier
@@ -108,12 +108,11 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ) {
                     val coordinate = state.coordinate
                     coordinate?.let {
-                        Symbol (
-                            center = coordinate
+                        Symbol(
+                            center = coordinate,
                             isDraggable = true
                         )
 
-                        
 
                     }
                 }

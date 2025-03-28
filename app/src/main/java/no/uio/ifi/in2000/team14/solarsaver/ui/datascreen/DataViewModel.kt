@@ -148,4 +148,14 @@ class DataViewModel : ViewModel() {
             it.copy(roofDirection = value)
         }
     }
+    fun zoomIn() {
+        _dataUIState.update {
+            it.copy(zoom = it.zoom * 1.02)
+        }
+    }
+    fun zoomOut() {
+        _dataUIState.update {
+            it.copy(zoom = it.zoom * 0.98)
+        }
+    }
 }

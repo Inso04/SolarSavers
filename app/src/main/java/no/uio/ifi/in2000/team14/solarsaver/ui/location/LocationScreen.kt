@@ -31,6 +31,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -43,6 +44,7 @@ import no.uio.ifi.in2000.team14.solarsaver.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
@@ -129,42 +131,28 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                         horizontalArrangement = Arrangement.End
                     ) {
                         Column(
+                            modifier = Modifier.padding(end = 7.dp),
                             horizontalAlignment = Alignment.End
                         ) {
-                            IconButton(
-                                modifier = Modifier.padding(end = 7.dp),
-                                colors = IconButtonColors(
-                                    containerColor = buttonColor,
-                                    contentColor = Color.White,
-                                    disabledContainerColor = Color.Gray,
-                                    disabledContentColor = Color.Black
-                                ),
-                                onClick = { viewModel.zoomIn() },
-                                content = {
-                                    Icon(
-                                        Icons.Filled.Add,
-                                        contentDescription = "zoom inn",
-                                        tint = Color.White
-                                    )
-                                }
-                            )
-                            IconButton(
-                                modifier = Modifier.padding(end = 7.dp),
-                                colors = IconButtonColors(
-                                    containerColor = buttonColor,
-                                    contentColor = Color.White,
-                                    disabledContainerColor = Color.Gray,
-                                    disabledContentColor = Color.Black
-                                ),
-                                onClick = { viewModel.zoomOut() },
-                                content = {
-                                    Icon(
-                                        painter = painterResource(R.drawable.remove_24px),
-                                        contentDescription = "zoom ut",
-                                        tint = Color.White
-                                    )
-                                }
-                            )
+
+                            MapIconButton(
+                                onClick = { viewModel.zoomIn() }
+                            ) {
+                                Icon(
+                                    Icons.Filled.Add,
+                                    contentDescription = "zoom inn",
+                                    tint = Color.White
+                                )
+                            }
+                            MapIconButton(
+                                onClick = { viewModel.zoomOut() }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.remove_24px),
+                                    contentDescription = "zoom ut",
+                                    tint = Color.White
+                                )
+                            }
                             Button(
                                 onClick = {
                                     navController.navigate(
@@ -174,7 +162,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                                         )
                                     )
                                 },
-                                modifier = Modifier.padding(bottom = 10.dp, end = 7.dp),
+                                modifier = Modifier.padding(bottom = 10.dp),
                                 colors = ButtonColors(
                                     containerColor = buttonColor,
                                     contentColor = Color.White,

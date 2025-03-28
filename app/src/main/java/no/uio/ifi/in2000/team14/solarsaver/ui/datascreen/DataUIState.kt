@@ -14,4 +14,5 @@ data class DataUIState(
     val snackBarMessage: String? = null,
     val latitude: Double = Double.MAX_VALUE,
     val longitude: Double = Double.MAX_VALUE,
+    val zoom: Double = 16.0
 )

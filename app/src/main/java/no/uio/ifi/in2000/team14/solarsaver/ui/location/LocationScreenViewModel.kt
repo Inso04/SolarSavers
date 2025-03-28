@@ -15,7 +15,6 @@ import kotlin.math.max
 
 class LocationScreenViewModel : ViewModel() {
     private val _coordinateRepository: CoordinateRepository = CoordinateRepository()
-
     private val _locationUIState = MutableStateFlow(LocationUIState())
     val locationUIState = _locationUIState.asStateFlow()
 
@@ -24,16 +23,25 @@ class LocationScreenViewModel : ViewModel() {
     }
 
     fun onAddressCommitted() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val coordinateList: List<Double>? = try {
-                _coordinateRepository.convertAddressToCoordinates(_locationUIState.value.address)
-            } catch (_: UnknownHostException) {
-                null
-            }
 
-            coordinateList?.let {
-                onCoordinateChange(LatLng(coordinateList[0], coordinateList[1]), onTap = false)
+        if (isValidAddress(_locationUIState.value.address)) {
+            viewModelScope.launch(Dispatchers.IO) {
+                val coordinateList: LatLng? = try {
+                    _coordinateRepository.convertAddressToCoordinates(_locationUIState.value.address)
+                } catch (e: IllegalArgumentException){
+                    setSnackBarMessage("Adresse ikke funnet, vennligst sjekk for stavefeil og prøv igjen")
+                    return@launch
+                } catch (e: Exception){
+                    setSnackBarMessage("Feil ved innhenting av data, vennligst prøv igjen")
+                    return@launch
+                }
+
+                coordinateList?.let {
+                    onCoordinateChange(coordinateList, onTap = false)
+                }
             }
+        } else {
+            setSnackBarMessage("Adresse må være på formatet: 'navn nummer' ")
         }
     }
 
@@ -68,6 +76,23 @@ class LocationScreenViewModel : ViewModel() {
                     zoom = zoom ?: oldZoom
                 )
             )
+        }
+    }
+
+    private fun isValidAddress(address: String): Boolean {
+        val regex = Regex("^[a-zA-ZæøåÆØÅ ]+\\s\\d+[a-zA-Z]?$")
+        return regex.matches(address)
+    }
+
+    private fun setSnackBarMessage(msg: String?) {
+        _locationUIState.update {
+            it.copy(snackBarMessage = msg)
+        }
+    }
+
+    fun clearSnackBarMessage() {
+        _locationUIState.update {
+            it.copy(snackBarMessage = null)
         }
     }
 }

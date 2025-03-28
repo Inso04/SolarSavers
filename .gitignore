@@ -167,3 +167,4 @@ fabric.properties
 .cxx
 
 /.idea/AndroidProjectSystem.xml
+.idea/deploymentTargetSelector.xml

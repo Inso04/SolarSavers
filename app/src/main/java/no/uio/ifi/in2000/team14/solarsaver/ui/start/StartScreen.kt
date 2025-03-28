@@ -23,9 +23,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -90,6 +91,7 @@ fun StartScreen(
             )
         })
 
+        // The two buttons
         Column(
             modifier = Modifier.fillMaxHeight(.7f),
             verticalArrangement = Arrangement.Bottom
@@ -129,7 +131,7 @@ fun StartScreen(
 @Composable
 fun Information() {
     val informationCardList = InformationCardList()
-    var index: Int by remember { mutableStateOf(value = 0) }
+    var index: Int by remember { mutableIntStateOf(value = 0) }
     val indexMax: Int = informationCardList.informationList.size
     Dialog(onDismissRequest = { }) {
         Card {
@@ -141,7 +143,8 @@ fun Information() {
                     ) {
                         IconButton(
                             modifier = Modifier,
-                            onClick = { index -= 1 }
+                            onClick = { index -= 1 },
+                            enabled = index != 0
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.KeyboardArrowLeft,
@@ -150,10 +153,9 @@ fun Information() {
                         }
                     }
                     InformationCard(
-                        title = informationCardList.informationList.get(index).get(0).toString(),
-                        image = informationCardList.informationList.get(index).get(1) as Int?,
-                        information = informationCardList.informationList.get(index).get(2)
-                            .toString()
+                        title = informationCardList.informationList[index][0].toString(),
+                        image = informationCardList.informationList[index][1] as Int?,
+                        information = informationCardList.informationList[index][2].toString()
                     )
                     Box(
                         modifier = Modifier
@@ -161,7 +163,8 @@ fun Information() {
                     ) {
                         IconButton(
                             modifier = Modifier,
-                            onClick = { index += 1 }
+                            onClick = { index += 1 },
+                            enabled = index != (indexMax - 1)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.KeyboardArrowRight,
@@ -170,25 +173,15 @@ fun Information() {
                         }
                     }
                 }
-//                Box(
-//                    modifier = Modifier
-//                        .size(20.dp)
-//                ) {
-//                    IconButton(
-//                        modifier = Modifier,
-//                        onClick = {}
-//                    ) {
-//                        Icon(
-//                            imageVector = Icons.Filled.Close,
-//                            contentDescription = ""
-//                        )
-//                    }
-//                }
+
                 Spacer(modifier = Modifier.size(15.dp))
                 HorizontalDivider(thickness = 2.dp)
                 Spacer(modifier = Modifier.size(5.dp))
                 Text(text = "${index + 1}/$indexMax")
                 Spacer(modifier = Modifier.size(5.dp))
+                TextButton(onClick = {}) {
+                    Text("Lukk")
+                }
             }
         }
     }
@@ -199,5 +192,5 @@ fun Information() {
 @Composable
 fun StartScreenPreview() {
     StartScreen(rememberNavController())
-    Information()
+    //Information()
 }

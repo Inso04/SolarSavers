@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team14.solarsaver.ui.data
+package no.uio.ifi.in2000.team14.solarsaver.ui.datascreen
 
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
@@ -15,4 +15,5 @@ data class DataUIState(
     val snackBarMessage: String? = null,
     val latitude: Double = Double.MAX_VALUE,
     val longitude: Double = Double.MAX_VALUE,
+    val zoom: Double = 16.0
 )

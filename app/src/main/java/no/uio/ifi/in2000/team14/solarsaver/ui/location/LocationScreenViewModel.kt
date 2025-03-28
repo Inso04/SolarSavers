@@ -59,6 +59,13 @@ class LocationScreenViewModel : ViewModel() {
         )
     }
 
+    fun zoomIn() {
+        setCameraPosition(zoom = _locationUIState.value.cameraPosition.zoom!! * 1.05)
+    }
+    fun zoomOut() {
+        setCameraPosition(zoom = _locationUIState.value.cameraPosition.zoom!! * 0.95)
+    }
+
     private fun setCameraPosition(target: LatLng? = null, zoom: Double? = null) {
         _locationUIState.update {
             val oldTarget = it.cameraPosition.target

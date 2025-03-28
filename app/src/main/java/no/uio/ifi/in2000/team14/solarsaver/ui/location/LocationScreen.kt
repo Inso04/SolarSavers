@@ -10,9 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -29,18 +33,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.DataScreen
+import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
-import org.ramani.compose.Circle // Added for draggable circle
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
 
@@ -63,21 +70,22 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
         }
     }
 
-    Scaffold(topBar = {
-        CenterAlignedTopAppBar(
-            modifier = Modifier.fillMaxWidth(),
-            title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
-            colors = TopAppBarColors(
-                scrolledContainerColor = topBarColor, //uses topBarColor
-                navigationIconContentColor = Color.Black,
-                titleContentColor = Color.Black,
-                actionIconContentColor = Color.White,
-                containerColor = topBarColor  //uses topBarColor
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                modifier = Modifier.fillMaxWidth(),
+                title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
+                colors = TopAppBarColors(
+                    scrolledContainerColor = topBarColor, //uses topBarColor
+                    navigationIconContentColor = Color.Black,
+                    titleContentColor = Color.Black,
+                    actionIconContentColor = Color.White,
+                    containerColor = topBarColor  //uses topBarColor
+                )
             )
-        )
-    },
-    snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
-    ){ innerPadding ->
+        },
+        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
+    ) { innerPadding ->
 
         Column(
             modifier = Modifier
@@ -108,7 +116,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ) {
                     val coordinate = state.coordinate
                     coordinate?.let {
-                        Symbol (
+                        Symbol(
                             center = coordinate,
                             isDraggable = true,
                             onDragFinished = { newCenter ->
@@ -117,7 +125,6 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
 
                         )
 
-                        
 
                     }
                 }
@@ -147,20 +154,49 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
-
-                        Button(
-                            onClick = {
-                                navController.navigate(
-                                    DataScreen(
-                                        state.coordinate!!.latitude,
-                                        state.coordinate!!.longitude
-                                    )
-                                )
-                            },
-                            modifier = Modifier.padding(bottom = 10.dp, end = 7.dp),
-                            enabled = state.hasLocation
+                        Column(
+                            modifier = Modifier.padding(end = 7.dp),
+                            horizontalAlignment = Alignment.End
                         ) {
-                            Text("Ferdig")
+
+                            MapIconButton(
+                                onClick = { viewModel.zoomIn() }
+                            ) {
+                                Icon(
+                                    Icons.Filled.Add,
+                                    contentDescription = "zoom inn",
+                                    tint = Color.White
+                                )
+                            }
+                            MapIconButton(
+                                onClick = { viewModel.zoomOut() }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.remove_24px),
+                                    contentDescription = "zoom ut",
+                                    tint = Color.White
+                                )
+                            }
+                            Button(
+                                onClick = {
+                                    navController.navigate(
+                                        DataScreen(
+                                            state.coordinate!!.latitude,
+                                            state.coordinate!!.longitude
+                                        )
+                                    )
+                                },
+                                modifier = Modifier.padding(bottom = 10.dp),
+                                colors = ButtonColors(
+                                    containerColor = buttonColor,
+                                    contentColor = Color.White,
+                                    disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
+                                    disabledContentColor = Color.Black.copy(alpha = 0.5f),
+                                ),
+                                enabled = state.hasLocation
+                            ) {
+                                Text("Ferdig")
+                            }
                         }
                     }
                 }

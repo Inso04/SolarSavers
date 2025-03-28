@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team14.solarsaver.ui.data
+package no.uio.ifi.in2000.team14.solarsaver.ui.datascreen
 
 import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
@@ -152,6 +152,16 @@ class DataViewModel : ViewModel() {
     fun updateDirection(value: Name) {
         _dataUIState.update {
             it.copy(roofDirection = value)
+        }
+    }
+    fun zoomIn() {
+        _dataUIState.update {
+            it.copy(zoom = it.zoom * 1.02)
+        }
+    }
+    fun zoomOut() {
+        _dataUIState.update {
+            it.copy(zoom = it.zoom * 0.98)
         }
     }
 }

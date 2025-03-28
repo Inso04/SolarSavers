@@ -1,19 +1,27 @@
-package no.uio.ifi.in2000.team14.solarsaver.ui.data
+package no.uio.ifi.in2000.team14.solarsaver.ui.datascreen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -30,8 +38,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,11 +51,21 @@ import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
+import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.Style
+import org.ramani.compose.CameraPosition
+import org.ramani.compose.MapLibre
+import org.ramani.compose.MapProperties
+import org.ramani.compose.Symbol
+import org.ramani.compose.UiSettings
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,6 +126,68 @@ fun DataScreen(
             verticalArrangement = Arrangement.Center,
 
             ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(.9f)
+                    .height(200.dp)
+                    .clip(shape = RoundedCornerShape(10.dp)),
+            ) {
+
+                val coordinate = LatLng(uiState.latitude, uiState.longitude)
+                MapLibre(
+                    modifier = Modifier.fillMaxSize(),
+                    cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
+                    styleBuilder = Style.Builder()
+                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
+                    properties = MapProperties(
+                        maxPitch = 0.0,
+                        minZoom = LocationUIState().cameraPosition.zoom
+                    ),
+                    uiSettings = UiSettings(
+                        isLogoEnabled = false,
+                        isAttributionEnabled = false,
+                        rotateGesturesEnabled = false,
+                        scrollGesturesEnabled = false,
+                        zoomGesturesEnabled = false,
+                    )
+                ) {
+                    Symbol(
+                        center = coordinate
+                    )
+                }
+                Column (
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.Bottom
+                ){
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ){
+                        Column(
+                            modifier = Modifier.padding(3.dp),
+                            ) {
+                            MapIconButton(
+                                onClick = { viewModel.zoomIn() }
+                            ) {
+                                Icon(
+                                    Icons.Filled.Add,
+                                    contentDescription = "zoom inn",
+                                    tint = Color.White
+                                )
+                            }
+                            MapIconButton(
+                                onClick = { viewModel.zoomOut() }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.remove_24px),
+                                    contentDescription = "zoom ut",
+                                    tint = Color.White
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             Row(
                 modifier = Modifier.padding(8.dp),
             ) {

@@ -96,8 +96,7 @@ sequenceDiagram
 
 # Aktivitetsdiagram
 ```mermaid
-flowchart LR
-%%flowchart TB
+flowchart TB
     Start((Start))
     Address([Fill in address])
     Roof([Fill in area, angle & direction for roof])

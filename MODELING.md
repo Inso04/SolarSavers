@@ -179,7 +179,7 @@ direction LR
     %% Data Layer - Repositories
     class CoordinateRepository {
         -datasource: GeoNorgeDatasource
-        +convertAddressToCoordinates(addressName: String, addressNumber: Int): List<Double>
+        +convertAddressToCoordinates(address: String,): List<Double>
     }
     class RadiationRepository {
         -datasource: RadiationDatasource
@@ -196,7 +196,7 @@ direction LR
     %% Data Layer - Datasources
     class GeoNorgeDatasource {
         -ktorHttpClient: HttpClient
-        +convertAddressIntoCoordinates(addressName: String, addressNumber: Int): AddressInfo
+        +convertAddressIntoCoordinates(address: String): AddressInfo
     }
     class RadiationDatasource {
         -ktorHttpClient: HttpClient

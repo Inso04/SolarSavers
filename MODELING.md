@@ -158,13 +158,23 @@ direction LR
         +DataScreen(navController: NavController, viewModel: DataViewModel, modifier: Modifier)
     }
     class DataViewModel {
-        -_coordinateRepository: CoordinateRepository
         -_weatherRepository: WeatherRepository
         -_radiationRepository: RadiationRepository
-        -_homeUIState: MutableStateFlow<DataUIState>
-        +homeUIState: StateFlow<DataUIState>
-        +onButtonClick(address: String, roofArea: Double, roofDegrees: Double, roofDirection: Name)
+        -_dataUIState: MutableStateFlow<DataUIState>
+        -solarPowerJob: Job?
+        +dataUIState: StateFlow<DataUIState>
+        +setPosition(latitude: Double, longitude: Double)
+        +onButtonClick()
         +calculateSolarPower()
+        -getOneYearTimeFrame(): String
+        -setSnackBarMessage(msg: String)
+        +clearSnackBarMessage()
+        +updateArea(value: String)
+        +updateDegrees(value: String)
+        +updateDirection(value: Name)
+        +zoomIn()
+        +zoomOut()
+
     }
     class DataUIState {
         +expectedPowerProduction: Double
@@ -276,7 +286,6 @@ direction LR
     MainActivity "1" --* "1" DataScreen : Launches
     DataScreen "1" --* "1" DataViewModel : Uses
     DataViewModel "1" --* "1" DataUIState : Manages
-    DataViewModel "1" --* "1" CoordinateRepository : Depends on
     DataViewModel "1" --* "1" RadiationRepository : Depends on
     DataViewModel "1" --* "1" WeatherRepository : Depends on
     DataViewModel "1" --* "1" Calculations : Calls

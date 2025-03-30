@@ -96,8 +96,7 @@ sequenceDiagram
 
 # Aktivitetsdiagram
 ```mermaid
-flowchart LR
-%%flowchart TB
+flowchart TB
     Start((Start))
     Address([Fill in address])
     Roof([Fill in area, angle & direction for roof])
@@ -155,31 +154,69 @@ direction LR
     class MainActivity {
         +onCreate(savedInstanceState: Bundle)
     }
-    class HomeScreen {
-        +HomeScreen(navController: NavController, viewModel: HomeViewModel, modifier: Modifier)
+    class DataScreen {
+        +DataScreen(navController: NavController, viewModel: DataViewModel, modifier: Modifier)
     }
-    class HomeViewModel {
-        -_coordinateRepository: CoordinateRepository
+    class DataViewModel {
         -_weatherRepository: WeatherRepository
         -_radiationRepository: RadiationRepository
-        -_homeUIState: MutableStateFlow<HomeUIState>
-        +homeUIState: StateFlow<HomeUIState>
-        +onButtonClick(address: String, roofArea: Double, roofDegrees: Double, roofDirection: Name)
+        -_dataUIState: MutableStateFlow<DataUIState>
+        -solarPowerJob: Job?
+        +dataUIState: StateFlow<DataUIState>
+        +setPosition(latitude: Double, longitude: Double)
+        +onButtonClick()
         +calculateSolarPower()
+        -getOneYearTimeFrame(): String
+        -setSnackBarMessage(msg: String)
+        +clearSnackBarMessage()
+        +updateArea(value: String)
+        +updateDegrees(value: String)
+        +updateDirection(value: Name)
+        +zoomIn()
+        +zoomOut()
     }
-    class HomeUIState {
+    class DataUIState {
         +expectedPowerProduction: Double
         +incomingSolarEnergy: Double
-        +address: String
-        +roofArea: Double
-        +roofDegrees: Double
+        +temperature: Double
+        +roofArea: String
+        +roofDegrees: String
         +roofDirection: Name
+        +snackBarMessage: String?
+        +latitude: Double
+        +longitude: Double
+        +zoom: Double
     }
+
+    class LocationScreen {
+            +LocationScreen(navController: NavController, viewModel: LocationScreenViewModel)
+        }
+    class LocationScreenViewModel {
+        -_coordinateRepository: CoordinateRepository
+        -_locationUIState: MutableStateFlow<LocationUIState>
+        +locationUIState: LocationUIState
+        +onAddressChange(newString: String)
+        +onAddressCommitted()
+        +onCoordinateChange(coordinate: LatLng, onTap: Boolean)
+        +zoomIn()
+        +zoomOut()
+        -setCameraPosition(target: LatLng?, zoom: Double?)
+        -isValidAddress(address: String): Boolean
+        -setSnackBarMessage(msg: String?)
+        +clearSnackBarMessage()
+    }
+    class LocationUIState {
+            +address: String
+            +coordinate: LatLng?
+            +cameraPosition: CameraPosition
+            +hasLocation: Boolean
+            +snackBarMessage: String?
+        }
 
     %% Data Layer - Repositories
     class CoordinateRepository {
         -datasource: GeoNorgeDatasource
-        +convertAddressToCoordinates(addressName: String, addressNumber: Int): List<Double>
+        +convertAddressToCoordinates(address: String,): List<Double>
     }
     class RadiationRepository {
         -datasource: RadiationDatasource
@@ -196,7 +233,7 @@ direction LR
     %% Data Layer - Datasources
     class GeoNorgeDatasource {
         -ktorHttpClient: HttpClient
-        +convertAddressIntoCoordinates(addressName: String, addressNumber: Int): AddressInfo
+        +convertAddressIntoCoordinates(address: String): AddressInfo
     }
     class RadiationDatasource {
         -ktorHttpClient: HttpClient
@@ -270,14 +307,19 @@ direction LR
 
    %% Class Relations
     %% UI Layer
-    MainActivity "1" --* "1" HomeScreen : Launches
-    HomeScreen "1" --* "1" HomeViewModel : Uses
-    HomeViewModel "1" --* "1" HomeUIState : Manages
-    HomeViewModel "1" --* "1" CoordinateRepository : Depends on
-    HomeViewModel "1" --* "1" RadiationRepository : Depends on
-    HomeViewModel "1" --* "1" WeatherRepository : Depends on
-    HomeViewModel "1" --* "1" Calculations : Calls
-    HomeUIState "1" --* "1" Name : Holds
+    MainActivity "1" --* "1" DataScreen : Launches
+    MainActivity "1" --* "1" LocationScreen : Launches
+
+    DataScreen "1" --* "1" DataViewModel : Uses
+    DataViewModel "1" --* "1" DataUIState : Manages
+    DataViewModel "1" --* "1" RadiationRepository : Depends on
+    DataViewModel "1" --* "1" WeatherRepository : Depends on
+    DataViewModel "1" --* "1" Calculations : Calls
+    DataUIState "1" --* "1" Name : Holds
+
+    LocationScreen "1" --* "1" LocationScreenViewModel : Uses
+    LocationScreenViewModel "1" --* "1" LocationUIState : Manages
+    LocationScreenViewModel "1" --* "1" CoordinateRepository: Depends on
 
     %% Data Layer - Repositories and Datasources
     CoordinateRepository "1" --* "1" GeoNorgeDatasource : Uses

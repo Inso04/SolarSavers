@@ -308,12 +308,18 @@ direction LR
    %% Class Relations
     %% UI Layer
     MainActivity "1" --* "1" DataScreen : Launches
+    MainActivity "1" --* "1" LocationScreen : Launches
+
     DataScreen "1" --* "1" DataViewModel : Uses
     DataViewModel "1" --* "1" DataUIState : Manages
     DataViewModel "1" --* "1" RadiationRepository : Depends on
     DataViewModel "1" --* "1" WeatherRepository : Depends on
     DataViewModel "1" --* "1" Calculations : Calls
     DataUIState "1" --* "1" Name : Holds
+
+    LocationScreen "1" --* "1" LocationScreenViewModel : Uses
+    LocationScreenViewModel "1" --* "1" LocationUIState : Manages
+    LocationScreenViewModel "1" --* "1" CoordinateRepository: Depends on
 
     %% Data Layer - Repositories and Datasources
     CoordinateRepository "1" --* "1" GeoNorgeDatasource : Uses

@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +53,7 @@ fun StartScreen(
     val themeColor = Color(0xFFffde59)  // The shade of yellow used in the
     val backgroundColor = Color(0xFF313030)
     val buttonWidth = 300
+    var showDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -99,7 +101,7 @@ fun StartScreen(
             OutlinedButton(
                 modifier = Modifier
                     .width(buttonWidth.dp),
-                onClick = { },
+                onClick = { showDialog = true },
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.Transparent,
                     contentColor = themeColor
@@ -107,6 +109,10 @@ fun StartScreen(
                 border = BorderStroke(1.dp, themeColor)
             ) {
                 Text(text = "Informasjon")
+            }
+
+            if (showDialog) {
+                Information(onDismiss = { showDialog = false })
             }
 
             Spacer(
@@ -129,58 +135,62 @@ fun StartScreen(
 }
 
 @Composable
-fun Information() {
+fun Information(onDismiss: () -> Unit) {
     val informationCardList = InformationCardList()
     var index: Int by remember { mutableIntStateOf(value = 0) }
     val indexMax: Int = informationCardList.informationList.size
-    Dialog(onDismissRequest = { }) {
-        Card {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row {
-                    Box(
-                        modifier = Modifier
-                            .align(alignment = Alignment.CenterVertically)
-                    ) {
-                        IconButton(
-                            modifier = Modifier,
-                            onClick = { index -= 1 },
-                            enabled = index != 0
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.KeyboardArrowLeft,
-                                contentDescription = ""
-                            )
-                        }
-                    }
-                    InformationCard(
-                        title = informationCardList.informationList[index][0].toString(),
-                        image = informationCardList.informationList[index][1] as Int?,
-                        information = informationCardList.informationList[index][2].toString()
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(alignment = Alignment.CenterVertically)
-                    ) {
-                        IconButton(
-                            modifier = Modifier,
-                            onClick = { index += 1 },
-                            enabled = index != (indexMax - 1)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.KeyboardArrowRight,
-                                contentDescription = ""
-                            )
-                        }
-                    }
-                }
+    val showDialog by remember { mutableStateOf(true) }
 
-                Spacer(modifier = Modifier.size(15.dp))
-                HorizontalDivider(thickness = 2.dp)
-                Spacer(modifier = Modifier.size(5.dp))
-                Text(text = "${index + 1}/$indexMax")
-                Spacer(modifier = Modifier.size(5.dp))
-                TextButton(onClick = {}) {
-                    Text("Lukk")
+    if (showDialog) {
+        Dialog(onDismissRequest = onDismiss) {
+            Card {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row {
+                        Box(
+                            modifier = Modifier
+                                .align(alignment = Alignment.CenterVertically)
+                        ) {
+                            IconButton(
+                                modifier = Modifier,
+                                onClick = { index -= 1 },
+                                enabled = index != 0
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.KeyboardArrowLeft,
+                                    contentDescription = ""
+                                )
+                            }
+                        }
+                        InformationCard(
+                            title = informationCardList.informationList[index][0].toString(),
+                            image = informationCardList.informationList[index][1] as Int?,
+                            information = informationCardList.informationList[index][2].toString()
+                        )
+                        Box(
+                            modifier = Modifier
+                                .align(alignment = Alignment.CenterVertically)
+                        ) {
+                            IconButton(
+                                modifier = Modifier,
+                                onClick = { index += 1 },
+                                enabled = index != (indexMax - 1)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.KeyboardArrowRight,
+                                    contentDescription = ""
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.size(15.dp))
+                    HorizontalDivider(thickness = 2.dp)
+                    Spacer(modifier = Modifier.size(5.dp))
+                    Text(text = "${index + 1}/$indexMax")
+                    Spacer(modifier = Modifier.size(5.dp))
+                    TextButton(onClick = onDismiss) {
+                        Text("Lukk")
+                    }
                 }
             }
         }

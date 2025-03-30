@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -51,24 +51,19 @@ fun StartScreen(
     navController: NavController
 ) {
     val themeColor = Color(0xFFffde59)  // The shade of yellow used in the
-    val backgroundColor = Color(0xFF313030)
-    val buttonWidth = 300
-    var showDialog by remember { mutableStateOf(false) }
+    // val backgroundColor = Color(0xFF313030)
+    val buttonWidth = 300  // General width of buttons. Is also used for the width of logo
+    var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
 
+    // Background column (covers the entire screen)
     Column(
         modifier = Modifier
             .fillMaxSize()
             .drawWithCache {
                 val brush = Brush.linearGradient(
                     listOf(
-                        // Primary color
-                        themeColor,
-                        //Color(0xFF0A7968),
-                        //Color.Blue,
-
-                        // Secondary color
-                        Color.Black
-                        //backgroundColor,
+                        themeColor,  // Primary color
+                        Color.Black  // Secondary color
                     )
                 )
                 onDrawBehind {
@@ -103,10 +98,13 @@ fun StartScreen(
                     .width(buttonWidth.dp),
                 onClick = { showDialog = true },
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.Transparent,
+                    containerColor = Color.Transparent,  // Makes the background transparent
                     contentColor = themeColor
                 ),
-                border = BorderStroke(1.dp, themeColor)
+                border = BorderStroke(  // Makes a border around the button with the color set to themeColor
+                    1.dp,
+                    themeColor
+                )
             ) {
                 Text(text = "Informasjon")
             }
@@ -153,10 +151,10 @@ fun Information(onDismiss: () -> Unit) {
                             IconButton(
                                 modifier = Modifier,
                                 onClick = { index -= 1 },
-                                enabled = index != 0
+                                enabled = index != 0  // Will be disabled if index is at the first page
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.KeyboardArrowLeft,
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                                     contentDescription = ""
                                 )
                             }
@@ -173,10 +171,10 @@ fun Information(onDismiss: () -> Unit) {
                             IconButton(
                                 modifier = Modifier,
                                 onClick = { index += 1 },
-                                enabled = index != (indexMax - 1)
+                                enabled = index != (indexMax - 1)  // Will be disabled if index is at the last page
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.KeyboardArrowRight,
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                     contentDescription = ""
                                 )
                             }
@@ -188,7 +186,7 @@ fun Information(onDismiss: () -> Unit) {
                     Spacer(modifier = Modifier.size(5.dp))
                     Text(text = "${index + 1}/$indexMax")
                     Spacer(modifier = Modifier.size(5.dp))
-                    TextButton(onClick = onDismiss) {
+                    TextButton(onClick = onDismiss) {  // Closes the dialog/card
                         Text("Lukk")
                     }
                 }

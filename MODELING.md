@@ -188,6 +188,9 @@ direction LR
         +zoom: Double
     }
 
+    class LocationScreen {
+            +LocationScreen(navController: NavController, viewModel: LocationScreenViewModel)
+        }
     class LocationScreenViewModel {
         -_coordinateRepository: CoordinateRepository
         -_locationUIState: MutableStateFlow<LocationUIState>

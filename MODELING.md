@@ -174,7 +174,6 @@ direction LR
         +updateDirection(value: Name)
         +zoomIn()
         +zoomOut()
-
     }
     class DataUIState {
         +expectedPowerProduction: Double
@@ -188,6 +187,28 @@ direction LR
         +longitude: Double
         +zoom: Double
     }
+
+    class LocationScreenViewModel {
+        -_coordinateRepository: CoordinateRepository
+        -_locationUIState: MutableStateFlow<LocationUIState>
+        +locationUIState: LocationUIState
+        +onAddressChange(newString: String)
+        +onAddressCommitted()
+        +onCoordinateChange(coordinate: LatLng, onTap: Boolean)
+        +zoomIn()
+        +zoomOut()
+        -setCameraPosition(target: LatLng?, zoom: Double?)
+        -isValidAddress(address: String): Boolean
+        -setSnackBarMessage(msg: String?)
+        +clearSnackBarMessage()
+    }
+    class LocationUIState {
+            +address: String
+            +coordinate: LatLng?
+            +cameraPosition: CameraPosition
+            +hasLocation: Boolean
+            +snackBarMessage: String?
+        }
 
     %% Data Layer - Repositories
     class CoordinateRepository {

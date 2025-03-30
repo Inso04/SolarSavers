@@ -154,25 +154,29 @@ direction LR
     class MainActivity {
         +onCreate(savedInstanceState: Bundle)
     }
-    class HomeScreen {
-        +HomeScreen(navController: NavController, viewModel: HomeViewModel, modifier: Modifier)
+    class DataScreen {
+        +DataScreen(navController: NavController, viewModel: DataViewModel, modifier: Modifier)
     }
-    class HomeViewModel {
+    class DataViewModel {
         -_coordinateRepository: CoordinateRepository
         -_weatherRepository: WeatherRepository
         -_radiationRepository: RadiationRepository
-        -_homeUIState: MutableStateFlow<HomeUIState>
-        +homeUIState: StateFlow<HomeUIState>
+        -_homeUIState: MutableStateFlow<DataUIState>
+        +homeUIState: StateFlow<DataUIState>
         +onButtonClick(address: String, roofArea: Double, roofDegrees: Double, roofDirection: Name)
         +calculateSolarPower()
     }
-    class HomeUIState {
+    class DataUIState {
         +expectedPowerProduction: Double
         +incomingSolarEnergy: Double
-        +address: String
-        +roofArea: Double
-        +roofDegrees: Double
+        +temperature: Double
+        +roofArea: String
+        +roofDegrees: String
         +roofDirection: Name
+        +snackBarMessage: String?
+        +latitude: Double
+        +longitude: Double
+        +zoom: Double
     }
 
     %% Data Layer - Repositories
@@ -269,14 +273,14 @@ direction LR
 
    %% Class Relations
     %% UI Layer
-    MainActivity "1" --* "1" HomeScreen : Launches
-    HomeScreen "1" --* "1" HomeViewModel : Uses
-    HomeViewModel "1" --* "1" HomeUIState : Manages
-    HomeViewModel "1" --* "1" CoordinateRepository : Depends on
-    HomeViewModel "1" --* "1" RadiationRepository : Depends on
-    HomeViewModel "1" --* "1" WeatherRepository : Depends on
-    HomeViewModel "1" --* "1" Calculations : Calls
-    HomeUIState "1" --* "1" Name : Holds
+    MainActivity "1" --* "1" DataScreen : Launches
+    DataScreen "1" --* "1" DataViewModel : Uses
+    DataViewModel "1" --* "1" DataUIState : Manages
+    DataViewModel "1" --* "1" CoordinateRepository : Depends on
+    DataViewModel "1" --* "1" RadiationRepository : Depends on
+    DataViewModel "1" --* "1" WeatherRepository : Depends on
+    DataViewModel "1" --* "1" Calculations : Calls
+    DataUIState "1" --* "1" Name : Holds
 
     %% Data Layer - Repositories and Datasources
     CoordinateRepository "1" --* "1" GeoNorgeDatasource : Uses

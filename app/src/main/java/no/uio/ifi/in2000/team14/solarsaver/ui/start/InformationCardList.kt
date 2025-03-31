@@ -4,35 +4,45 @@ import no.uio.ifi.in2000.team14.solarsaver.R
 
 data class InformationCardList(
     val informationList: List<List<Any?>> = listOf(
+
+        /*
+        Format:
+        listOf(
+            "title",
+            picture as an R.drawable,
+            "description"
+        ),
+         */
+
         listOf(
             "Hva er SolarSaver?",
             R.drawable.solarsaver_med_tekst,
-            "Skriv noe fancy information som SolarSaver"
+            "SolarSaver er en solcellepanel-app med fokus på informasjon til brukeren. Ved bruk av vær- og strømdata vil den estimere strømproduksjon og forventet økonomisk besparrelse."
         ),
         listOf(
             "Legge til adresse",
             null,
-            "Dette er sånn du legger til adresse..."
+            "Trykk på 'Kom i gang'-knappen for å bli tatt til kartet. Skriv inn din ønskede adresse i adressefeltet. Etter dette, trykk på 'ferdig'."
         ),
         listOf(
             "Legge inn areal for tak",
             null,
-            "Dette er sånn du legger inn areal for tak..."
+            "Skriv inn antall kvadratmeter du ønsker å legge solceller på. Du trenger ikke å oppgi hele taket ditt, men kun antall kvadratmeter du ønsker å dekke med solcellepaneler."
         ),
         listOf(
             "Legge inn vinkel på tak",
             null,
-            "Dette er sånn du legger inn vinkel på tak..."
+            "Legg inn antall grader på taket ditt, hvor 0 er et helt flatt tak. Du trenger ikke å være 100% nøyaktig, så et estimat er helt greit."
         ),
         listOf(
             "Velge himmelretning",
             null,
-            "Dette er sånn du velger himmelretning på taket ditt..."
+            "Trykk på 'Velg retning', hvor nord er standard, for å velge himmelretning. Velg den retningen taket ditt står mest mot."
         ),
         listOf(
             "Vis resultat",
             null,
-            "Trykk på knappen og resultatet vil vises i kWh/måned"
+            "Trykk på knappen 'Beregn estimert energi' og resultatet vil vises i kWh/måned."
         )
     )
 )

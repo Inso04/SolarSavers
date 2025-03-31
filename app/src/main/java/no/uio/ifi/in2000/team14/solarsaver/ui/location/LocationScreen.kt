@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -86,121 +87,131 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
         },
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
     ) { innerPadding ->
-
         Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
+            MapLibre(
+                state,
+                viewModel,
+                navController,
+                keyboardController
+            )
+        }
+    }
+}
 
-            Box(
-                modifier = Modifier.fillMaxSize(),
+@Composable
+fun MapLibre(
+    state: LocationUIState,
+    viewModel: LocationScreenViewModel,
+    navController: NavController,
+    keyboardController: SoftwareKeyboardController?,
+){
+    Box(
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        MapLibre(
+            modifier = Modifier.fillMaxSize(),
+            onMapClick = {
+                viewModel.onCoordinateChange(it)
+            },
+            cameraPosition = state.cameraPosition,
+            styleBuilder = Style.Builder()
+                .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
+            properties = MapProperties(
+                maxPitch = 0.0,
+                minZoom = LocationUIState().cameraPosition.zoom
+            ),
+            uiSettings = UiSettings(
+                isLogoEnabled = false,
+                isAttributionEnabled = false,
+                rotateGesturesEnabled = false
+            )
+        ) {
+            val coordinate = state.coordinate
+            coordinate?.let {
+                Symbol(
+                    center = coordinate,
+                    isDraggable = true,
+                    onDragFinished = { newCenter ->
+                        viewModel.onCoordinateChange(newCenter)
+                    }
+
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            TextField(
+                value = state.address,
+                onValueChange = { viewModel.onAddressChange(it) },
+                label = { Text(text = "Adresse") },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .padding(top = 10.dp),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { keyboardController?.hide(); viewModel.onAddressCommitted() }),
+                shape = RoundedCornerShape(10.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
             ) {
-                MapLibre(
-                    modifier = Modifier.fillMaxSize(),
-                    onMapClick = {
-                        viewModel.onCoordinateChange(it)
-                    },
-                    cameraPosition = state.cameraPosition,
-                    styleBuilder = Style.Builder()
-                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
-                    properties = MapProperties(
-                        maxPitch = 0.0,
-                        minZoom = LocationUIState().cameraPosition.zoom
-                    ),
-                    uiSettings = UiSettings(
-                        isLogoEnabled = false,
-                        isAttributionEnabled = false,
-                        rotateGesturesEnabled = false
-                    )
-                ) {
-                    val coordinate = state.coordinate
-                    coordinate?.let {
-                        Symbol(
-                            center = coordinate,
-                            isDraggable = true,
-                            onDragFinished = { newCenter ->
-                                viewModel.onCoordinateChange(newCenter)
-                            }
-
-                        )
-
-
-                    }
-                }
                 Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier.padding(end = 7.dp),
+                    horizontalAlignment = Alignment.End
                 ) {
-                    TextField(
-                        value = state.address,
-                        onValueChange = { viewModel.onAddressChange(it) },
-                        label = { Text(text = "Adresse") },
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth(0.9f)
-                            .padding(top = 10.dp),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { keyboardController?.hide(); viewModel.onAddressCommitted() }),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent
-                        )
-                    )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                    MapIconButton(
+                        onClick = { viewModel.zoomIn() }
                     ) {
-                        Column(
-                            modifier = Modifier.padding(end = 7.dp),
-                            horizontalAlignment = Alignment.End
-                        ) {
-
-                            MapIconButton(
-                                onClick = { viewModel.zoomIn() }
-                            ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = "zoom inn",
-                                    tint = Color.White
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = "zoom inn",
+                            tint = Color.White
+                        )
+                    }
+                    MapIconButton(
+                        onClick = { viewModel.zoomOut() }
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.remove_24px),
+                            contentDescription = "zoom ut",
+                            tint = Color.White
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            navController.navigate(
+                                DataScreen(
+                                    state.coordinate!!.latitude,
+                                    state.coordinate.longitude
                                 )
-                            }
-                            MapIconButton(
-                                onClick = { viewModel.zoomOut() }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.remove_24px),
-                                    contentDescription = "zoom ut",
-                                    tint = Color.White
-                                )
-                            }
-                            Button(
-                                onClick = {
-                                    navController.navigate(
-                                        DataScreen(
-                                            state.coordinate!!.latitude,
-                                            state.coordinate!!.longitude
-                                        )
-                                    )
-                                },
-                                modifier = Modifier.padding(bottom = 10.dp),
-                                colors = ButtonColors(
-                                    containerColor = buttonColor,
-                                    contentColor = Color.White,
-                                    disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
-                                    disabledContentColor = Color.Black.copy(alpha = 0.5f),
-                                ),
-                                enabled = state.hasLocation
-                            ) {
-                                Text("Ferdig")
-                            }
-                        }
+                            )
+                        },
+                        modifier = Modifier.padding(bottom = 10.dp),
+                        colors = ButtonColors(
+                            containerColor = buttonColor,
+                            contentColor = Color.White,
+                            disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
+                            disabledContentColor = Color.Black.copy(alpha = 0.5f),
+                        ),
+                        enabled = state.hasLocation
+                    ) {
+                        Text("Ferdig")
                     }
                 }
-
             }
         }
     }

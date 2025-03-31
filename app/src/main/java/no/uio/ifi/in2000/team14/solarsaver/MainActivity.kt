@@ -15,6 +15,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.start.StartScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme
 
 class MainActivity : ComponentActivity() {
@@ -30,6 +31,9 @@ class MainActivity : ComponentActivity() {
 }
 
 @Serializable
+object StartScreen
+
+@Serializable
 object LocationScreen
 
 @Serializable
@@ -41,8 +45,9 @@ fun MainApp() {
     val dataViewModel = DataViewModel()
     val locationViewModel = LocationScreenViewModel()
 
-    NavHost(navController = navController, startDestination = LocationScreen)
+    NavHost(navController = navController, startDestination = StartScreen)
     {
+        composable<StartScreen> { StartScreen(navController = navController) }
         composable<LocationScreen> { LocationScreen(navController, locationViewModel) }
         composable<DataScreen> { backStackEntry ->
             val dataScreen: DataScreen = backStackEntry.toRoute()

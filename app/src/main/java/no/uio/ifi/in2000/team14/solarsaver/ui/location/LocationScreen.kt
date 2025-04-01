@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -93,10 +95,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 .fillMaxSize()
         ) {
             MapLibre(
-                state,
-                viewModel,
-                navController,
-                keyboardController
+                state, viewModel, navController, keyboardController
             )
         }
     }
@@ -108,7 +107,8 @@ fun MapLibre(
     viewModel: LocationScreenViewModel,
     navController: NavController,
     keyboardController: SoftwareKeyboardController?,
-){
+) {
+    // Box containing map and the overlaying content
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
@@ -121,27 +121,23 @@ fun MapLibre(
             styleBuilder = Style.Builder()
                 .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
             properties = MapProperties(
-                maxPitch = 0.0,
-                minZoom = LocationUIState().cameraPosition.zoom
+                maxPitch = 0.0, minZoom = LocationUIState().cameraPosition.zoom
             ),
             uiSettings = UiSettings(
-                isLogoEnabled = false,
-                isAttributionEnabled = false,
-                rotateGesturesEnabled = false
+                isLogoEnabled = false, isAttributionEnabled = false, rotateGesturesEnabled = false
             )
         ) {
             val coordinate = state.coordinate
             coordinate?.let {
                 Symbol(
-                    center = coordinate,
-                    isDraggable = true,
-                    onDragFinished = { newCenter ->
+                    center = coordinate, isDraggable = true, onDragFinished = { newCenter ->
                         viewModel.onCoordinateChange(newCenter)
                     }
 
                 )
             }
         }
+        // Column containing the content on top of the map.
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -164,26 +160,23 @@ fun MapLibre(
                 )
             )
 
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(
-                    modifier = Modifier.padding(end = 7.dp),
-                    horizontalAlignment = Alignment.End
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End
                 ) {
+                    //Column(
+                    //modifier = Modifier.padding(end = 7.dp), horizontalAlignment = Alignment.End
+                    //) {
 
                     MapIconButton(
-                        onClick = { viewModel.zoomIn() }
-                    ) {
-                        Icon(
-                            Icons.Filled.Add,
-                            contentDescription = "zoom inn",
-                            tint = Color.White
-                        )
-                    }
-                    MapIconButton(
-                        onClick = { viewModel.zoomOut() }
+                        onClick = { viewModel.zoomOut() },
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(45.dp)
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.remove_24px),
@@ -191,26 +184,39 @@ fun MapLibre(
                             tint = Color.White
                         )
                     }
-                    Button(
-                        onClick = {
-                            navController.navigate(
-                                DataScreen(
-                                    state.coordinate!!.latitude,
-                                    state.coordinate.longitude
-                                )
-                            )
-                        },
-                        modifier = Modifier.padding(bottom = 10.dp),
-                        colors = ButtonColors(
-                            containerColor = buttonColor,
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
-                            disabledContentColor = Color.Black.copy(alpha = 0.5f),
-                        ),
-                        enabled = state.hasLocation
+                    MapIconButton(
+                        onClick = { viewModel.zoomIn() },
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(45.dp)
                     ) {
-                        Text("Ferdig")
+                        Icon(
+                            Icons.Filled.Add, contentDescription = "zoom inn", tint = Color.White
+                        )
                     }
+                    //}
+                }
+                Button(
+                    onClick = {
+                        navController.navigate(
+                            DataScreen(
+                                state.coordinate!!.latitude, state.coordinate.longitude
+                            )
+                        )
+                    },
+                    modifier = Modifier
+                        .padding(vertical = 10.dp)
+                        .fillMaxWidth(0.9f)
+                        .height(60.dp),
+                    colors = ButtonColors(
+                        containerColor = buttonColor,
+                        contentColor = Color.White,
+                        disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
+                        disabledContentColor = Color.Black.copy(alpha = 0.5f),
+                    ),
+                    enabled = state.hasLocation
+                ) {
+                    Text("Ferdig")
                 }
             }
         }

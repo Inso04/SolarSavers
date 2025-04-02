@@ -37,7 +37,6 @@ import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.model.FinanceInfo
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Dates
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.PriceArea
@@ -58,7 +57,6 @@ fun FinanceScreen(
     var month by remember { mutableStateOf(value = "") }
     var day by remember { mutableStateOf(value = "") }
     var areas: Name by remember { mutableStateOf(PriceArea.NO1) }
-    var date: Name by remember { mutableStateOf(Dates.DATE1) }
     var financeData by remember { mutableStateOf<List<FinanceInfo>>(emptyList()) }
 
     var areasExpanded: Boolean by remember { mutableStateOf(false) }
@@ -130,37 +128,16 @@ fun FinanceScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(20.dp))
-                Text(text = "Velg området du tilhører og tidsintervallet du er interresert i")
-                Row(
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        DropDownMenu(
-                            nameList = PriceArea.entries,
-                            chosenOption = areas,
-                            onOptionChange = {areas = it},
-                            expanded = areasExpanded,
-                            setExpanded = {areasExpanded = it},
-                            label = "Velg tidsintervall"
+                Text(text = "Velg området du tilhører til")
+                DropDownMenu(
+                    nameList = PriceArea.entries,
+                    chosenOption = areas,
+                    onOptionChange = {areas = it},
+                    expanded = areasExpanded,
+                    setExpanded = {areasExpanded = it},
+                    label = "Velg tidsintervall"
 
-                        )
-                    }
-
-                    Box(modifier = Modifier.weight(1f)) {
-                        DropDownMenu(
-                            nameList = Dates.entries,
-                            chosenOption = date,
-                            onOptionChange = {date = it},
-                            expanded = dateExpanded,
-                            setExpanded = {dateExpanded = it},
-                            label = "Velg tidsintervall"
-
-                        )
-                    }
-
-                }
+                )
                 Spacer(modifier = Modifier.height(20.dp))
                 Button(
                     // TODO: onClick funksjon

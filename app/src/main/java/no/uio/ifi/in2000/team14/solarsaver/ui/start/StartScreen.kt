@@ -40,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.core.graphics.toColorInt
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
@@ -50,8 +51,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCard
 fun StartScreen(
     navController: NavController
 ) {
-    val themeColor = Color(0xFFffde59)  // The shade of yellow used in the
-    // val backgroundColor = Color(0xFF313030)
+    val themeColor = Color.White  // Button color, alongside primary background color
+
     val buttonWidth = 300  // General width of buttons. Is also used for the width of logo
     var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
 
@@ -62,8 +63,11 @@ fun StartScreen(
             .drawWithCache {
                 val brush = Brush.linearGradient(
                     listOf(
-                        themeColor,  // Primary color
-                        Color.Black  // Secondary color
+                        // Primary color
+                        themeColor,
+
+                        // Secondary color (dark-ish purple)
+                        Color("#9E75FF".toColorInt()),
                     )
                 )
                 onDrawBehind {
@@ -82,7 +86,7 @@ fun StartScreen(
         // The logo of SolarSaver
         Box(content = {
             Image(
-                painter = painterResource(id = R.drawable.solarsaver_med_tekst),
+                painter = painterResource(id = R.drawable.solarsaver_lilla_med_tekst_outlined),
                 contentDescription = "SolarSaver sin logo med tekst under",
                 modifier = Modifier.size((buttonWidth + 25).dp)
             )
@@ -93,6 +97,7 @@ fun StartScreen(
             modifier = Modifier.fillMaxHeight(.7f),
             verticalArrangement = Arrangement.Bottom
         ) {
+            // "Informasjon"-button
             OutlinedButton(
                 modifier = Modifier
                     .width(buttonWidth.dp),
@@ -117,6 +122,7 @@ fun StartScreen(
                 modifier = Modifier.padding(7.dp)
             )
 
+            // "Kom i gang"-button
             Button(
                 modifier = Modifier
                     .width(buttonWidth.dp),

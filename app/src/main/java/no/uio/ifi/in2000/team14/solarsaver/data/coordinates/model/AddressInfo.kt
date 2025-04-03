@@ -19,4 +19,14 @@ data class AddressInfo(
     val lon: Double
 )
 
+@Serializable
+data class CoordinateOutput(
+    @SerialName("adresser") val addresses: List<CoordinateInfo>
+)
+
+@Serializable
+data class CoordinateInfo(
+    @SerialName("adressetekst") val addressText: String
+)
+
 

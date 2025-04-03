@@ -37,7 +37,7 @@ class LocationScreenViewModel : ViewModel() {
                 }
 
                 coordinateList?.let {
-                    onCoordinateChange(coordinateList, onTap = false)
+                    onCoordinateChange(coordinateList)
                 }
             }
         } else {
@@ -45,18 +45,27 @@ class LocationScreenViewModel : ViewModel() {
         }
     }
 
-    fun onCoordinateChange(coordinate: LatLng, onTap: Boolean = true) {
-        _locationUIState.update {
-            it.copy(
-                coordinate = coordinate,
-                hasLocation = true,
-                address = if (onTap) "" else it.address
+    fun onCoordinateChange(coordinate: LatLng) {
+
+        val address: String = coordinate.toString()
+        viewModelScope.launch(Dispatchers.IO) {
+            val newAddress: String? = _coordinateRepository.convertCoordinatesToAddress(
+                coordinate.latitude,
+                coordinate.longitude
+            )
+
+            _locationUIState.update {
+                it.copy(
+                    coordinate = coordinate,
+                    hasLocation = true,
+                    address = newAddress ?: address
+                )
+            }
+            setCameraPosition(
+                target = coordinate,
+                zoom = max(_locationUIState.value.cameraPosition.zoom!!, 16.0)
             )
         }
-        setCameraPosition(
-            target = coordinate,
-            zoom = max(_locationUIState.value.cameraPosition.zoom!!, 16.0)
-        )
     }
 
     fun zoomIn() {

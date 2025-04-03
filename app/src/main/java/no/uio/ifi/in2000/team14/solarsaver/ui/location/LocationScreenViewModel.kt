@@ -11,6 +11,7 @@ import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.Coordinat
 import org.maplibre.android.geometry.LatLng
 import org.ramani.compose.CameraPosition
 import java.net.UnknownHostException
+import java.util.Locale
 import kotlin.math.max
 
 class LocationScreenViewModel : ViewModel() {
@@ -47,18 +48,24 @@ class LocationScreenViewModel : ViewModel() {
 
     fun onCoordinateChange(coordinate: LatLng) {
 
-        val address: String = coordinate.toString()
         viewModelScope.launch(Dispatchers.IO) {
-            val newAddress: String? = _coordinateRepository.convertCoordinatesToAddress(
-                coordinate.latitude,
-                coordinate.longitude
-            )
+            val newAddress: String? = try {
+                _coordinateRepository.convertCoordinatesToAddress(
+                    coordinate.latitude,
+                    coordinate.longitude
+                )
+            } catch (e: Exception){
+                listOf(
+                    String.format(Locale.US, "%.3f", coordinate.latitude),
+                    String.format(Locale.US, "%.3f", coordinate.longitude))
+                    .joinToString(", ")
+            }
 
             _locationUIState.update {
                 it.copy(
                     coordinate = coordinate,
                     hasLocation = true,
-                    address = newAddress ?: address
+                    address = newAddress ?: ""
                 )
             }
             setCameraPosition(

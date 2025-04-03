@@ -47,7 +47,7 @@ class GeoNorgeDatasource {
 
     suspend fun convertCoordinatesIntoAddress(lat: Double, lon: Double): CoordinateInfo {
 
-        val url = "https://ws.geonorge.no/adresser/v1/punktsok?lat=$lat&lon=$lon&radius=1000&koordsys=4258&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
+        val url = "https://ws.geonorge.no/adresser/v1/punktsok?lat=$lat&lon=$lon&radius=100&koordsys=4258&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
 
         return try{
             val serializedResponse: CoordinateOutput = ktorHttpClient.get(url).body()

@@ -12,6 +12,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.AddressInfo
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.AddressOutput
+import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.CoordinateInfo
+import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.CoordinateOutput
 
 class GeoNorgeDatasource {
 
@@ -37,6 +39,22 @@ class GeoNorgeDatasource {
                 serializedResponse.addresses[0].representation
             } else {
                 throw IllegalArgumentException("Adresse ikke funnet. Vennligst sjekk adressen og prøv igjen")
+            }
+        } catch (e: Exception){
+            throw e
+        }
+    }
+
+    suspend fun convertCoordinatesIntoAddress(lat: Double, lon: Double): CoordinateInfo {
+
+        val url = "https://ws.geonorge.no/adresser/v1/punktsok?lat=$lat&lon=$lon&radius=100&koordsys=4258&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
+
+        return try{
+            val serializedResponse: CoordinateOutput = ktorHttpClient.get(url).body()
+            if (serializedResponse.addresses.isNotEmpty()){
+                serializedResponse.addresses[0]
+            } else {
+                throw IllegalArgumentException("Ingen adresse i nærheten funnet")
             }
         } catch (e: Exception){
             throw e

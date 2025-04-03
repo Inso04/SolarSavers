@@ -11,6 +11,7 @@ import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.Coordinat
 import org.maplibre.android.geometry.LatLng
 import org.ramani.compose.CameraPosition
 import java.net.UnknownHostException
+import java.util.Locale
 import kotlin.math.max
 
 class LocationScreenViewModel : ViewModel() {
@@ -37,7 +38,7 @@ class LocationScreenViewModel : ViewModel() {
                 }
 
                 coordinateList?.let {
-                    onCoordinateChange(coordinateList, onTap = false)
+                    onCoordinateChange(coordinateList)
                 }
             }
         } else {
@@ -45,18 +46,33 @@ class LocationScreenViewModel : ViewModel() {
         }
     }
 
-    fun onCoordinateChange(coordinate: LatLng, onTap: Boolean = true) {
-        _locationUIState.update {
-            it.copy(
-                coordinate = coordinate,
-                hasLocation = true,
-                address = if (onTap) "" else it.address
+    fun onCoordinateChange(coordinate: LatLng) {
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val newAddress: String? = try {
+                _coordinateRepository.convertCoordinatesToAddress(
+                    coordinate.latitude,
+                    coordinate.longitude
+                )
+            } catch (e: Exception){
+                listOf(
+                    String.format(Locale.US, "%.3f", coordinate.latitude),
+                    String.format(Locale.US, "%.3f", coordinate.longitude))
+                    .joinToString(", ")
+            }
+
+            _locationUIState.update {
+                it.copy(
+                    coordinate = coordinate,
+                    hasLocation = true,
+                    address = newAddress ?: ""
+                )
+            }
+            setCameraPosition(
+                target = coordinate,
+                zoom = max(_locationUIState.value.cameraPosition.zoom!!, 16.0)
             )
         }
-        setCameraPosition(
-            target = coordinate,
-            zoom = max(_locationUIState.value.cameraPosition.zoom!!, 16.0)
-        )
     }
 
     fun zoomIn() {

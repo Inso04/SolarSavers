@@ -19,6 +19,18 @@ class CoordinateRepository {
             throw e
         }
     }
+
+    suspend fun convertCoordinatesToAddress(lat: Double, lon: Double): String?{
+
+        return try {
+            val result = datasource.convertCoordinatesIntoAddress(lat, lon)
+            result.addressText
+        } catch (e: IllegalArgumentException){
+            throw e
+        } catch (e: Exception){
+            throw e
+        }
+    }
 }
 
 

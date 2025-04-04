@@ -29,4 +29,13 @@ data class CoordinateInfo(
     @SerialName("adressetekst") val addressText: String
 )
 
+@Serializable
+data class RegionOutput(
+    @SerialName("adresser") val addresses: List<RegionInfo>
+)
+
+@Serializable
+data class RegionInfo(
+    @SerialName("kommunenummer") val municipality: String
+)
 

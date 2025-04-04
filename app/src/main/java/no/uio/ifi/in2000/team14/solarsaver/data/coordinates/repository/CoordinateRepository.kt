@@ -31,6 +31,40 @@ class CoordinateRepository {
             throw e
         }
     }
+
+    suspend fun getRegionFromCoordinates(lat: Double, lon: Double): String?{
+
+        // Ranges for which region the coordinate belongs to
+
+        val regions = listOf(
+            Pair(0..1299, 3000..3999),   // Oslo / Øst-Norge
+            Pair(4000..4999, 0..0),      // Kristiansand / Sør-Norge
+            Pair(2000..2999, 5000..5299), // Trondheim / Midt-Norge
+            Pair(5500..5599, 5600..5639), // Tromsø / Nord-Norge
+            Pair(4600..4699, 4600..4699)  // Bergen / Vest-Norge
+        )
+
+        val regionValue = listOf(
+            "NO1", "NO2", "NO3", "NO4", "NO5"
+        )
+
+        val result = try{
+            datasource.getRegionFromCoordinates(lat, lon).municipality
+        } catch (e: Exception){
+            throw e
+        }
+
+        var indexFound = 0
+
+        regions.forEachIndexed { count, pair ->
+            if (result.toInt() in pair.first || result.toInt() in pair.second){
+                indexFound = count
+            }
+        }
+
+        return regionValue[indexFound]
+
+    }
 }
 
 

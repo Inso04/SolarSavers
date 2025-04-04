@@ -8,6 +8,5 @@ data class LocationUIState(
     val coordinate: LatLng? = null,
     val cameraPosition: CameraPosition = CameraPosition(target = LatLng(63.43, 18.0), zoom = 3.0),
     val hasLocation: Boolean = false,
-    val region: String = "NO1",
     val snackBarMessage: String? = null
 )

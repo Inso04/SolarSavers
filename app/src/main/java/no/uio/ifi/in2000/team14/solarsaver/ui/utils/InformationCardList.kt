@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team14.solarsaver.ui.start
+package no.uio.ifi.in2000.team14.solarsaver.ui.utils
 
 import no.uio.ifi.in2000.team14.solarsaver.R
 

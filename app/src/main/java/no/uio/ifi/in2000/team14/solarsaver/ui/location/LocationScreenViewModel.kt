@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.location
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers

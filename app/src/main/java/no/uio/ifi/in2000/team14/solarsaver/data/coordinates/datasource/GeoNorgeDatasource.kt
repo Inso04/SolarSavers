@@ -14,6 +14,8 @@ import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.AddressInfo
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.AddressOutput
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.CoordinateInfo
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.CoordinateOutput
+import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.RegionInfo
+import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.RegionOutput
 
 class GeoNorgeDatasource {
 
@@ -49,12 +51,28 @@ class GeoNorgeDatasource {
 
         val url = "https://ws.geonorge.no/adresser/v1/punktsok?lat=$lat&lon=$lon&radius=100&koordsys=4258&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
 
-        return try{
+        return try {
             val serializedResponse: CoordinateOutput = ktorHttpClient.get(url).body()
             if (serializedResponse.addresses.isNotEmpty()){
                 serializedResponse.addresses[0]
             } else {
                 throw IllegalArgumentException("Ingen adresse i nærheten funnet")
+            }
+        } catch (e: Exception){
+            throw e
+        }
+    }
+
+    suspend fun getRegionFromCoordinates(lat: Double, lon: Double): RegionInfo {
+
+        val url = "https://ws.geonorge.no/adresser/v1/punktsok?lat=$lat&lon=$lon&radius=100000&koordsys=4258&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
+
+        return try {
+            val serializedResponse: RegionOutput = ktorHttpClient.get(url).body()
+            if (serializedResponse.addresses.isNotEmpty()){
+                serializedResponse.addresses[0]
+            } else {
+                throw IllegalArgumentException("Ingen region funnet")
             }
         } catch (e: Exception){
             throw e

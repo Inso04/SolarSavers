@@ -75,8 +75,6 @@ fun DataScreen(
 ) {
 
     var expanded: Boolean by remember { mutableStateOf(false) }
-    // needed for info card
-    var showDialog: Boolean by remember { mutableStateOf(false) }
 
     val uiState by viewModel.dataUIState.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
@@ -117,7 +115,7 @@ fun DataScreen(
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {showDialog = true}) {
+                    IconButton(onClick = {viewModel.showDialog()}) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
@@ -138,8 +136,8 @@ fun DataScreen(
 
             ) {
             // logic for info/help button
-            if (showDialog) {
-                Information(onDismiss = { showDialog = false })
+            if (uiState.showDialog) {
+                Information(onDismiss = { viewModel.hideDialog() })
             }
             Box(
                 modifier = Modifier

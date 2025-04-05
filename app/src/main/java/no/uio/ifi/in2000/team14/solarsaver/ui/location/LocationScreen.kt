@@ -31,10 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -62,9 +60,6 @@ import org.ramani.compose.UiSettings
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocationScreen(navController: NavController, viewModel: LocationScreenViewModel) {
-
-    // needed for info card
-    var showDialog: Boolean by remember { mutableStateOf(false) }
 
     val state by viewModel.locationUIState.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -95,7 +90,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {showDialog = true}) {
+                    IconButton(onClick = {viewModel.showDialog()}) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
@@ -112,8 +107,8 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 .fillMaxSize()
         ) {
             // logic for info/help button
-            if (showDialog) {
-                Information(onDismiss = { showDialog = false })
+            if (state.showDialog) {
+                Information(onDismiss = { viewModel.hideDialog() })
             }
             MapLibre(
                 state, viewModel, navController, keyboardController

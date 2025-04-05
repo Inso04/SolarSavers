@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.finance
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,10 +45,14 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.PriceArea
 fun FinanceScreen(
     navController: NavController,
     viewModel: FinanceViewModel,
-    modifier: Modifier = Modifier) {
-
-    // viewModel.findMonthlyAverage(year = 2024, month = 1)
-    viewModel.findYearAverage(area = "NO1")
+    modifier: Modifier = Modifier
+) {
+    viewModel.findDailyCost(
+        year = 2025,
+        month = 1,
+        day = 1,
+        area = "NO1"
+    )
 
     val uiState by viewModel.financeUIState.collectAsState()
 
@@ -66,8 +69,8 @@ fun FinanceScreen(
     val isButtonEnabled by remember {
         derivedStateOf {
             year.isNotEmpty() &&
-            month.isNotEmpty() &&
-            day.isNotEmpty()
+                    month.isNotEmpty() &&
+                    day.isNotEmpty()
         }
     }
 
@@ -132,9 +135,9 @@ fun FinanceScreen(
                 DropDownMenu(
                     nameList = PriceArea.entries,
                     chosenOption = areas,
-                    onOptionChange = {areas = it},
+                    onOptionChange = { areas = it },
                     expanded = areasExpanded,
-                    setExpanded = {areasExpanded = it},
+                    setExpanded = { areasExpanded = it },
                     label = "Velg tidsintervall"
 
                 )
@@ -164,7 +167,7 @@ fun FinanceScreen(
                 }
                 Spacer(modifier = Modifier.height(20.dp))
                 Text("Output:")
-                Text(uiState.coroutineYearlyAverage.toString())
+                Text(uiState.dailyDataList.toString())
             }
         }
     )

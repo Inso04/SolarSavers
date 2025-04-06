@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.location
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -11,7 +10,6 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import org.maplibre.android.geometry.LatLng
 import org.ramani.compose.CameraPosition
-import java.net.UnknownHostException
 import java.util.Locale
 import kotlin.math.max
 
@@ -110,6 +108,18 @@ class LocationScreenViewModel : ViewModel() {
     fun clearSnackBarMessage() {
         _locationUIState.update {
             it.copy(snackBarMessage = null)
+        }
+    }
+
+    fun showDialog() {
+        _locationUIState.update {
+            it.copy(showDialog = true)
+        }
+    }
+
+    fun hideDialog() {
+        _locationUIState.update {
+            it.copy(showDialog = false)
         }
     }
 }

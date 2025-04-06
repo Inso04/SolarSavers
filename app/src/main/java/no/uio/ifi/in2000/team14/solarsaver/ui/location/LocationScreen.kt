@@ -14,11 +14,13 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -47,6 +49,7 @@ import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
@@ -84,7 +87,16 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                     titleContentColor = Color.Black,
                     actionIconContentColor = Color.White,
                     containerColor = topBarColor  //uses topBarColor
-                )
+                ),
+                // puts icon button on right side
+                actions = {
+                    IconButton(onClick = {viewModel.showDialog()}) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = "Informasjon"
+                        )
+                    }
+                }
             )
         },
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
@@ -94,6 +106,10 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
+            // logic for info/help button
+            if (state.showDialog) {
+                Information(onDismiss = { viewModel.hideDialog() })
+            }
             MapLibre(
                 state, viewModel, navController, keyboardController
             )

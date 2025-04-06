@@ -164,4 +164,16 @@ class DataViewModel : ViewModel() {
             it.copy(zoom = it.zoom * 0.98)
         }
     }
+
+    fun showDialog() {
+        _dataUIState.update {
+            it.copy(showDialog = true)
+        }
+    }
+
+    fun hideDialog() {
+        _dataUIState.update {
+            it.copy(showDialog = false)
+        }
+    }
 }

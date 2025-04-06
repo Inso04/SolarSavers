@@ -42,7 +42,6 @@ android {
 }
 
 dependencies {
-
     testImplementation(libs.junit.jupiter.v590)
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.coil.compose)

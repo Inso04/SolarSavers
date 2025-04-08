@@ -47,12 +47,6 @@ fun FinanceScreen(
     viewModel: FinanceViewModel,
     modifier: Modifier = Modifier
 ) {
-    viewModel.findDailyCost(
-        year = 2025,
-        month = 1,
-        day = 1,
-        area = "NO1"
-    )
 
     val uiState by viewModel.financeUIState.collectAsState()
 

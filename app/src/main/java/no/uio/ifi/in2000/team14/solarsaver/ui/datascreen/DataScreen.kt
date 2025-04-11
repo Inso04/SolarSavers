@@ -297,5 +297,5 @@ fun ResultCard(viewModel: DataViewModel, modifier: Modifier = Modifier) {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun HomeScreenPreview() {
-    DataScreen(navController = rememberNavController(), viewModel = DataViewModel())
+    //DataScreen(navController = rememberNavController(), viewModel = DataViewModel())
 }

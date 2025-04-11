@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -10,7 +11,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import androidx.room.Room
 import kotlinx.serialization.Serializable
+import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
@@ -24,7 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SolarSaverTheme {
-                MainApp()
+                MainApp(this)
             }
         }
     }
@@ -40,9 +43,15 @@ object LocationScreen
 data class DataScreen(val lat: Double, val lon: Double)
 
 @Composable
-fun MainApp() {
+fun MainApp(context: Context) {
+
+    val db = Room.databaseBuilder(
+        context,
+        AppDatabase::class.java, "FavouriteDatabase"
+    ).build()
+
     val navController = rememberNavController()
-    val dataViewModel = DataViewModel()
+    val dataViewModel = DataViewModel(db)
     val locationViewModel = LocationScreenViewModel()
 
     NavHost(navController = navController, startDestination = StartScreen)

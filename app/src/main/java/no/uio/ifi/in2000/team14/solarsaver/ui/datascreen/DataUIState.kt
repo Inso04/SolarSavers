@@ -16,5 +16,7 @@ data class DataUIState(
     val latitude: Double = Double.MAX_VALUE,
     val longitude: Double = Double.MAX_VALUE,
     val zoom: Double = 16.0,
-    val showDialog: Boolean = false
+    val showDialog: Boolean = false,
+    val nickname: String = "",
+    val isFavourited: Boolean = false,
 )

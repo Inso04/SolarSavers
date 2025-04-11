@@ -7,3 +7,10 @@ data class Favorite(
     val id: String = UUID.randomUUID().toString(),
     val label: String,
     val address: String)
+
+data class FavoriteUIState (
+    val favorites: List<Favorite> = emptyList(),
+    val labelInput: String = "",
+    val addressInput:String = "",
+    val showDialog: Boolean = false
+)

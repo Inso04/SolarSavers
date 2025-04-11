@@ -15,10 +15,8 @@ import androidx.compose.ui.unit.sp
 // Favorite screen showing a list of saved favorite addresses and allowing users to add new ones
 @Composable
 fun FavoriteScreen(viewModel: FavoriteScreenViewModel = FavoriteScreenViewModel()) {
-    val favorites by viewModel.favorites.collectAsState()
-    val showDialog by viewModel.showDialog.collectAsState()
-    val labelInput by viewModel.labelInput.collectAsState()
-    val addressInput by viewModel.addressInput.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+
 
     Column(
         modifier = Modifier
@@ -34,7 +32,7 @@ fun FavoriteScreen(viewModel: FavoriteScreenViewModel = FavoriteScreenViewModel(
         Spacer(modifier = Modifier.height(16.dp))
 
         // If no favorites are stored
-        if (favorites.isEmpty()) {
+        if (uiState.favorites.isEmpty()) {
             Text(
                 "Ingen favoritter ennå – legg til noen!",
                 fontSize = 16.sp,
@@ -43,7 +41,7 @@ fun FavoriteScreen(viewModel: FavoriteScreenViewModel = FavoriteScreenViewModel(
         } else {
             // Show list of stored favorites
             LazyColumn {
-                items(favorites) { fav ->
+                items(uiState.favorites) { fav ->
                     FavoriteCard(
                         fav = fav,
                         onEdit = {
@@ -69,7 +67,7 @@ fun FavoriteScreen(viewModel: FavoriteScreenViewModel = FavoriteScreenViewModel(
         }
 
         // Dialog for adding a new favorite
-        if (showDialog) {
+        if (uiState.showDialog) {
             AlertDialog(
                 onDismissRequest = { viewModel.setShowDialog(false) },
                 confirmButton = {
@@ -86,14 +84,14 @@ fun FavoriteScreen(viewModel: FavoriteScreenViewModel = FavoriteScreenViewModel(
                 text = {
                     Column {
                         OutlinedTextField(
-                            value = labelInput,
+                            value = uiState.labelInput,
                             onValueChange = { viewModel.onLabelInputChange(it) },
                             label = { Text("Adresseetikett") },
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedTextField(
-                            value = addressInput,
+                            value = uiState.addressInput,
                             onValueChange = { viewModel.onAddressInputChange(it) },
                             label = { Text("Adresse") },
                             modifier = Modifier.fillMaxWidth()

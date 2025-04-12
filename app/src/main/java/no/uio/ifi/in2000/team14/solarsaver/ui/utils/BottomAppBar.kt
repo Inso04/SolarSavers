@@ -12,12 +12,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,13 +41,12 @@ fun CustomBottomAppBar(
                     .width((LocalConfiguration.current.screenWidthDp - (buttonContent.size - 1) * spacerWidth).dp / buttonContent.size)
                     .fillMaxHeight()
             for (i in buttonContent.indices) {
-                if (i != 0)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .width(spacerWidth.dp)
-                            .background(Black)
-                    )
+                if (i != 0) Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(spacerWidth.dp)
+                        .background(MaterialTheme.colorScheme.outline)
+                )
                 Button(
                     onClick = buttonContent[i].third,
                     modifier = modifier,
@@ -51,6 +55,10 @@ fun CustomBottomAppBar(
                         topStartPercent = if (i == 0) 50 else 0,
                         bottomEndPercent = if (i == buttonContent.size - 1) 50 else 0,
                         topEndPercent = if (i == buttonContent.size - 1) 50 else 0,
+                    ),
+                    colors = ButtonDefaults.buttonColors(
+                        disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer
                     ),
                     enabled = isActive != i
                 ) {
@@ -69,22 +77,20 @@ fun CustomBottomAppBar(
 @Preview
 @Composable
 fun PreviewCustomBottomAppBar() {
+    var s by remember { mutableIntStateOf(0) }
     val a: Triple<String, @Composable () -> Unit, () -> Unit> =
-        Triple("Plus", { Icon(imageVector = Icons.Filled.Add, contentDescription = "Add") }, { })
-    val b: Triple<String, @Composable () -> Unit, () -> Unit> =
-        Triple("Minus", { Icon(painterResource(R.drawable.remove_24px), "Minus") }, { })
-    val c: Triple<String, @Composable () -> Unit, () -> Unit> =
         Triple(
-            "Sky",
-            {
-                Icon(
-                    painterResource(R.drawable.clouds),
-                    "Clouds",
-                    modifier = Modifier.height(25.dp)
-                )
-            },
-            { })
+            "Plus",
+            { Icon(imageVector = Icons.Filled.Add, contentDescription = "Add") },
+            { s = 0 })
+    val b: Triple<String, @Composable () -> Unit, () -> Unit> =
+        Triple("Minus", { Icon(painterResource(R.drawable.remove_24px), "Minus") }, { s = 1 })
+    val c: Triple<String, @Composable () -> Unit, () -> Unit> = Triple("Sky", {
+        Icon(
+            painterResource(R.drawable.clouds), "Clouds", modifier = Modifier.height(25.dp)
+        )
+    }, { s = 2 })
     CustomBottomAppBar(
-        listOf(a, b, c), 0
+        listOf(a, b, c), s
     )
 }

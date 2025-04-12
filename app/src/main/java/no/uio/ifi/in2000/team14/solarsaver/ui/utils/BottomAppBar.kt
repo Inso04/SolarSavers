@@ -32,7 +32,8 @@ fun CustomBottomAppBar(
         Row {
             val spacerWidth = 5
             val modifier =
-                Modifier.width((LocalConfiguration.current.screenWidthDp - (buttonContent.size - 1) * spacerWidth).dp / buttonContent.size)
+                Modifier
+                    .width((LocalConfiguration.current.screenWidthDp - (buttonContent.size - 1) * spacerWidth).dp / buttonContent.size)
                     .fillMaxHeight()
             for (i in buttonContent.indices) {
                 if (i != 0)
@@ -73,7 +74,16 @@ fun PreviewCustomBottomAppBar() {
     val b: Triple<String, @Composable () -> Unit, () -> Unit> =
         Triple("Minus", { Icon(painterResource(R.drawable.remove_24px), "Minus") }, { })
     val c: Triple<String, @Composable () -> Unit, () -> Unit> =
-        Triple("Sky", { Icon(painterResource(R.drawable.clouds), "Clouds", modifier = Modifier.height(25.dp)) }, { })
+        Triple(
+            "Sky",
+            {
+                Icon(
+                    painterResource(R.drawable.clouds),
+                    "Clouds",
+                    modifier = Modifier.height(25.dp)
+                )
+            },
+            { })
     CustomBottomAppBar(
         listOf(a, b, c), 0
     )

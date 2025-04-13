@@ -4,5 +4,12 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class FinanceUIState(
-    val dailyDataList: List<Double> = emptyList()
+    val dailyDataList: List<Double> = emptyList(),
+    val savingsPerMonth: Double = 0.0,
+    val governmentalSupport: Double = 0.0,
+    val enovaSupport: Int = 0,
+
+    // Variables from other parts in the code
+    val kWhPerMonth: Int = 0,
+    val area: String = "NO1",
 )

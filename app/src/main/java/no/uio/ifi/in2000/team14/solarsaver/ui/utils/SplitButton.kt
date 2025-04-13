@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.utils
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,10 +27,18 @@ import no.uio.ifi.in2000.team14.solarsaver.R
 
 /**
  * Button for use in the [CustomBottomAppBar] and for navigation to the result screens.
+ * @param buttonContent is a list of triples, each entry in the list is the content for one button.
+ *      the first item is text that is displayed
+ *      the second item is a composable that is displayed above the text (ideally an icon)
+ *      the third item is the function called when the button is pressed
+ * @param isActive is the index of the button from [buttonContent] to disable and show as active.
+ * @param roundedEnd indicates whether the left and right ends should be half circles
  */
 @Composable
 fun SplitButton(
-    buttonContent: List<Triple<String, @Composable () -> Unit, () -> Unit>>, isActive: Int
+    buttonContent: List<Triple<String, @Composable () -> Unit, () -> Unit>>,
+    isActive: Int,
+    roundedEnd: Boolean = true
 ) {
     Row {
         val spacerWidth = 5
@@ -46,14 +55,15 @@ fun SplitButton(
             )
             Button(
                 onClick = buttonContent[i].third, modifier = modifier, shape = RoundedCornerShape(
-                    bottomStartPercent = if (i == 0) 50 else 0,
-                    topStartPercent = if (i == 0) 50 else 0,
-                    bottomEndPercent = if (i == buttonContent.size - 1) 50 else 0,
-                    topEndPercent = if (i == buttonContent.size - 1) 50 else 0,
+                    bottomStartPercent = if (i == 0 && roundedEnd) 50 else 0,
+                    topStartPercent = if (i == 0 && roundedEnd) 50 else 0,
+                    bottomEndPercent = if (i == buttonContent.size - 1 && roundedEnd) 50 else 0,
+                    topEndPercent = if (i == buttonContent.size - 1 && roundedEnd) 50 else 0,
                 ), colors = ButtonDefaults.buttonColors(
                     disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer
-                ), enabled = isActive != i
+                ), enabled = isActive != i,
+                border = BorderStroke(width = 4.dp, color = MaterialTheme.colorScheme.primary)
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally

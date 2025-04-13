@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team14.solarsaver.R
 
 /**
- * 
+ * Bottom app bar for the result screens.
  */
 @Composable
 fun CustomBottomAppBar(

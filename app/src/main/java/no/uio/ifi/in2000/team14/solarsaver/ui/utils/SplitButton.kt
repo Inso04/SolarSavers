@@ -24,6 +24,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team14.solarsaver.R
 
+/**
+ * Button for use int the [CustomBottomAppBar] and for navigation to the result screens.
+ */
 @Composable
 fun SplitButton(
     buttonContent: List<Triple<String, @Composable () -> Unit, () -> Unit>>, isActive: Int

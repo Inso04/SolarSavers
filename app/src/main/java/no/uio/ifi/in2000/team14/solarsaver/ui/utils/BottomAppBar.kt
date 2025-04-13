@@ -18,13 +18,18 @@ import no.uio.ifi.in2000.team14.solarsaver.R
 
 /**
  * Bottom app bar for the result screens.
+ * @param buttonContent is a list of triples, each entry in the list is the content for one button.
+ *      the first item is text that is displayed
+ *      the second item is a composable that is displayed above the text (ideally an icon)
+ *      the third item is the function called when the button is pressed
+ * @param isActive is the index of the button from [buttonContent] to disable and show as active.
  */
 @Composable
 fun CustomBottomAppBar(
     buttonContent: List<Triple<String, @Composable () -> Unit, () -> Unit>>, isActive: Int
 ) {
     BottomAppBar {
-        SplitButton(buttonContent, isActive)
+        SplitButton(buttonContent, isActive, roundedEnd = false)
     }
 }
 

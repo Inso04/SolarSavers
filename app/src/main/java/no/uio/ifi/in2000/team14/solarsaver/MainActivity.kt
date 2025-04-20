@@ -18,6 +18,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.start.StartScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme
 
@@ -40,6 +42,9 @@ object StartScreen
 object LocationScreen
 
 @Serializable
+object ProductionScreen
+
+@Serializable
 data class DataScreen(val lat: Double, val lon: Double)
 
 @Composable
@@ -53,6 +58,7 @@ fun MainApp(context: Context) {
     val navController = rememberNavController()
     val dataViewModel = DataViewModel(db)
     val locationViewModel = LocationScreenViewModel()
+    val productionScreenViewModel = ProductionScreenViewModel()
 
     NavHost(navController = navController, startDestination = StartScreen)
     {
@@ -67,6 +73,8 @@ fun MainApp(context: Context) {
             )
             dataViewModel.setPosition(longitude = dataScreen.lon, latitude = dataScreen.lat)
             DataScreen(navController, dataViewModel)
+        }
+        composable<ProductionScreen> { ProductionScreen(navController = navController, productionScreenViewModel)
         }
     }
 }

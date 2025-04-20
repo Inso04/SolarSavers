@@ -126,12 +126,13 @@ fun ProductionScreen(
                     .height(200.dp)
                     .clip(shape = RoundedCornerShape(10.dp)),
             ) {
-                Card(
+                // TODO: Card is here as replacement for MapLibre in preview
+                /*Card(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     Text("Ayooooo")
-                }
-                /*val coordinate = LatLng(uiState.latitude, uiState.longitude)
+                }*/
+                val coordinate = LatLng(uiState.latitude, uiState.longitude)
                 MapLibre(
                     modifier = Modifier.fillMaxSize(),
                     cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
@@ -152,7 +153,7 @@ fun ProductionScreen(
                     Symbol(
                         center = coordinate
                     )
-                }*/
+                }
                 Column (
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Bottom
@@ -187,6 +188,7 @@ fun ProductionScreen(
                 }
             }
             Spacer(modifier = Modifier.padding(50.dp))
+            //TODO: Make a function that creates a Card?
             LazyVerticalGrid(
                 modifier = Modifier.fillMaxWidth(),
                 columns = GridCells.Fixed(2),

@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.production
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -86,7 +89,7 @@ fun ProductionScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().shadow(8.dp),
                 title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarColors(
                     scrolledContainerColor = topBarColor,
@@ -106,7 +109,9 @@ fun ProductionScreen(
                 }
             )
         },
+        containerColor = Color(0xFFD0BCFF),
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
+
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -187,7 +192,7 @@ fun ProductionScreen(
                     }
                 }
             }
-            Spacer(modifier = Modifier.padding(50.dp))
+            Spacer(modifier = Modifier.padding(10.dp))
             //TODO: Make a function that creates a Card?
             LazyVerticalGrid(
                 modifier = Modifier.fillMaxWidth(),
@@ -198,6 +203,7 @@ fun ProductionScreen(
                         modifier = Modifier
                             .aspectRatio(1f)
                             .padding(8.dp),
+                        elevation = CardDefaults.cardElevation(5.dp)
                     ){
                         Box(modifier = Modifier
                             .fillMaxSize(),
@@ -229,6 +235,7 @@ fun ProductionScreen(
                         modifier = Modifier
                             .aspectRatio(1f)
                             .padding(8.dp),
+                        elevation = CardDefaults.cardElevation(5.dp)
                     ){
                         Box(modifier = Modifier
                             .fillMaxSize(),
@@ -256,6 +263,7 @@ fun ProductionScreen(
                         modifier = Modifier
                             .aspectRatio(1f)
                             .padding(8.dp),
+                        elevation = CardDefaults.cardElevation(5.dp)
                     ){
                         Box(modifier = Modifier
                             .fillMaxSize(),
@@ -283,6 +291,7 @@ fun ProductionScreen(
                         modifier = Modifier
                             .aspectRatio(1f)
                             .padding(8.dp),
+                        elevation = CardDefaults.cardElevation(5.dp)
                     ){
                         Box(modifier = Modifier
                             .fillMaxSize(),

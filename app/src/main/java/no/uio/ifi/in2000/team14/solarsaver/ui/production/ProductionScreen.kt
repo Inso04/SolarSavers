@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +21,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -35,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -122,8 +126,12 @@ fun ProductionScreen(
                     .height(200.dp)
                     .clip(shape = RoundedCornerShape(10.dp)),
             ) {
-
-                val coordinate = LatLng(uiState.latitude, uiState.longitude)
+                Card(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Text("Ayooooo")
+                }
+                /*val coordinate = LatLng(uiState.latitude, uiState.longitude)
                 MapLibre(
                     modifier = Modifier.fillMaxSize(),
                     cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
@@ -144,7 +152,7 @@ fun ProductionScreen(
                     Symbol(
                         center = coordinate
                     )
-                }
+                }*/
                 Column (
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Bottom
@@ -178,66 +186,126 @@ fun ProductionScreen(
                     }
                 }
             }
-        }
-        LazyVerticalGrid(
-            modifier = Modifier.fillMaxWidth(),
-            columns = GridCells.Fixed(2)
-        ) {
-            item {
-                Card(
-                    modifier = Modifier.padding(8.dp)
-                ){
-                    Text(
-                        text = "Årlig produksjon"
-                    )
-                    Text(
-                        text = "${uiState.expectedPowerProduction}",
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "kWh"
-                    )
+            Spacer(modifier = Modifier.padding(50.dp))
+            LazyVerticalGrid(
+                modifier = Modifier.fillMaxWidth(),
+                columns = GridCells.Fixed(2),
+            ) {
+                item {
+                    Card(
+                        modifier = Modifier
+                            .aspectRatio(1f)
+                            .padding(8.dp),
+                    ){
+                        Box(modifier = Modifier
+                            .fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ){
+                            Column(
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "Årlig produksjon",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    text = "${uiState.expectedPowerProduction}",
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                                Text(
+                                    text = "kWh",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        }
+                    }
                 }
-            }
-            item {
-                Card(
-                    modifier = Modifier.padding(8.dp)
-                ){
-                    Text(
-                        text = "Virkningsgrad"
-                    )
-                    Text(
-                        text = "${uiState.affectDegree}",
-                        fontWeight = FontWeight.Bold
-                    )
+                item {
+                    Card(
+                        modifier = Modifier
+                            .aspectRatio(1f)
+                            .padding(8.dp),
+                    ){
+                        Box(modifier = Modifier
+                            .fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ){
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ){
+                                Text(
+                                    text = "Virkningsgrad",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    text = "${uiState.affectDegree}",
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                            }
+                        }
+                    }
                 }
-            }
-            item {
-                Card(
-                    modifier = Modifier.padding(8.dp)
-                ){
-                    Text(
-                        text = "Antall paneler"
-                    )
-                    Text(
-                        text = "ayooo",//"${numPanels}", //collected from datascreen, not implemented
-                        fontWeight = FontWeight.Bold
-                    )
+                item {
+                    Card(
+                        modifier = Modifier
+                            .aspectRatio(1f)
+                            .padding(8.dp),
+                    ){
+                        Box(modifier = Modifier
+                            .fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ){
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ){
+                                Text(
+                                    text = "Antall paneler",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    text = "ayooo",//"${numPanels}", //TODO: collected from datascreen, not implemented
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                            }
+                        }
+                    }
                 }
-            }
-            item {
-                Card(
-                    modifier = Modifier.padding(8.dp)
-                ){
-                    Text(
-                        text = "Netto strøm per panel"
-                    )
-                    Text(
-                        text = "${(uiState.expectedPowerProduction * 1.6).roundToInt()}"
-                    )
-                    Text(
-                        text = "kWh/p/m"
-                    )
+                item {
+                    Card(
+                        modifier = Modifier
+                            .aspectRatio(1f)
+                            .padding(8.dp),
+                    ){
+                        Box(modifier = Modifier
+                            .fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ){
+                                Text(
+                                    text = "Netto strøm per panel",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    text = "${(uiState.expectedPowerProduction * 1.6).roundToInt()}",
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                                Text(
+                                    text = "kWh/p/m",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

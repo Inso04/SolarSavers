@@ -18,5 +18,8 @@ data class ProductionUIState (
     val showDialog: Boolean = false,
     val nickname: String = "",
     val isFavourited: Boolean = false,
-    val affectDegree: AffectDegree = AffectDegree.GOOD
+    val affectDegree: AffectDegree = AffectDegree.GOOD,
+    val numPanels: Int = 0,
+    val perPanel: Int = 0
+
 )

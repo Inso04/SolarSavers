@@ -52,6 +52,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.productionCard
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
 import org.ramani.compose.CameraPosition
@@ -66,10 +67,6 @@ import kotlin.math.roundToInt
 fun ProductionScreen(
     navController: NavController, viewModel: ProductionScreenViewModel, modifier: Modifier = Modifier
 ) {
-
-    //TODO: add numPanels from math from area from datascreen
-    //Card "composable inside composable" issue should be fixed now
-    //TODO: add logic to all Cards, either here or in ProductionScreenViewModel
 
     val uiState by viewModel.productionUIState.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
@@ -89,7 +86,9 @@ fun ProductionScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                modifier = Modifier.fillMaxWidth().shadow(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(8.dp),
                 title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarColors(
                     scrolledContainerColor = topBarColor,
@@ -132,11 +131,11 @@ fun ProductionScreen(
                     .clip(shape = RoundedCornerShape(10.dp)),
             ) {
                 // TODO: Card is here as replacement for MapLibre in preview
-                /*Card(
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    Text("Ayooooo")
-                }*/
+//                Card(
+//                    modifier = Modifier.fillMaxSize()
+//                ) {
+//                    Text("Ayooooo")
+//                }
                 val coordinate = LatLng(uiState.latitude, uiState.longitude)
                 MapLibre(
                     modifier = Modifier.fillMaxSize(),
@@ -193,161 +192,27 @@ fun ProductionScreen(
                 }
             }
             Spacer(modifier = Modifier.padding(10.dp))
-            //TODO: Make a function that creates a Card?
+
             LazyVerticalGrid(
                 modifier = Modifier.fillMaxWidth(),
                 columns = GridCells.Fixed(2),
             ) {
                 item {
-                    Card(
-                        modifier = Modifier
-                            .aspectRatio(1f)
-                            .padding(8.dp),
-                        elevation = CardDefaults.cardElevation(5.dp)
-                    ){
-                        Box(modifier = Modifier
-                            .fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ){
-                            Column(
-                                verticalArrangement = Arrangement.Center,
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = "Årlig produksjon",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    text = "${uiState.expectedPowerProduction}",
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-                                Text(
-                                    text = "kWh",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-                        }
-                    }
+                    productionCard("Årlig produksjon", "${uiState.expectedPowerProduction}", "kWh")
                 }
                 item {
-                    Card(
-                        modifier = Modifier
-                            .aspectRatio(1f)
-                            .padding(8.dp),
-                        elevation = CardDefaults.cardElevation(5.dp)
-                    ){
-                        Box(modifier = Modifier
-                            .fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ){
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ){
-                                Text(
-                                    text = "Virkningsgrad",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    text = "${uiState.affectDegree}",
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-                            }
-                        }
-                    }
+                    productionCard("Virkningsgrad", uiState.affectDegree.navn, null)
                 }
                 item {
-                    Card(
-                        modifier = Modifier
-                            .aspectRatio(1f)
-                            .padding(8.dp),
-                        elevation = CardDefaults.cardElevation(5.dp)
-                    ){
-                        Box(modifier = Modifier
-                            .fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ){
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ){
-                                Text(
-                                    text = "Antall paneler",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    text = "ayooo",//"${numPanels}", //TODO: collected from datascreen, not implemented
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-                            }
-                        }
-                    }
+                    productionCard("Antall paneler", "${uiState.numPanels}", null)
                 }
                 item {
-                    Card(
-                        modifier = Modifier
-                            .aspectRatio(1f)
-                            .padding(8.dp),
-                        elevation = CardDefaults.cardElevation(5.dp)
-                    ){
-                        Box(modifier = Modifier
-                            .fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ){
-                                Text(
-                                    text = "Netto strøm per panel",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                                Text(
-                                    text = "${(uiState.expectedPowerProduction * 1.6).roundToInt()}",
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-                                Text(
-                                    text = "kWh/p/m",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-                        }
-                    }
+                    productionCard("Netto strøm per panel", "${uiState.perPanel}", "kWh/p/m")
                 }
             }
         }
     }
 }
-
-//@Composable
-//fun ResultCard(viewModel: ProductionScreenViewModel, modifier: Modifier = Modifier) {
-//    val uiState by viewModel.productionUIState.collectAsState()
-//
-//    Card(modifier = Modifier.padding(8.dp)) {
-//        Column(
-//            horizontalAlignment = Alignment.CenterHorizontally,
-//            verticalArrangement = Arrangement.Center
-//        ) {
-//            Text(
-//                text = "Estimert netto inkommende solstråling", modifier = Modifier.padding(10.dp)
-//            )
-//            Text(
-//                text = "${uiState.incomingSolarEnergy.roundToInt()} kWh/m²/måned"
-//            )
-//            Text(
-//                text = "Estimert månedlig strømproduksjon", modifier = Modifier.padding(10.dp)
-//            )
-//            Text(
-//                text = "${uiState.expectedPowerProduction.roundToInt()} kWh/måned",
-//                modifier = Modifier.padding(bottom = 10.dp)
-//            )
-//        }
-//    }
-//}
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable

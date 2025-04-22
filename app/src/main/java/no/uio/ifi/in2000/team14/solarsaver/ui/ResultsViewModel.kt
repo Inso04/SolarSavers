@@ -33,11 +33,12 @@ class ResultsViewModel : ViewModel() {
         roofDirection: Direction,
 
         ){
-            // Weather-screen
+            // Set all ui states
             weatherViewModel.setUIState(cloud, snow, temp, radiation)
-
-            // Finance-screen
             financeViewModel.setUIState(lat, lon, powerProd)
+            productionViewModel.setUIState(lat, lon, powerProd)
+
+            // Call calculation-functions
 
             val calendar: Calendar = Calendar.getInstance()
             financeViewModel.findDailyCost(
@@ -45,9 +46,6 @@ class ResultsViewModel : ViewModel() {
                 month = calendar.get(Calendar.MONTH),
                 day = calendar.get(Calendar.DAY_OF_MONTH),
             )
-
-            // Production-screen
-            productionViewModel.setUIState(lat, lon, powerProd)
 
             productionViewModel.setPosition(lon, lat)
             productionViewModel.calculateNumPanels(roofArea)

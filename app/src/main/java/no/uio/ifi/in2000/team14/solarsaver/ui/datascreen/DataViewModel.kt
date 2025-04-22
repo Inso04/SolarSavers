@@ -1,8 +1,11 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.datascreen
 
 import android.annotation.SuppressLint
+import android.app.Application
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.Room
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,16 +14,21 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.calculateNetRadiation
 import no.uio.ifi.in2000.team14.solarsaver.calculatePowerProduction
+import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
+import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 import no.uio.ifi.in2000.team14.solarsaver.data.radiation.repository.RadiationRepository
 import no.uio.ifi.in2000.team14.solarsaver.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
+import org.maplibre.android.geometry.LatLng
 import java.text.SimpleDateFormat
 import java.util.Calendar
 
-class DataViewModel : ViewModel() {
+class DataViewModel(db: AppDatabase) : ViewModel() {
     private val _weatherRepository: WeatherRepository = WeatherRepository()
     private val _radiationRepository: RadiationRepository = RadiationRepository()
     private var solarPowerJob: Job? = null
+    private val favouriteDao = db.favouriteDao()
+
 
     private val _dataUIState = MutableStateFlow(DataUIState())
     val dataUIState = _dataUIState.asStateFlow()
@@ -53,6 +61,24 @@ class DataViewModel : ViewModel() {
                         expectedPowerProduction = expectedPower
                     )
                 }
+
+                // TODO: make nick-name and favourite-icon functionality
+                /*
+
+                if (isFavourited) {
+                    favouriteDao.insertAll(
+                        Favourite(
+                            _dataUIState.value.nickname,
+                            _dataUIState.value.latitude,
+                            _dataUIState.value.longitude,
+                            _dataUIState.value.roofArea,
+                            _dataUIState.value.roofDegrees,
+                            _dataUIState.value.roofDirection.fetchName()
+                        )
+                    )
+                  }
+
+                 */
             }
         }
     }

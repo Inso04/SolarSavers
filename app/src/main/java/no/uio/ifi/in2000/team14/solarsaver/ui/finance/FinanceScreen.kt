@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
@@ -17,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,15 +54,11 @@ fun FinanceScreen(
     var power by remember { mutableStateOf(value = "") }
 
     // Check if inputs are empty
-    /*
     val isButtonEnabled by remember {
         derivedStateOf {
-            year.isNotEmpty() &&
-                    month.isNotEmpty() &&
-                    day.isNotEmpty()
+            power.isNotEmpty()
         }
     }
-     */
 
     val gapIncrement = 10
 
@@ -94,10 +95,8 @@ fun FinanceScreen(
                 )
                 Card(
                     modifier = Modifier
-                        .fillMaxWidth(.9f)
-//                        .shadow(
-//                            elevation = 15.dp
-//                        )
+                        .fillMaxWidth(.9f),
+                    elevation = CardDefaults.cardElevation(5.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -116,13 +115,13 @@ fun FinanceScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "4 324",//uiState.savingsPerMonth.toString(),
+                            text = uiState.savingsPerMonth.toString(),
                             textAlign = TextAlign.Center,
                             //fontWeight = FontWeight.Bold,
                             fontSize = TextUnit(46F, TextUnitType.Sp)
                         )
                         Text(
-                            text = "kr",//uiState.savingsPerMonth.toString(),
+                            text = "kr",
                             textAlign = TextAlign.Center,
                             //fontWeight = FontWeight.Bold,
                             fontSize = TextUnit(32F, TextUnitType.Sp)
@@ -134,11 +133,8 @@ fun FinanceScreen(
                         modifier = Modifier.padding(
                             top = gapIncrement.dp,
                             end = gapIncrement.dp
-                        )
-//                            .fillMaxWidth()
-//                        .shadow(
-//                            elevation = 15.dp
-//                        )
+                        ),
+                        elevation = CardDefaults.cardElevation(5.dp)
                     ) {
                         Column(
                             modifier = Modifier
@@ -157,7 +153,7 @@ fun FinanceScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "500",//uiState.governmentalSupport.toString(),
+                                text = uiState.governmentalSupport.toString(),
                                 textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.Bold,
                                 fontSize = TextUnit(36F, TextUnitType.Sp)
@@ -174,11 +170,8 @@ fun FinanceScreen(
                         modifier = Modifier.padding(
                             top = gapIncrement.dp,
                             bottom = gapIncrement.dp
-                        )
-//                            .fillMaxWidth()
-//                        .shadow(
-//                            elevation = 15.dp
-//                        )
+                        ),
+                        elevation = CardDefaults.cardElevation(5.dp)
                     ) {
                         Column(
                             modifier = Modifier
@@ -197,7 +190,7 @@ fun FinanceScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "0",//uiState.enovaSupport.toString(),
+                                text = uiState.enovaSupport.toString(),
                                 textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.Bold,
                                 fontSize = TextUnit(36F, TextUnitType.Sp)
@@ -210,6 +203,27 @@ fun FinanceScreen(
                             )
                         }
                     }
+                }
+                Button(
+                    onClick = {
+                        viewModel.calculateEstimatedSavingsPerMonth(
+                            estimatedConsumption = power.toInt()
+                        )
+                        viewModel.calculateGovernmentalSupport()
+                        viewModel.calculateEnovaSupport()
+                    },
+                    enabled = isButtonEnabled,
+                    colors = ButtonColors(
+                        containerColor = buttonColor, // uses buttonColor
+                        contentColor = Color.White,
+                        disabledContainerColor = Color.Gray,
+                        disabledContentColor = Color.White
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 50.dp, end = 50.dp)
+                ) {
+                    Text(text = "Beregn estimert energi")
                 }
             }
         }

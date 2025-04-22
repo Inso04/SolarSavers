@@ -7,11 +7,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.repository.FinanceRepository
 import java.util.Calendar
 
 class FinanceViewModel : ViewModel() {
+
     private val _financeRepository: FinanceRepository = FinanceRepository()
+    private val coordinateRepository: CoordinateRepository = CoordinateRepository()
 
     private val _financeUIState = MutableStateFlow(FinanceUIState())
     val financeUIState = _financeUIState.asStateFlow()
@@ -20,24 +23,30 @@ class FinanceViewModel : ViewModel() {
 
     private var _dailyDataList = emptyList<Double>()
 
-    init {
-        val calendar: Calendar = Calendar.getInstance()
-        findDailyCost(
-            year = calendar.get(Calendar.YEAR),
-            month = calendar.get(Calendar.MONTH),
-            day = calendar.get(Calendar.DAY_OF_MONTH),
-            area = _financeUIStateGetter.area
-        )
+    fun setUIState(
+        lat: Double,
+        lon: Double,
+        kwh: Double
+    ){
+
+        _financeUIState.update {
+            it.copy(lat = lat, lon = lon, kWhPerMonth = kwh)
+        }
     }
 
-    private fun findDailyCost(year: Int, month: Int, day: Int, area: String) {
+    fun findDailyCost(year: Int, month: Int, day: Int) {
         viewModelScope.launch(Dispatchers.IO) {
+
+            val area: String? = coordinateRepository.getRegionFromCoordinates(
+                _financeUIStateGetter.lat,
+                _financeUIStateGetter.lon
+            )
 
             val list: List<Double> = _financeRepository.getFinanceDataForDate(
                 year = year,
                 month = month,
                 day = day,
-                area = area
+                area = area!!
             )
 
             _dailyDataList = list
@@ -70,7 +79,7 @@ class FinanceViewModel : ViewModel() {
         val installationSupport = 7500
 
         val supportPerkWp = 1250
-        val numberOfkWp: Int = (_financeUIStateGetter.kWhPerMonth * 12) / 1000
+        val numberOfkWp: Int = (_financeUIStateGetter.kWhPerMonth * 12).toInt() / 1000
 
         val additionalSupport = supportPerkWp * numberOfkWp
 
@@ -82,7 +91,7 @@ class FinanceViewModel : ViewModel() {
     }
 
     fun calculateEstimatedSavingsPerMonth(estimatedConsumption: Int) {
-        val solarkWhPerMonth: Int = _financeUIStateGetter.kWhPerMonth
+        val solarkWhPerMonth: Int = _financeUIStateGetter.kWhPerMonth.toInt()
 
         val actualkWhPerMonth: Int = estimatedConsumption - solarkWhPerMonth
 

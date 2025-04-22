@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun productionCard (header: String, data: String, footer: String?){
+fun ProductionCard (header: String, data: String, footer: String?){
     Card(
         modifier = Modifier
             .aspectRatio(1f)

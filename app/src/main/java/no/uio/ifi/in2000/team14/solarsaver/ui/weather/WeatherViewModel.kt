@@ -11,6 +11,22 @@ class WeatherViewModel: ViewModel() {
     private val _weatherUIState = MutableStateFlow(WeatherUIState())
     val weatherUIState = _weatherUIState.asStateFlow()
 
+    fun setUIState(
+        cloud: Double,
+        snow: Double,
+        temperature: Double,
+        radiation: Double
+    ) {
+        _weatherUIState.update {
+            it.copy(
+                cloud = cloud,
+                snow = snow,
+                temperature = temperature,
+                radiation = radiation
+            )
+        }
+    }
+
     fun showDialog() {
         _weatherUIState.update {
             it.copy(showDialog = true)

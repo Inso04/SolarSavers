@@ -65,6 +65,8 @@ fun MainApp(context: Context) {
     {
         composable<StartScreen> { StartScreen(navController = navController) }
         composable<LocationScreen> { LocationScreen(navController, locationViewModel) }
+        composable<ProductionScreen> { ProductionScreen(navController, productionScreenViewModel) }
+
         composable<DataScreen> { backStackEntry ->
             val dataScreen: DataScreen = backStackEntry.toRoute()
             Log.i(
@@ -74,19 +76,6 @@ fun MainApp(context: Context) {
             )
             dataViewModel.setPosition(longitude = dataScreen.lon, latitude = dataScreen.lat)
             DataScreen(navController, dataViewModel)
-        }
-        composable<ProductionScreen> { backStackEntry ->
-            val productionScreen: ProductionScreen = backStackEntry.toRoute()
-            Log.i(
-                "MainApp navigation",
-                "Navigated to ProductionScreen with latitude " +
-                        "${productionScreen.lat} and longitude ${productionScreen.lon}"
-            )
-            productionScreenViewModel.setPosition(longitude = productionScreen.lon, latitude = productionScreen.lat)
-            productionScreenViewModel.calculateNumPanels(area = productionScreen.area)
-            productionScreenViewModel.setAffectDegree(direction = productionScreen.direction)
-            productionScreenViewModel.calculatePerPanel(incomingEnergy = productionScreen.incomingEnergy)
-            ProductionScreen(navController, productionScreenViewModel)
         }
     }
 }

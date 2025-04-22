@@ -8,8 +8,10 @@ data class FinanceUIState(
     val savingsPerMonth: Double = 0.0,
     val governmentalSupport: Double = 0.0,
     val enovaSupport: Int = 0,
+    val lat: Double = 0.0,
+    val lon: Double = 0.0,
 
     // Variables from other parts in the code
-    val kWhPerMonth: Int = 0,
+    val kWhPerMonth: Double = 0.0,
     val area: String = "NO1",
 )

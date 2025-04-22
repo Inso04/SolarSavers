@@ -20,13 +20,23 @@ class ProductionScreenViewModel : ViewModel() {
         _productionUIState.update { it.copy(latitude = latitude, longitude = longitude) }
     }
 
+    fun setUIState(
+        lat: Double,
+        lon: Double,
+        powerProd: Double
+    ){
+        _productionUIState.update {
+            it.copy(latitude = lat, longitude = lon, expectedPowerProduction = powerProd)
+        }
+    }
+
     private fun setSnackBarMessage(msg: String?) {
         _productionUIState.update {
             it.copy(snackBarMessage = msg)
         }
     }
 
-    fun calculateNumPanels(area: Int){
+    fun calculateNumPanels(area: Double){
         _productionUIState.update {
             it.copy(numPanels = floor(area/1.6).toInt())
         }

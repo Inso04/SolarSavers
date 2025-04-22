@@ -52,7 +52,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.productionCard
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ProductionCard
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
 import org.ramani.compose.CameraPosition
@@ -65,7 +65,9 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductionScreen(
-    navController: NavController, viewModel: ProductionScreenViewModel, modifier: Modifier = Modifier
+    navController: NavController,
+    viewModel: ProductionScreenViewModel,
+    modifier: Modifier = Modifier
 ) {
 
     val uiState by viewModel.productionUIState.collectAsState()
@@ -198,16 +200,16 @@ fun ProductionScreen(
                 columns = GridCells.Fixed(2),
             ) {
                 item {
-                    productionCard("Årlig produksjon", "${uiState.expectedPowerProduction}", "kWh")
+                    ProductionCard("Årlig produksjon", "${uiState.expectedPowerProduction}", "kWh")
                 }
                 item {
-                    productionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+                    ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
                 }
                 item {
-                    productionCard("Antall paneler", "${uiState.numPanels}", null)
+                    ProductionCard("Antall paneler", "${uiState.numPanels}", null)
                 }
                 item {
-                    productionCard("Netto strøm per panel", "${uiState.perPanel}", "kWh/p/m")
+                    ProductionCard("Netto strøm per panel", "${uiState.perPanel}", "kWh/p/m")
                 }
             }
         }

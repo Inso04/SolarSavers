@@ -43,57 +43,61 @@ android {
 }
 
 dependencies {
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
 
-    implementation(libs.androidx.room.runtime)
-    ksp(libs.androidx.room.compiler)
+    debugImplementation(libs.androidx.ui.test.manifest)
+    debugImplementation(libs.androidx.ui.tooling)
 
-    testImplementation(libs.junit.jupiter.v590)
-    testImplementation(libs.kotlinx.coroutines.test)
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
-    implementation(libs.slf4j.simple)
-
-    implementation(libs.ktor.client.auth)
-
-    implementation(libs.ktor.server.core)
-
-    implementation(libs.ktor.client.logging)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.cio.v303)
-    implementation(libs.ktor.serialization.kotlinx.json)
-
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.ktor.client.content.negotiation.v303)
-
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.activity.compose)
-    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.material)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.material3.window.size)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
-    implementation(libs.firebase.crashlytics.buildtools)
-    implementation(libs.transport.runtime)
-    implementation(libs.firebase.dataconnect)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.material3.window.size)
-    implementation(libs.ramani.maplibre)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.ui.test.junit4)
-    debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
-    implementation(libs.androidx.material)
 
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
+    implementation(libs.firebase.crashlytics.buildtools)
+    implementation(libs.firebase.dataconnect)
+
+    implementation(libs.kotlinx.serialization.json)
+
+    implementation(libs.ktor.client.auth)
+    implementation(libs.ktor.client.cio.v303)
+    implementation(libs.ktor.client.content.negotiation.v303)
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.logging)
+    implementation(libs.ktor.serialization.kotlinx.json)
+    implementation(libs.ktor.server.core)
+
+    implementation(libs.ramani.maplibre)
+
+    implementation(libs.slf4j.simple)
+
+    implementation(libs.transport.runtime)
+
+    implementation(platform(libs.androidx.compose.bom))
+
+    ksp(libs.androidx.room.compiler)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.junit.jupiter.v590)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
 
 tasks.withType<Test> {
     useJUnitPlatform()
-    testLogging{
+    testLogging {
         events("passed", "skipped", "failed")
         showStandardStreams = true
     }

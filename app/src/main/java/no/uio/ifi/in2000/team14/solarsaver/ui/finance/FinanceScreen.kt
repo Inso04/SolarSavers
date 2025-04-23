@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.finance
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,7 +51,9 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import java.util.Calendar
+import kotlin.math.roundToInt
 
+@SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FinanceScreen(
@@ -146,7 +149,7 @@ fun FinanceScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = uiState.savingsPerMonth.toString(),
+                            text = uiState.savingsPerMonth.roundToInt().toString(),
                             textAlign = TextAlign.Center,
                             //fontWeight = FontWeight.Bold,
                             fontSize = TextUnit(46F, TextUnitType.Sp)
@@ -177,7 +180,7 @@ fun FinanceScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "Strømmstøtte",
+                                text = "Strømstøtte",
                                 textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.Bold,
                                 fontSize = TextUnit(20F, TextUnitType.Sp)

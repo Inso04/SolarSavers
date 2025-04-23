@@ -32,9 +32,16 @@ class FinanceViewModel : ViewModel() {
         _financeUIState.update {
             it.copy(lat = lat, lon = lon, kWhPerMonth = kwh)
         }
+
+        val calendar: Calendar = Calendar.getInstance()
+        findDailyCost(
+            year = calendar.get(Calendar.YEAR),
+            month = calendar.get(Calendar.MONTH),
+            day = calendar.get(Calendar.DAY_OF_MONTH),
+        )
     }
 
-    fun findDailyCost(year: Int, month: Int, day: Int) {
+    private fun findDailyCost(year: Int, month: Int, day: Int) {
         viewModelScope.launch(Dispatchers.IO) {
 
             val area: String? = coordinateRepository.getRegionFromCoordinates(

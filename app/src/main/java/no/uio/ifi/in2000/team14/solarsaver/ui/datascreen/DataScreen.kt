@@ -50,6 +50,7 @@ import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
@@ -71,7 +72,9 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
-    navController: NavController, viewModel: DataViewModel, modifier: Modifier = Modifier
+    navController: NavController,
+    viewModel: DataViewModel,
+    modifier: Modifier = Modifier
 ) {
 
     var expanded: Boolean by remember { mutableStateOf(false) }
@@ -88,6 +91,12 @@ fun DataScreen(
     val isButtonEnabled by remember {
         derivedStateOf {
             uiState.roofArea.isNotBlank() && uiState.roofDegrees.isNotBlank()
+        }
+    }
+
+    LaunchedEffect(uiState.jobFinished){
+        if (uiState.jobFinished) {
+            navController.navigate(ProductionScreen)
         }
     }
 

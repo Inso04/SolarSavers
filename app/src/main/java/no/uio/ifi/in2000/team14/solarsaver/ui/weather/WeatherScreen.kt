@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.weather
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,8 +41,10 @@ import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import kotlin.math.roundToInt
 
 
+@SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WeatherScreen(
@@ -128,7 +131,7 @@ fun WeatherScreen(
                     HorizontalDivider(modifier = Modifier.height(5.dp))
                 }
                 item {
-                    WeatherCard(R.drawable.temperature, "Temperatur", "${state.temperature} °C")
+                    WeatherCard(R.drawable.temperature, "Temperatur", "${String.format("%.1f", state.temperature)} °C")
                 }
                 item {
                     HorizontalDivider(modifier = Modifier.height(5.dp))

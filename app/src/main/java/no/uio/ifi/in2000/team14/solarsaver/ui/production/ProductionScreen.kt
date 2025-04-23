@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.production
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +52,7 @@ import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
+import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
@@ -65,6 +67,7 @@ import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
 import kotlin.math.roundToInt
 
+@SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductionScreen(
@@ -224,7 +227,7 @@ fun ProductionScreen(
                 columns = GridCells.Fixed(2),
             ) {
                 item {
-                    ProductionCard("Årlig produksjon", "${uiState.expectedPowerProduction}", "kWh")
+                    ProductionCard("Årlig produksjon", "${(uiState.expectedPowerProduction*12).roundToInt()}", "kWh")
                 }
                 item {
                     ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)

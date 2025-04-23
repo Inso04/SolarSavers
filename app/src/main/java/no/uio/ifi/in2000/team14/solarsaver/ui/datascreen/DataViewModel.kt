@@ -18,17 +18,18 @@ import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
 import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 import no.uio.ifi.in2000.team14.solarsaver.data.radiation.repository.RadiationRepository
 import no.uio.ifi.in2000.team14.solarsaver.data.weather.repository.WeatherRepository
+import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import org.maplibre.android.geometry.LatLng
 import java.text.SimpleDateFormat
 import java.util.Calendar
 
-class DataViewModel(db: AppDatabase) : ViewModel() {
+class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewModel() {
     private val _weatherRepository: WeatherRepository = WeatherRepository()
     private val _radiationRepository: RadiationRepository = RadiationRepository()
     private var solarPowerJob: Job? = null
     private val favouriteDao = db.favouriteDao()
-
+    private val resViewModel = resultViewModel
 
     private val _dataUIState = MutableStateFlow(DataUIState())
     val dataUIState = _dataUIState.asStateFlow()
@@ -60,6 +61,22 @@ class DataViewModel(db: AppDatabase) : ViewModel() {
                     it.copy(
                         expectedPowerProduction = expectedPower
                     )
+                }
+
+                resViewModel.setAllUIStatesAndCallFunctions(
+                    lat = _dataUIState.value.latitude,
+                    lon = _dataUIState.value.longitude,
+                    cloud = _dataUIState.value.cloud,
+                    snow = _dataUIState.value.snow,
+                    temp = _dataUIState.value.temperature,
+                    radiation = _dataUIState.value.incomingSolarEnergy,
+                    powerProd = _dataUIState.value.expectedPowerProduction,
+                    roofArea = _dataUIState.value.roofArea.toDouble(),
+                    roofDirection = _dataUIState.value.roofDirection
+                )
+
+                _dataUIState.update {
+                    it.copy(jobFinished = true)
                 }
 
                 // TODO: make nick-name and favourite-icon functionality
@@ -126,7 +143,9 @@ class DataViewModel(db: AppDatabase) : ViewModel() {
             _dataUIState.update {
                 it.copy(
                     incomingSolarEnergy = incomingEnergy,
-                    temperature = degreesCelsius
+                    temperature = degreesCelsius,
+                    cloud = cloudiness,
+                    snow = snowLevel
                 )
             }
         }

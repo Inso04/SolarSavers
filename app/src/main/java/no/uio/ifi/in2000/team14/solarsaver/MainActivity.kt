@@ -14,6 +14,7 @@ import androidx.navigation.toRoute
 import androidx.room.Room
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
+import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceScreen
@@ -67,11 +68,16 @@ fun MainApp(context: Context) {
     ).build()
 
     val navController = rememberNavController()
-    val dataViewModel = DataViewModel(db)
+
+
     val locationViewModel = LocationScreenViewModel()
     val productionScreenViewModel = ProductionScreenViewModel()
     val weatherViewModel = WeatherViewModel()
     val financeViewModel = FinanceViewModel()
+
+    val resultViewModel = ResultsViewModel(weatherViewModel, financeViewModel, productionScreenViewModel)
+    val dataViewModel = DataViewModel(db, resultViewModel)
+
 
     NavHost(navController = navController, startDestination = StartScreen)
     {

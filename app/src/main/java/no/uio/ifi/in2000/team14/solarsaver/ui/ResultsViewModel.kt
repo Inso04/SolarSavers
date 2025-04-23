@@ -1,9 +1,11 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import no.uio.ifi.in2000.team14.solarsaver.ui.weather.WeatherViewModel
 import java.util.Calendar
 
@@ -15,11 +17,15 @@ import java.util.Calendar
    then use its ui-state variables to call the setAllUIStates-function.
 */
 
-class ResultsViewModel : ViewModel() {
+class ResultsViewModel(
+    weatherVM: WeatherViewModel,
+    financeVM: FinanceViewModel,
+    productionVM: ProductionScreenViewModel
+) : ViewModel() {
 
-    private val weatherViewModel: WeatherViewModel = WeatherViewModel()
-    private val financeViewModel: FinanceViewModel = FinanceViewModel()
-    private val productionViewModel: ProductionScreenViewModel = ProductionScreenViewModel()
+    private val weatherViewModel: WeatherViewModel = weatherVM
+    private val financeViewModel: FinanceViewModel = financeVM
+    private val productionViewModel: ProductionScreenViewModel = productionVM
 
     fun setAllUIStatesAndCallFunctions(
         lat: Double,
@@ -30,27 +36,25 @@ class ResultsViewModel : ViewModel() {
         radiation: Double,
         powerProd: Double,
         roofArea: Double,
-        roofDirection: Direction,
+        roofDirection: Name,
 
         ){
-            // Set all ui states
+            // Set all ui states and initialize calculations
             weatherViewModel.setUIState(cloud, snow, temp, radiation)
             financeViewModel.setUIState(lat, lon, powerProd)
-            productionViewModel.setUIState(lat, lon, powerProd)
+            productionViewModel.setUIState(lat, lon, powerProd, roofArea, roofDirection, radiation)
 
-            // Call calculation-functions
-
-            val calendar: Calendar = Calendar.getInstance()
-            financeViewModel.findDailyCost(
-                year = calendar.get(Calendar.YEAR),
-                month = calendar.get(Calendar.MONTH),
-                day = calendar.get(Calendar.DAY_OF_MONTH),
+            Log.d("All states are set to:",
+                   "lat: $lat" +
+                        "lon: $lon " +
+                        "cloud: $cloud " +
+                        "snow: $snow " +
+                        "temp: $temp " +
+                        "radiation: $radiation" +
+                        "powerProd: $powerProd " +
+                        "roofArea: $roofArea" +
+                        "roofDirection: $roofDirection"
             )
-
-            productionViewModel.setPosition(lon, lat)
-            productionViewModel.calculateNumPanels(roofArea)
-            productionViewModel.setAffectDegree(roofDirection)
-            productionViewModel.calculatePerPanel(radiation)
     }
 }
 

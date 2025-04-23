@@ -15,8 +15,11 @@ data class DataUIState(
     val snackBarMessage: String? = null,
     val latitude: Double = Double.MAX_VALUE,
     val longitude: Double = Double.MAX_VALUE,
+    val cloud: Double = 0.0,
+    val snow: Double = 0.0,
     val zoom: Double = 16.0,
     val showDialog: Boolean = false,
     val nickname: String = "",
     val isFavourited: Boolean = false,
+    val jobFinished: Boolean = false,
 )

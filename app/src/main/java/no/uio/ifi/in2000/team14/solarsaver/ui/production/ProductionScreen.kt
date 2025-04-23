@@ -47,9 +47,12 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ProductionCard
@@ -108,6 +111,27 @@ fun ProductionScreen(
                         )
                     }
                 }
+            )
+        },
+        bottomBar = {
+            CustomBottomAppBar(
+                listOf(
+                    Triple(
+                        "Results",
+                        { Icon(painterResource(R.drawable.results), "Results") },
+                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.ProductionScreen) } // Change to Result-screen when available
+                    ),
+                    Triple(
+                        "Finance",
+                        { Icon(painterResource(R.drawable.finance), "Finance") },
+                        { navController.navigate(FinanceScreen) } // Change to Finance-screen when available
+                    ),
+                    Triple(
+                        "Weather",
+                        { Icon(painterResource(R.drawable.weather), "Weather") },
+                        { navController.navigate(WeatherScreen) }
+                    )
+                ), 0
             )
         },
         containerColor = Color(0xFFD0BCFF),

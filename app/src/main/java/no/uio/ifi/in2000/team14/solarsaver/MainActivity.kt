@@ -16,6 +16,8 @@ import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreen
@@ -23,6 +25,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewMod
 import no.uio.ifi.in2000.team14.solarsaver.ui.start.StartScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
+import no.uio.ifi.in2000.team14.solarsaver.ui.weather.WeatherScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.weather.WeatherViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +47,13 @@ object StartScreen
 object LocationScreen
 
 @Serializable
-data class ProductionScreen(val lat: Double, val lon: Double, val area: Int, val direction: Direction, val incomingEnergy: Double)
+object WeatherScreen
+
+@Serializable
+object FinanceScreen
+
+@Serializable
+object ProductionScreen
 
 @Serializable
 data class DataScreen(val lat: Double, val lon: Double)
@@ -60,12 +70,16 @@ fun MainApp(context: Context) {
     val dataViewModel = DataViewModel(db)
     val locationViewModel = LocationScreenViewModel()
     val productionScreenViewModel = ProductionScreenViewModel()
+    val weatherViewModel = WeatherViewModel()
+    val financeViewModel = FinanceViewModel()
 
     NavHost(navController = navController, startDestination = StartScreen)
     {
         composable<StartScreen> { StartScreen(navController = navController) }
         composable<LocationScreen> { LocationScreen(navController, locationViewModel) }
+        composable<FinanceScreen> { FinanceScreen(navController, financeViewModel)}
         composable<ProductionScreen> { ProductionScreen(navController, productionScreenViewModel) }
+        composable<WeatherScreen> { WeatherScreen(navController, weatherViewModel)}
 
         composable<DataScreen> { backStackEntry ->
             val dataScreen: DataScreen = backStackEntry.toRoute()

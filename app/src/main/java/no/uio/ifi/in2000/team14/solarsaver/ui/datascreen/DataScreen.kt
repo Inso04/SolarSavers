@@ -48,7 +48,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
@@ -59,6 +58,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
 import org.ramani.compose.CameraPosition
@@ -179,23 +179,7 @@ fun DataScreen(
                         Column(
                             modifier = Modifier.padding(3.dp),
                             ) {
-                            MapIconButton(
-                                onClick = { viewModel.zoomIn() }
-                            ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = "zoom inn",
-                                    tint = Color.White
-                                )
-                            }
-                            MapIconButton(
-                                onClick = { viewModel.zoomOut() }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.remove_24px),
-                                    contentDescription = "zoom ut",
-                                    tint = Color.White
-                                )
+                                ZoomButton(viewModel.zoomIn(), viewModel.zoomOut())
                             }
                         }
                     }
@@ -263,10 +247,10 @@ fun DataScreen(
             }
 
             Spacer(modifier = Modifier.height(20.dp))
-            ResultCard(viewModel)
+            //ResultCard(viewModel)
         }
     }
-}
+
 
 @Composable
 fun ResultCard(viewModel: DataViewModel, modifier: Modifier = Modifier) {

@@ -52,6 +52,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.productionCard
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
@@ -166,28 +167,7 @@ fun ProductionScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ){
-                        Column(
-                            modifier = Modifier.padding(3.dp),
-                        ) {
-                            MapIconButton(
-                                onClick = { viewModel.zoomIn() }
-                            ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = "zoom inn",
-                                    tint = Color.White
-                                )
-                            }
-                            MapIconButton(
-                                onClick = { viewModel.zoomOut() }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.remove_24px),
-                                    contentDescription = "zoom ut",
-                                    tint = Color.White
-                                )
-                            }
-                        }
+                        ZoomButton(viewModel.zoomIn(), viewModel.zoomOut())
                     }
                 }
             }

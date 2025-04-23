@@ -51,6 +51,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
@@ -184,33 +185,11 @@ fun MapLibre(
                 Row(
                     modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End
                 ) {
-                    //Column(
-                    //modifier = Modifier.padding(end = 7.dp), horizontalAlignment = Alignment.End
-                    //) {
-
-                    MapIconButton(
-                        onClick = { viewModel.zoomOut() },
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(45.dp)
+                    Column(
+                    modifier = Modifier.padding(end = 7.dp), horizontalAlignment = Alignment.End
                     ) {
-                        Icon(
-                            painter = painterResource(R.drawable.remove_24px),
-                            contentDescription = "zoom ut",
-                            tint = Color.White
-                        )
+                        ZoomButton(viewModel.zoomIn(), viewModel.zoomOut())
                     }
-                    MapIconButton(
-                        onClick = { viewModel.zoomIn() },
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(45.dp)
-                    ) {
-                        Icon(
-                            Icons.Filled.Add, contentDescription = "zoom inn", tint = Color.White
-                        )
-                    }
-                    //}
                 }
                 Button(
                     onClick = {

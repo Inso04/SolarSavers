@@ -6,6 +6,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 
 @Serializable
 data class DataUIState(
+    val address: String = "",
     val expectedPowerProduction: Double = 0.0,
     val incomingSolarEnergy: Double = 0.0,
     val temperature: Double = 0.0,
@@ -19,7 +20,7 @@ data class DataUIState(
     val snow: Double = 0.0,
     val zoom: Double = 16.0,
     val showDialog: Boolean = false,
-    val nickname: String = "",
-    val isFavourited: Boolean = false,
+    val nickname: String = "Test",
+    val isFavourited: Boolean = true,
     val jobFinished: Boolean = false,
 )

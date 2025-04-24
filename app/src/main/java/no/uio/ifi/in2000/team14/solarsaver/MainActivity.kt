@@ -62,7 +62,7 @@ object ProductionScreen
 object FavoriteScreen
 
 @Serializable
-data class DataScreen(val lat: Double, val lon: Double)
+data class DataScreen(val lat: Double, val lon: Double, val address: String)
 
 @Composable
 fun MainApp(context: Context) {
@@ -79,10 +79,10 @@ fun MainApp(context: Context) {
     val productionScreenViewModel = ProductionScreenViewModel()
     val weatherViewModel = WeatherViewModel()
     val financeViewModel = FinanceViewModel()
-    val favoriteScreenViewModel = FavoriteScreenViewModel()
 
     val resultViewModel = ResultsViewModel(weatherViewModel, financeViewModel, productionScreenViewModel)
     val dataViewModel = DataViewModel(db, resultViewModel)
+    val favoriteScreenViewModel = FavoriteScreenViewModel(db, dataViewModel)
 
 
     NavHost(navController = navController, startDestination = FavoriteScreen)
@@ -102,6 +102,7 @@ fun MainApp(context: Context) {
                         "${dataScreen.lat} and longitude ${dataScreen.lon}"
             )
             dataViewModel.setPosition(longitude = dataScreen.lon, latitude = dataScreen.lat)
+            dataViewModel.setAddress(dataScreen.address)
             DataScreen(navController, dataViewModel)
         }
     }

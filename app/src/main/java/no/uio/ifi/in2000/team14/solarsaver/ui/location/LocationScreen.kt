@@ -237,7 +237,7 @@ fun MapLibre(
                     onClick = {
                         navController.navigate(
                             DataScreen(
-                                state.coordinate!!.latitude, state.coordinate.longitude
+                                state.coordinate!!.latitude, state.coordinate.longitude, state.address
                             )
                         )
                     },

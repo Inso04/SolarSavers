@@ -19,6 +19,7 @@ import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 import no.uio.ifi.in2000.team14.solarsaver.data.radiation.repository.RadiationRepository
 import no.uio.ifi.in2000.team14.solarsaver.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import org.maplibre.android.geometry.LatLng
 import java.text.SimpleDateFormat
@@ -40,7 +41,22 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         calculateSolarPower()
     }
 
+    fun updateStatesFromFavorites(
+        area: String,
+        degrees: String,
+        direction: Name
+    ){
+        _dataUIState.update {
+            it.copy(
+                roofArea = area,
+                roofDegrees = degrees,
+                roofDirection = direction
+            )
+        }
+    }
+
     fun onButtonClick() {
+
         if (_dataUIState.value.roofArea.toDouble() <= 0) {
             _dataUIState.update {
                 it.copy(snackBarMessage = "Areal må være større enn 0")
@@ -79,24 +95,28 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
                     it.copy(jobFinished = true)
                 }
 
-                // TODO: make nick-name and favourite-icon functionality
-                /*
-
-                if (isFavourited) {
-                    favouriteDao.insertAll(
-                        Favourite(
-                            _dataUIState.value.nickname,
-                            _dataUIState.value.latitude,
-                            _dataUIState.value.longitude,
-                            _dataUIState.value.roofArea,
-                            _dataUIState.value.roofDegrees,
-                            _dataUIState.value.roofDirection.fetchName()
+                if (_dataUIState.value.isFavourited) {
+                    if (favouriteDao.findByName(_dataUIState.value.nickname) == null) {
+                        favouriteDao.insertAll(
+                            Favourite(
+                                _dataUIState.value.nickname,
+                                _dataUIState.value.address,
+                                _dataUIState.value.latitude,
+                                _dataUIState.value.longitude,
+                                _dataUIState.value.roofArea,
+                                _dataUIState.value.roofDegrees,
+                                _dataUIState.value.roofDirection.toString()
+                            )
                         )
-                    )
-                  }
-
-                 */
+                    }
+                }
             }
+        }
+    }
+
+    fun setAddress(address: String){
+        _dataUIState.update {
+            it.copy(address = address)
         }
     }
 

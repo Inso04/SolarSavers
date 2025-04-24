@@ -2,6 +2,8 @@ package no.uio.ifi.in2000.team14.solarsaver.ui
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.favorite.Favorite
 import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
@@ -20,7 +22,7 @@ import java.util.Calendar
 class ResultsViewModel(
     weatherVM: WeatherViewModel,
     financeVM: FinanceViewModel,
-    productionVM: ProductionScreenViewModel
+    productionVM: ProductionScreenViewModel,
 ) : ViewModel() {
 
     private val weatherViewModel: WeatherViewModel = weatherVM

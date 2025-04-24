@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.favorite
 
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -13,11 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
 import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
@@ -32,9 +36,14 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 @Composable
 fun FavoriteScreen(
     navController: NavController,
-    viewModel: FavoriteScreenViewModel = FavoriteScreenViewModel()
+    viewModel: FavoriteScreenViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    // When navigated to
+    LaunchedEffect(Unit){
+        viewModel.updateFavorites()
+    }
 
     Scaffold(
         topBar = {
@@ -78,12 +87,14 @@ fun FavoriteScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 "Favoritter",
                 fontSize = 24.sp,
-                modifier = Modifier.padding(bottom = 16.dp, top = 10.dp)
+                modifier = Modifier.padding(bottom = 16.dp, top = 15.dp),
+                textAlign = TextAlign.Justify
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -100,13 +111,13 @@ fun FavoriteScreen(
                 LazyColumn {
                     items(uiState.favorites) { fav ->
                         FavoriteCard(
+                            viewModel,
                             fav = fav,
-                            onEdit = {
-                                // Optional: Add editing functionality later
-                            },
+                            onEdit = { viewModel.setShowDialog() },
                             onDelete = {
                                 viewModel.onDeleteFavorite(fav)
-                            }
+                            },
+                            navController,
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                     }
@@ -115,47 +126,12 @@ fun FavoriteScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Button to open dialog
+
             Button(
-                onClick = { viewModel.setShowDialog() },
-                modifier = Modifier.fillMaxWidth()
+                onClick = { navController.navigate(LocationScreen) },
+                modifier = Modifier.fillMaxWidth(0.7f)
             ) {
                 Text("+ Legg til favoritt")
-            }
-
-            // Dialog for adding a new favorite
-            if (uiState.showDialog) {
-                AlertDialog(
-                    onDismissRequest = { viewModel.setShowDialog() },
-                    confirmButton = {
-                        TextButton(onClick = { viewModel.onAddFavorite() }) {
-                            Text("Lagre")
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { viewModel.setShowDialog() }) {
-                            Text("Avbryt")
-                        }
-                    },
-                    title = { Text("Legg til favoritt") },
-                    text = {
-                        Column {
-                            OutlinedTextField(
-                                value = uiState.labelInput,
-                                onValueChange = { viewModel.onLabelInputChange(it) },
-                                label = { Text("Adresseetikett") },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedTextField(
-                                value = uiState.addressInput,
-                                onValueChange = { viewModel.onAddressInputChange(it) },
-                                label = { Text("Adresse") },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
-                )
             }
         }
     }
@@ -163,25 +139,129 @@ fun FavoriteScreen(
 
 // Card UI for displaying a single favorite entry
 @Composable
-fun FavoriteCard(fav: Favorite, onEdit: () -> Unit, onDelete: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = fav.label, fontSize = 18.sp)
+fun FavoriteCard(
+    viewModel: FavoriteScreenViewModel,
+    fav: Favorite,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    navController: NavController
+) {
+
+    var isExpanded by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(isExpanded){
+        if (isExpanded) {
+            coroutineScope.launch {
+                viewModel.onChosenFavorite(fav)
+            }
+        }
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(12.dp)
+            .clickable { isExpanded = !isExpanded },
+        elevation = if (isExpanded) CardDefaults.cardElevation(8.dp) else CardDefaults.cardElevation(2.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(text = fav.label, fontSize = 20.sp, textAlign = TextAlign.Center)
             Text(
                 text = fav.address,
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                textAlign = TextAlign.Center
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                TextButton(onClick = onEdit) {
-                    Text("Redigere")
-                }
-                TextButton(onClick = onDelete) {
-                    Text("Slett")
+            if (isExpanded) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(top = 15.dp)
+                ){
+                    Text(
+                        text = "Tak-informasjon",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier
+                            .fillMaxWidth(0.9f)
+                            .weight(1.5f)
+                            .height(3.dp)
+                            .padding(top = 5.dp)
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+
+                    Row(
+                        Modifier.padding(10.dp),
+                        horizontalArrangement = Arrangement.Center
+
+                    ){
+                        Column(
+                            Modifier.padding(10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ){
+                            Text(text = "Areal")
+                            Text(text = fav.roofArea.toString())
+                        }
+                        Column(Modifier.padding(10.dp)){
+                            Text(text = "Vinkel")
+                            Text(text = fav.roofDegrees.toString())
+                        }
+                        Column(Modifier.padding(10.dp)){
+                            Text(text = "Retning")
+                            Text(text = fav.roofDirection.fetchName()
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(15.dp))
+                    Text(
+                        text = "Naviger til dine resultater",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier
+                            .weight(1.5f)
+                            .padding(top = 5.dp)
+                            .height(3.dp)
+                            .fillMaxWidth(0.9f)
+                    )
+                    Row(Modifier.padding(top = 15.dp, bottom = 4.dp)){
+                        Button(
+                            onClick = { navController.navigate(ProductionScreen) },
+                            modifier = Modifier.padding(3.dp)
+                        ){
+                            Text(text = "Produksjon")
+                        }
+                        Button(
+                            onClick = { navController.navigate(FinanceScreen) },
+                            modifier = Modifier.padding(3.dp)
+                        ){
+                            Text(text = "Finans")
+                        }
+                        Button(
+                            onClick = { navController.navigate(WeatherScreen) },
+                            modifier = Modifier.padding(3.dp)
+                        ){
+                            Text(text = "Værvariabler")
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = onEdit) {
+                            Text("Rediger kallenavn")
+
+                        }
+                        TextButton(onClick = onDelete) {
+                            Text("Slett favoritt")
+                        }
+                    }
                 }
             }
         }
@@ -192,22 +272,4 @@ fun FavoriteCard(fav: Favorite, onEdit: () -> Unit, onDelete: () -> Unit) {
 @Preview(showBackground = true)
 @Composable
 fun FavoriteScreenPreview() {
-    val viewModel = FavoriteScreenViewModel().apply {
-        // Add demo favorites for preview
-        onLabelInputChange("Huset")
-        onAddressInputChange("Gamle Storgate 1")
-        onAddFavorite()
-
-        onLabelInputChange("Huset_2")
-        onAddressInputChange("Fløytarvegen 3C")
-        onAddFavorite()
-
-        onLabelInputChange("Hytta")
-        onAddressInputChange("Snipemyrveien 50")
-        onAddFavorite()
-    }
-
-    MaterialTheme {
-        FavoriteScreen(rememberNavController(), viewModel = viewModel)
-    }
 }

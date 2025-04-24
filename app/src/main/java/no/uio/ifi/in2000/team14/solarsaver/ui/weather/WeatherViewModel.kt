@@ -41,12 +41,12 @@ class WeatherViewModel: ViewModel() {
 
     fun calculateSnowLevel(): String{
         val snow = _weatherUIState.value.snow
-        return if (snow < 1.5) "Lav" else if (snow > 2.5) "Høy" else "Middels"
+        return if (snow < 1) "Lav" else if (snow > 2) "Høy" else "Middels"
     }
 
     fun calculateCloudLevel(): String{
         val cloud = _weatherUIState.value.cloud
-        return if (cloud < 3) "Lav" else if (cloud > 5) "Høy" else "Middels"
+        return if (cloud < 3) "Lav" else if (cloud > 6) "Høy" else "Middels"
     }
 
     fun calculateRadiationLevel(): String{

@@ -148,68 +148,9 @@ fun DataScreen(
             if (uiState.showDialog) {
                 Information(onDismiss = { viewModel.hideDialog() })
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(.9f)
-                    .height(200.dp)
-                    .clip(shape = RoundedCornerShape(10.dp)),
-            ) {
 
-                val coordinate = LatLng(uiState.latitude, uiState.longitude)
-                MapLibre(
-                    modifier = Modifier.fillMaxSize(),
-                    cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
-                    styleBuilder = Style.Builder()
-                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
-                    properties = MapProperties(
-                        maxPitch = 0.0,
-                        minZoom = LocationUIState().cameraPosition.zoom
-                    ),
-                    uiSettings = UiSettings(
-                        isLogoEnabled = false,
-                        isAttributionEnabled = false,
-                        rotateGesturesEnabled = false,
-                        scrollGesturesEnabled = false,
-                        zoomGesturesEnabled = false,
-                    )
-                ) {
-                    Symbol(
-                        center = coordinate
-                    )
-                }
-                Column (
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Bottom
-                ){
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ){
-                        Column(
-                            modifier = Modifier.padding(3.dp),
-                            ) {
-                            MapIconButton(
-                                onClick = { viewModel.zoomIn() }
-                            ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = "zoom inn",
-                                    tint = Color.White
-                                )
-                            }
-                            MapIconButton(
-                                onClick = { viewModel.zoomOut() }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.remove_24px),
-                                    contentDescription = "zoom ut",
-                                    tint = Color.White
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            MiniMapComposable(viewModel, uiState.latitude, uiState.longitude, uiState.zoom)
+
             Row(
                 modifier = Modifier.padding(8.dp),
             ) {
@@ -273,6 +214,77 @@ fun DataScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
             ResultCard(viewModel)
+        }
+    }
+}
+
+@Composable
+fun MiniMapComposable(
+    viewModel: DataViewModel,
+    lat: Double,
+    lon: Double,
+    zoom: Double,
+    modifier: Modifier = Modifier){
+    Box(
+        modifier = Modifier
+            .fillMaxWidth(.9f)
+            .height(200.dp)
+            .clip(shape = RoundedCornerShape(10.dp)),
+    ) {
+
+        val coordinate = LatLng(lat, lon)
+        MapLibre(
+            modifier = Modifier.fillMaxSize(),
+            cameraPosition = CameraPosition(target = coordinate, zoom = zoom),
+            styleBuilder = Style.Builder()
+                .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
+            properties = MapProperties(
+                maxPitch = 0.0,
+                minZoom = LocationUIState().cameraPosition.zoom
+            ),
+            uiSettings = UiSettings(
+                isLogoEnabled = false,
+                isAttributionEnabled = false,
+                rotateGesturesEnabled = false,
+                scrollGesturesEnabled = false,
+                zoomGesturesEnabled = false,
+            )
+        ) {
+            Symbol(
+                center = coordinate
+            )
+        }
+        Column (
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Bottom
+        ){
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ){
+                Column(
+                    modifier = Modifier.padding(3.dp),
+                ) {
+                    MapIconButton(
+                        onClick = { viewModel.zoomIn() }
+                    ) {
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = "zoom inn",
+                            tint = Color.White
+                        )
+                    }
+                    MapIconButton(
+                        onClick = { viewModel.zoomOut() }
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.remove_24px),
+                            contentDescription = "zoom ut",
+                            tint = Color.White
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -187,7 +187,7 @@ fun FinanceScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = uiState.governmentalSupport.toString(),
+                                text = uiState.governmentalSupport.roundToInt().toString(),
                                 textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.Bold,
                                 fontSize = TextUnit(36F, TextUnitType.Sp)

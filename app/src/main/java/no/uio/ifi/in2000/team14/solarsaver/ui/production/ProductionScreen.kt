@@ -53,6 +53,7 @@ import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
@@ -173,7 +174,7 @@ fun ProductionScreen(
                         .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
                     properties = MapProperties(
                         maxPitch = 0.0,
-                        minZoom = ProductionUIState().zoom
+                        minZoom = LocationUIState().cameraPosition.zoom
                     ),
                     uiSettings = UiSettings(
                         isLogoEnabled = false,

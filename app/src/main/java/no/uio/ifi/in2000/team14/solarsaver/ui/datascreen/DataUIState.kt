@@ -20,7 +20,8 @@ data class DataUIState(
     val snow: Double = 0.0,
     val zoom: Double = 16.0,
     val showDialog: Boolean = false,
-    val nickname: String = "Test",
+    val nickname: String = "",
     val isFavourited: Boolean = true,
     val jobFinished: Boolean = false,
+    val showNicknameDialog: Boolean = false,
 )

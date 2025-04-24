@@ -53,6 +53,7 @@ import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
@@ -154,73 +155,16 @@ fun ProductionScreen(
             if (uiState.showDialog) {
                 Information(onDismiss = { viewModel.hideDialog() })
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(.9f)
-                    .height(200.dp)
-                    .clip(shape = RoundedCornerShape(10.dp)),
-            ) {
-                // TODO: Card is here as replacement for MapLibre in preview
-//                Card(
-//                    modifier = Modifier.fillMaxSize()
-//                ) {
-//                    Text("Ayooooo")
-//                }
-                val coordinate = LatLng(uiState.latitude, uiState.longitude)
-                MapLibre(
-                    modifier = Modifier.fillMaxSize(),
-                    cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
-                    styleBuilder = Style.Builder()
-                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
-                    properties = MapProperties(
-                        maxPitch = 0.0,
-                        minZoom = LocationUIState().cameraPosition.zoom
-                    ),
-                    uiSettings = UiSettings(
-                        isLogoEnabled = false,
-                        isAttributionEnabled = false,
-                        rotateGesturesEnabled = false,
-                        scrollGesturesEnabled = false,
-                        zoomGesturesEnabled = false,
-                    )
-                ) {
-                    Symbol(
-                        center = coordinate
-                    )
-                }
-                Column (
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Bottom
-                ){
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ){
-                        Column(
-                            modifier = Modifier.padding(3.dp),
-                        ) {
-                            MapIconButton(
-                                onClick = { viewModel.zoomIn() }
-                            ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = "zoom inn",
-                                    tint = Color.White
-                                )
-                            }
-                            MapIconButton(
-                                onClick = { viewModel.zoomOut() }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.remove_24px),
-                                    contentDescription = "zoom ut",
-                                    tint = Color.White
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+
+            MiniMapComposable(
+                productionViewModel = viewModel,
+                lat = uiState.latitude,
+                lon = uiState.longitude,
+                zoom = uiState.zoom,
+                zoomIn = { viewModel.zoomIn() },
+                zoomOut = { viewModel.zoomOut() }
+            )
+
             Spacer(modifier = Modifier.padding(10.dp))
 
             LazyVerticalGrid(

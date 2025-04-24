@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
@@ -26,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,11 +51,14 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import androidx.room.Query
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
+import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
@@ -144,12 +149,50 @@ fun DataScreen(
             verticalArrangement = Arrangement.Center,
 
             ) {
+
+            if (uiState.showNicknameDialog) {
+                AlertDialog(
+                    onDismissRequest = { viewModel.updateNicknameDialog() },
+                    title = { Text("Velg kallenavn som vil vises i favoritter") },
+                    text = {
+                        Column {
+                            TextField(
+                                value = uiState.nickname,
+                                onValueChange = { viewModel.updateNickname(it) },
+                                label = { Text("navn") }
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                viewModel.updateNicknameDialog()
+                                viewModel.onButtonClick()
+                            }
+                        ) {
+                            Text("Fullfør")
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = { viewModel.updateNicknameDialog() }) {
+                            Text("Avbryt")
+                        }
+                    }
+                )
+            }
             // logic for info/help button
             if (uiState.showDialog) {
                 Information(onDismiss = { viewModel.hideDialog() })
             }
 
-            MiniMapComposable(viewModel, uiState.latitude, uiState.longitude, uiState.zoom)
+            MiniMapComposable(
+                dataViewModel = viewModel,
+                lat = uiState.latitude,
+                lon = uiState.longitude,
+                zoom = uiState.zoom,
+                zoomIn = { viewModel.zoomIn() },
+                zoomOut = { viewModel.zoomOut() }
+            )
 
             Row(
                 modifier = Modifier.padding(8.dp),
@@ -198,7 +241,7 @@ fun DataScreen(
             Spacer(modifier = Modifier.height(20.dp))
             Button(
                 onClick = {
-                    viewModel.onButtonClick()
+                    if (!uiState.isFavourited) { viewModel.onButtonClick() } else { viewModel.updateNicknameDialog() }
                     keyboardController?.hide() // closes the keyboard
                 }, enabled = isButtonEnabled, colors = ButtonColors(
                     containerColor = buttonColor,
@@ -220,11 +263,16 @@ fun DataScreen(
 
 @Composable
 fun MiniMapComposable(
-    viewModel: DataViewModel,
+    dataViewModel: DataViewModel? = null,
+    productionViewModel: ProductionScreenViewModel? = null,
     lat: Double,
     lon: Double,
     zoom: Double,
-    modifier: Modifier = Modifier){
+    zoomIn: () -> Unit,
+    zoomOut: () -> Unit,
+    ){
+
+    val viewModel = dataViewModel ?: productionViewModel
     Box(
         modifier = Modifier
             .fillMaxWidth(.9f)
@@ -266,7 +314,7 @@ fun MiniMapComposable(
                     modifier = Modifier.padding(3.dp),
                 ) {
                     MapIconButton(
-                        onClick = { viewModel.zoomIn() }
+                        onClick = zoomIn
                     ) {
                         Icon(
                             Icons.Filled.Add,
@@ -275,7 +323,7 @@ fun MiniMapComposable(
                         )
                     }
                     MapIconButton(
-                        onClick = { viewModel.zoomOut() }
+                        onClick = zoomOut
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.remove_24px),

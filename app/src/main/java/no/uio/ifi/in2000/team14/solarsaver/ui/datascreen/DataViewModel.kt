@@ -196,6 +196,18 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
+    fun updateNicknameDialog(){
+        _dataUIState.update {
+            it.copy(showNicknameDialog = !_dataUIState.value.showNicknameDialog)
+        }
+    }
+
+    fun updateNickname(name: String){
+        _dataUIState.update {
+            it.copy(nickname = name)
+        }
+    }
+
     fun clearSnackBarMessage() {
         _dataUIState.update {
             it.copy(snackBarMessage = null)

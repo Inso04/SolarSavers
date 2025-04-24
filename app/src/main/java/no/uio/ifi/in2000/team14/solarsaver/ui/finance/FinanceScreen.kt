@@ -95,12 +95,12 @@ fun FinanceScreen(
                     Triple(
                         "Results",
                         { Icon(painterResource(R.drawable.results), "Results") },
-                        { navController.navigate(ProductionScreen) } // Change to Result-screen when available
+                        { navController.navigate(ProductionScreen) }
                     ),
                     Triple(
                         "Finance",
                         { Icon(painterResource(R.drawable.finance), "Finance") },
-                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.FinanceScreen) } // Change to Finance-screen when available
+                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.FinanceScreen) }
                     ),
                     Triple(
                         "Weather",

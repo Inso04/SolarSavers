@@ -45,10 +45,15 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.DataScreen
+import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
+import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
+import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import org.maplibre.android.maps.Style
@@ -97,6 +102,22 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                         )
                     }
                 }
+            )
+        },
+        bottomBar = {
+            CustomBottomAppBar(
+                listOf(
+                    Triple(
+                        "Kart",
+                        { Icon(painterResource(R.drawable.kart2), "Kart") },
+                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.LocationScreen) }
+                    ),
+                    Triple(
+                        "Favoritter",
+                        { Icon(painterResource(R.drawable.favoritter), "Favoritter") },
+                        { navController.navigate(FavoriteScreen) }
+                    )
+                ), 0
             )
         },
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },

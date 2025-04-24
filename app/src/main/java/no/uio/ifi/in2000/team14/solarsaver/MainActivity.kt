@@ -17,6 +17,8 @@ import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.favorite.FavoriteScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.favorite.FavoriteScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
@@ -57,6 +59,9 @@ object FinanceScreen
 object ProductionScreen
 
 @Serializable
+object FavoriteScreen
+
+@Serializable
 data class DataScreen(val lat: Double, val lon: Double)
 
 @Composable
@@ -74,18 +79,20 @@ fun MainApp(context: Context) {
     val productionScreenViewModel = ProductionScreenViewModel()
     val weatherViewModel = WeatherViewModel()
     val financeViewModel = FinanceViewModel()
+    val favoriteScreenViewModel = FavoriteScreenViewModel()
 
     val resultViewModel = ResultsViewModel(weatherViewModel, financeViewModel, productionScreenViewModel)
     val dataViewModel = DataViewModel(db, resultViewModel)
 
 
-    NavHost(navController = navController, startDestination = StartScreen)
+    NavHost(navController = navController, startDestination = FavoriteScreen)
     {
         composable<StartScreen> { StartScreen(navController = navController) }
         composable<LocationScreen> { LocationScreen(navController, locationViewModel) }
         composable<FinanceScreen> { FinanceScreen(navController, financeViewModel)}
         composable<ProductionScreen> { ProductionScreen(navController, productionScreenViewModel) }
         composable<WeatherScreen> { WeatherScreen(navController, weatherViewModel)}
+        composable<FavoriteScreen> { FavoriteScreen(navController, favoriteScreenViewModel)}
 
         composable<DataScreen> { backStackEntry ->
             val dataScreen: DataScreen = backStackEntry.toRoute()

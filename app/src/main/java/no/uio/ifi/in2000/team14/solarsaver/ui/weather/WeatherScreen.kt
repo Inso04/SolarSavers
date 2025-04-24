@@ -82,12 +82,12 @@ fun WeatherScreen(
                     Triple(
                         "Results",
                         { Icon(painterResource(R.drawable.results), "Results") },
-                        { navController.navigate(ProductionScreen) } // Change to Result-screen when available
+                        { navController.navigate(ProductionScreen) }
                     ),
                     Triple(
                         "Finance",
                         { Icon(painterResource(R.drawable.finance), "Finance") },
-                        { navController.navigate(FinanceScreen) } // Change to Finance-screen when available
+                        { navController.navigate(FinanceScreen) }
                     ),
                     Triple(
                         "Weather",

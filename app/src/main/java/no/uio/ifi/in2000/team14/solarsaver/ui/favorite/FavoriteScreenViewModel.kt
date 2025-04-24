@@ -50,7 +50,7 @@ class FavoriteScreenViewModel : ViewModel() {
         }
     }
     // Toggles visibility of the dialog
-    fun setShowDialog(value: Boolean) {
-        _uiState.update {it.copy(showDialog = value)}
+    fun setShowDialog() {
+        _uiState.update {it.copy(showDialog = !_uiState.value.showDialog)}
     }
 }

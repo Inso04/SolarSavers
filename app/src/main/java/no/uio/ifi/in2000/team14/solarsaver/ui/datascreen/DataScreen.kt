@@ -14,6 +14,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -46,6 +49,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
@@ -135,6 +139,21 @@ fun DataScreen(
                             contentDescription = "Informasjon"
                         )
                     }
+                    IconButton(onClick = {viewModel.onFavorited()}) {
+                        if (!uiState.isFavourited) {
+                            Icon(
+                                imageVector = Icons.Outlined.FavoriteBorder,
+                                tint = Color.White,
+                                contentDescription = "Favorisering"
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                tint = Color.Red,
+                                contentDescription = "Favorisert"
+                            )
+                        }
+                    }
                 }
             )
         },
@@ -156,6 +175,12 @@ fun DataScreen(
                     title = { Text("Velg kallenavn som vil vises i favoritter") },
                     text = {
                         Column {
+                            if (uiState.errorMessage != null){
+                                Text(
+                                    text = uiState.errorMessage.toString(),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                             TextField(
                                 value = uiState.nickname,
                                 onValueChange = { viewModel.updateNickname(it) },
@@ -166,8 +191,7 @@ fun DataScreen(
                     confirmButton = {
                         Button(
                             onClick = {
-                                viewModel.updateNicknameDialog()
-                                viewModel.onButtonClick()
+                                viewModel.onChangedNickname()
                             }
                         ) {
                             Text("Fullfør")

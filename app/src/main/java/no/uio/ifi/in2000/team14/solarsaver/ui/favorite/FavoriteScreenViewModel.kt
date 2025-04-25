@@ -87,23 +87,25 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
 
     fun updateFavorites(){
         viewModelScope.launch(Dispatchers.IO){
-            _uiState.update {
-                it.copy(favorites = favouriteDao.getAll().map { fav ->
-                    Favorite(
-                        label = fav.nickname,
-                        lat = fav.lat,
-                        lon = fav.lon,
-                        address = fav.address,
-                        roofDegrees = fav.degrees.toDouble(),
-                        roofDirection = when (fav.direction.lowercase()) {
-                            "nord" -> Direction.NORTH
-                            "sør" -> Direction.SOUTH
-                            "øst" -> Direction.EAST
-                            else -> Direction.WEST
-                        },
-                        roofArea = fav.area.toDouble()
-                    )
-                })
+            val favs = favouriteDao.getAll().map { fav ->
+                Favorite(
+                    label = fav.nickname,
+                    lat = fav.lat,
+                    lon = fav.lon,
+                    address = fav.address,
+                    roofDegrees = fav.degrees.toDouble(),
+                    roofDirection = when (fav.direction.lowercase()) {
+                        "nord" -> Direction.NORTH
+                        "sør" -> Direction.SOUTH
+                        "øst" -> Direction.EAST
+                        else -> Direction.WEST
+                    },
+                    roofArea = fav.area.toDouble()
+                )
+            }
+
+            _uiState.update { state ->
+                state.copy(favorites = favs.filter { it.label.isNotBlank() && it.label.isNotEmpty()})
             }
         }
     }

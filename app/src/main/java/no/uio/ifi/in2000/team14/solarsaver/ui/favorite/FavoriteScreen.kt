@@ -41,7 +41,6 @@ fun FavoriteScreen(
     viewModel: FavoriteScreenViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val coroutineScope = rememberCoroutineScope()
     val snackBarHostState = remember { SnackbarHostState() }
 
     // When navigated to update favorites from database
@@ -78,7 +77,7 @@ fun FavoriteScreen(
                     Triple(
                         "Kart",
                         { Icon(painterResource(R.drawable.kart2), "Kart") },
-                        { navController.navigate(LocationScreen) }
+                        { navController.navigate(LocationScreen(false)) }
                     ),
                     Triple(
                         "Favoritter",
@@ -134,7 +133,7 @@ fun FavoriteScreen(
 
 
             Button(
-                onClick = { navController.navigate(LocationScreen) },
+                onClick = { navController.navigate(LocationScreen(true)) },
                 modifier = Modifier.fillMaxWidth(0.7f)
             ) {
                 Text("+ Legg til favoritt")

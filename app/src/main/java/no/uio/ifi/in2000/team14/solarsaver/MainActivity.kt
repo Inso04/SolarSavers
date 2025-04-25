@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
 object StartScreen
 
 @Serializable
-object LocationScreen
+data class LocationScreen(val fav: Boolean)
 
 @Serializable
 object WeatherScreen
@@ -62,7 +62,7 @@ object ProductionScreen
 object FavoriteScreen
 
 @Serializable
-data class DataScreen(val lat: Double, val lon: Double, val address: String)
+data class DataScreen(val lat: Double, val lon: Double, val address: String, val favorited: Boolean)
 
 @Composable
 fun MainApp(context: Context) {
@@ -88,7 +88,12 @@ fun MainApp(context: Context) {
     NavHost(navController = navController, startDestination = FavoriteScreen)
     {
         composable<StartScreen> { StartScreen(navController = navController) }
-        composable<LocationScreen> { LocationScreen(navController, locationViewModel) }
+
+        composable<LocationScreen> { backStackEntry ->
+            val locationScreen: LocationScreen = backStackEntry.toRoute()
+            locationViewModel.setFav(locationScreen.fav)
+            LocationScreen(navController, locationViewModel)
+        }
         composable<FinanceScreen> { FinanceScreen(navController, financeViewModel)}
         composable<ProductionScreen> { ProductionScreen(navController, productionScreenViewModel) }
         composable<WeatherScreen> { WeatherScreen(navController, weatherViewModel)}
@@ -102,7 +107,7 @@ fun MainApp(context: Context) {
                         "${dataScreen.lat} and longitude ${dataScreen.lon}"
             )
             dataViewModel.setPosition(longitude = dataScreen.lon, latitude = dataScreen.lat)
-            dataViewModel.setAddress(dataScreen.address)
+            dataViewModel.setAddressAndFav(dataScreen.address, dataScreen.favorited)
             DataScreen(navController, dataViewModel)
         }
     }

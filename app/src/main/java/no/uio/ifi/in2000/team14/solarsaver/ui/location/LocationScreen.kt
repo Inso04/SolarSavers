@@ -14,6 +14,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -100,6 +102,21 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
                         )
+                    }
+                    IconButton(onClick = {viewModel.onFavorited()}) {
+                        if (!state.isFavorited) {
+                            Icon(
+                                imageVector = Icons.Outlined.FavoriteBorder,
+                                tint = Color.White,
+                                contentDescription = "Favorisering"
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                tint = Color.Red,
+                                contentDescription = "Favorisert"
+                            )
+                        }
                     }
                 }
             )
@@ -237,7 +254,10 @@ fun MapLibre(
                     onClick = {
                         navController.navigate(
                             DataScreen(
-                                state.coordinate!!.latitude, state.coordinate.longitude, state.address
+                                state.coordinate!!.latitude,
+                                state.coordinate.longitude,
+                                state.address,
+                                state.isFavorited
                             )
                         )
                     },

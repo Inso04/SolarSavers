@@ -114,9 +114,9 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
-    fun setAddress(address: String){
+    fun setAddressAndFav(address: String, fav: Boolean){
         _dataUIState.update {
-            it.copy(address = address)
+            it.copy(address = address, isFavourited = fav)
         }
     }
 
@@ -196,9 +196,46 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
+    fun onChangedNickname() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val exists = favouriteDao.findByName(_dataUIState.value.nickname)
+            if (exists != null){
+                _dataUIState.update {
+                    it.copy(errorMessage = ("Kallenavnet er allerede i bruk! Vennligst velg et annet navn."))
+                }
+            } else {
+                if (!_dataUIState.value.hasBeenAdded) {
+                    favouriteDao.insertAll(
+                        Favourite(
+                            nickname = _dataUIState.value.nickname,
+                            address = _dataUIState.value.address,
+                            lat = _dataUIState.value.latitude,
+                            lon = _dataUIState.value.longitude,
+                            area = dataUIState.value.roofArea,
+                            degrees = _dataUIState.value.roofDegrees,
+                            direction = _dataUIState.value.roofDirection.toString()
+                        )
+                    )
+                    clearErrorMessage()
+                    updateNicknameDialog()
+                    onButtonClick()
+                    _dataUIState.update {
+                        it.copy(hasBeenAdded = true)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun clearErrorMessage(){
+        _dataUIState.update {
+            it.copy(errorMessage = null)
+        }
+    }
+
     fun updateNicknameDialog(){
         _dataUIState.update {
-            it.copy(showNicknameDialog = !_dataUIState.value.showNicknameDialog)
+            it.copy(showNicknameDialog = !_dataUIState.value.showNicknameDialog, nickname = "")
         }
     }
 
@@ -251,6 +288,12 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
     fun hideDialog() {
         _dataUIState.update {
             it.copy(showDialog = false)
+        }
+    }
+
+    fun onFavorited(){
+        _dataUIState.update {
+            it.copy(isFavourited = !_dataUIState.value.isFavourited)
         }
     }
 }

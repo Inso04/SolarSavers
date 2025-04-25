@@ -48,9 +48,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.mapUtils.mapStyle
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
@@ -60,7 +60,6 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.maps.Style
 import org.ramani.compose.CameraPosition
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
@@ -115,7 +114,7 @@ fun DataScreen(
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {viewModel.showDialog()}) {
+                    IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
@@ -150,8 +149,7 @@ fun DataScreen(
                 MapLibre(
                     modifier = Modifier.fillMaxSize(),
                     cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
-                    styleBuilder = Style.Builder()
-                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
+                    styleBuilder = mapStyle,
                     properties = MapProperties(
                         maxPitch = 0.0,
                         minZoom = LocationUIState().cameraPosition.zoom
@@ -168,17 +166,17 @@ fun DataScreen(
                         center = coordinate
                     )
                 }
-                Column (
+                Column(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Bottom
-                ){
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
-                    ){
+                    ) {
                         Column(
                             modifier = Modifier.padding(3.dp),
-                            ) {
+                        ) {
                             MapIconButton(
                                 onClick = { viewModel.zoomIn() }
                             ) {

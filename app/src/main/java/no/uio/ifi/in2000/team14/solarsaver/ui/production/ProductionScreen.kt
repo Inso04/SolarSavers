@@ -1,12 +1,10 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.production
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,13 +15,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -41,31 +36,31 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.mapUtils.mapStyle
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.productionCard
 import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.maps.Style
 import org.ramani.compose.CameraPosition
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductionScreen(
-    navController: NavController, viewModel: ProductionScreenViewModel, modifier: Modifier = Modifier
+    navController: NavController,
+    viewModel: ProductionScreenViewModel,
+    modifier: Modifier = Modifier
 ) {
 
     val uiState by viewModel.productionUIState.collectAsState()
@@ -99,7 +94,7 @@ fun ProductionScreen(
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {viewModel.showDialog()}) {
+                    IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
@@ -111,7 +106,7 @@ fun ProductionScreen(
         containerColor = Color(0xFFD0BCFF),
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
 
-    ) { innerPadding ->
+        ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -140,8 +135,7 @@ fun ProductionScreen(
                 MapLibre(
                     modifier = Modifier.fillMaxSize(),
                     cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
-                    styleBuilder = Style.Builder()
-                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
+                    styleBuilder = mapStyle,
                     properties = MapProperties(
                         maxPitch = 0.0,
                         minZoom = ProductionUIState().zoom
@@ -158,14 +152,14 @@ fun ProductionScreen(
                         center = coordinate
                     )
                 }
-                Column (
+                Column(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Bottom
-                ){
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
-                    ){
+                    ) {
                         Column(
                             modifier = Modifier.padding(3.dp),
                         ) {
@@ -217,5 +211,8 @@ fun ProductionScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun HomeScreenPreview() {
-    ProductionScreen(navController = rememberNavController(), viewModel = ProductionScreenViewModel())
+    ProductionScreen(
+        navController = rememberNavController(),
+        viewModel = ProductionScreenViewModel()
+    )
 }

@@ -46,12 +46,12 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.mapUtils.mapStyle
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
-import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
 import org.ramani.compose.Symbol
@@ -133,8 +133,7 @@ fun MapLibre(
                 viewModel.onCoordinateChange(it)
             },
             cameraPosition = state.cameraPosition,
-            styleBuilder = Style.Builder()
-                .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
+            styleBuilder = mapStyle,
             properties = MapProperties(
                 maxPitch = 0.0, minZoom = LocationUIState().cameraPosition.zoom
             ),
@@ -142,7 +141,6 @@ fun MapLibre(
                 isLogoEnabled = false, rotateGesturesEnabled = false
             )
         ) {
-            // TODO: feilen skjer trolig her under recomposition
             val coordinate = state.coordinate
             if (coordinate != null) Symbol(
                 center = coordinate, isDraggable = true, onDragFinished = { newCenter ->

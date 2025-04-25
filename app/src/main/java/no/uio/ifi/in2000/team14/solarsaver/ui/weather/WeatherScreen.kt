@@ -41,6 +41,7 @@ import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import kotlin.math.roundToInt
 
 
@@ -99,51 +100,71 @@ fun WeatherScreen(
         }
     ){ innerPadding ->
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding)
-                .padding(15.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        if (state.radiation == 0.0){
+            LoadingScreen()
+        } else {
 
-        ) {
-            if (state.showDialog){
-                Information(onDismiss = { viewModel.hideDialog() })
-            }
-            Text(
-                text = "Gjennomsnittlige værvariabler for din lokasjon i løpet av et år",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 20.dp, top = 10.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(innerPadding)
+                    .padding(15.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+
+            ) {
+                if (state.showDialog) {
+                    Information(onDismiss = { viewModel.hideDialog() })
+                }
+                Text(
+                    text = "Gjennomsnittlige værvariabler for din lokasjon i løpet av et år",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(bottom = 20.dp, top = 10.dp)
                 )
-            HorizontalDivider(modifier = Modifier
-                .height(3.dp)
-                .background(Color.Black))
-            LazyColumn(
-                modifier = Modifier.padding(start = 10.dp, bottom = 10.dp, end = 30.dp, top = 10.dp)
-            ){
-                item {
-                    WeatherCard(R.drawable.clouds, "Skydekke", viewModel.calculateCloudLevel())
-                }
-                item {
-                    HorizontalDivider(modifier = Modifier.height(5.dp))
-                }
-                item {
-                    WeatherCard(R.drawable.temperature, "Temperatur", "${String.format("%.1f", state.temperature)} °C")
-                }
-                item {
-                    HorizontalDivider(modifier = Modifier.height(5.dp))
-                }
-                item {
-                    WeatherCard(R.drawable.snow, "Snø", viewModel.calculateSnowLevel())
-                }
-                item {
-                    HorizontalDivider(modifier = Modifier.height(5.dp))
-                }
-                item {
-                    WeatherCard(R.drawable.radiation, "Solstråling", viewModel.calculateRadiationLevel())
+                HorizontalDivider(
+                    modifier = Modifier
+                        .height(3.dp)
+                        .background(Color.Black)
+                )
+                LazyColumn(
+                    modifier = Modifier.padding(
+                        start = 10.dp,
+                        bottom = 10.dp,
+                        end = 30.dp,
+                        top = 10.dp
+                    )
+                ) {
+                    item {
+                        WeatherCard(R.drawable.clouds, "Skydekke", viewModel.calculateCloudLevel())
+                    }
+                    item {
+                        HorizontalDivider(modifier = Modifier.height(5.dp))
+                    }
+                    item {
+                        WeatherCard(
+                            R.drawable.temperature,
+                            "Temperatur",
+                            "${String.format("%.1f", state.temperature)} °C"
+                        )
+                    }
+                    item {
+                        HorizontalDivider(modifier = Modifier.height(5.dp))
+                    }
+                    item {
+                        WeatherCard(R.drawable.snow, "Snø", viewModel.calculateSnowLevel())
+                    }
+                    item {
+                        HorizontalDivider(modifier = Modifier.height(5.dp))
+                    }
+                    item {
+                        WeatherCard(
+                            R.drawable.radiation,
+                            "Solstråling",
+                            viewModel.calculateRadiationLevel()
+                        )
+                    }
                 }
             }
         }

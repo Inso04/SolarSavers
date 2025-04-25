@@ -38,30 +38,31 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
         }
     }
 
-    fun onLabelInputChange(label: String){
-        _uiState.update {
-            it.copy (labelInput = label)
-        }
-    }
-
     // Updates label input
     fun onChangedLabel(oldLabel: String, newLabel: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val fav = favouriteDao.findByName(oldLabel)
-            if (fav != null) {
-                favouriteDao.insertAll(
-                    Favourite(
-                        nickname = newLabel,
-                        address = fav.address,
-                        lat = fav.lat,
-                        lon = fav.lon,
-                        area = fav.area,
-                        degrees = fav.degrees,
-                        direction = fav.direction
+            val exists = favouriteDao.findByName(newLabel)
+            if (exists != null){
+                setSnackBarMessage("Kallenavnet er allerede i bruk! Vennligst velg et annet navn.")
+            } else {
+                if (fav != null) {
+                    favouriteDao.insertAll(
+                        Favourite(
+                            nickname = newLabel,
+                            address = fav.address,
+                            lat = fav.lat,
+                            lon = fav.lon,
+                            area = fav.area,
+                            degrees = fav.degrees,
+                            direction = fav.direction
+                        )
                     )
-                )
-                favouriteDao.delete(fav)
-                updateFavorites()
+                    favouriteDao.delete(fav)
+                    updateFavorites()
+                    setEditDialog()
+                    resetInput()
+                }
             }
         }
     }
@@ -106,8 +107,37 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
             }
         }
     }
+
+    fun onInputChange(nickname: String){
+        _uiState.update {
+            it.copy(labelInput = nickname)
+        }
+
+    }
+
+    private fun setSnackBarMessage(msg: String){
+        _uiState.update {
+            it.copy(snackbarMessage = msg)
+        }
+    }
+
+    fun resetInput(){
+        _uiState.update {
+            it.copy(labelInput = "")
+        }
+    }
+
+    fun clearSnackBarMessage(){
+        _uiState.update {
+            it.copy(snackbarMessage = null)
+        }
+    }
     // Toggles visibility of the dialog
     fun setShowDialog() {
-        _uiState.update {it.copy(showDialog = !_uiState.value.showDialog)}
+        _uiState.update { it.copy(showDialog = !_uiState.value.showDialog) }
+    }
+
+    fun setEditDialog() {
+        _uiState.update { it.copy(showEditDialog = !_uiState.value.showEditDialog)}
     }
 }

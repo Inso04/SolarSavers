@@ -16,5 +16,7 @@ data class Favorite(
 data class FavoriteUIState (
     val favorites: List<Favorite> = emptyList(),
     val labelInput: String = "",
-    val showDialog: Boolean = false
+    val showDialog: Boolean = false,
+    val showEditDialog: Boolean = false,
+    val snackbarMessage: String? = null,
 )

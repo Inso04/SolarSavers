@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
 import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
@@ -28,6 +29,7 @@ import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 
@@ -39,8 +41,10 @@ fun FavoriteScreen(
     viewModel: FavoriteScreenViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+    val snackBarHostState = remember { SnackbarHostState() }
 
-    // When navigated to
+    // When navigated to update favorites from database
     LaunchedEffect(Unit){
         viewModel.updateFavorites()
     }
@@ -67,6 +71,7 @@ fun FavoriteScreen(
                 }
             )
         },
+        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
         bottomBar = {
             CustomBottomAppBar(
                 listOf(
@@ -90,6 +95,7 @@ fun FavoriteScreen(
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
             Text(
                 "Favoritter",
                 fontSize = 24.sp,
@@ -113,7 +119,7 @@ fun FavoriteScreen(
                         FavoriteCard(
                             viewModel,
                             fav = fav,
-                            onEdit = { viewModel.setShowDialog() },
+                            onEdit = { viewModel.setEditDialog() },
                             onDelete = {
                                 viewModel.onDeleteFavorite(fav)
                             },
@@ -144,19 +150,11 @@ fun FavoriteCard(
     fav: Favorite,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    navController: NavController
+    navController: NavController,
 ) {
 
     var isExpanded by remember { mutableStateOf(false) }
-    val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(isExpanded){
-        if (isExpanded) {
-            coroutineScope.launch {
-                viewModel.onChosenFavorite(fav)
-            }
-        }
-    }
+    val uiState by viewModel.uiState.collectAsState()
 
     Card(
         modifier = Modifier
@@ -165,6 +163,51 @@ fun FavoriteCard(
             .clickable { isExpanded = !isExpanded },
         elevation = if (isExpanded) CardDefaults.cardElevation(8.dp) else CardDefaults.cardElevation(2.dp),
     ) {
+
+
+        if (uiState.showEditDialog) {
+            AlertDialog(
+                onDismissRequest = { viewModel.setEditDialog() },
+                title = { Text("Velg nytt kallenavn") },
+                text = {
+                    Column(Modifier.padding(10.dp)) {
+                        if (uiState.snackbarMessage != null){
+                            Text(
+                                text = uiState.snackbarMessage.toString(),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        Spacer(Modifier.height(5.dp))
+                        TextField(
+                            value = uiState.labelInput,
+                            onValueChange = { viewModel.onInputChange(it) },
+                            label = { Text("navn") }
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        enabled = uiState.labelInput.isNotBlank(),
+                        onClick = {
+                            viewModel.onChangedLabel(fav.label, uiState.labelInput)
+                        }
+                    ) {
+                        Text("Fullfør")
+                    }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = {
+                            viewModel.setEditDialog()
+                            viewModel.resetInput()
+
+                    }) {
+                        Text("Avbryt")
+                    }
+                }
+            )
+        }
+
         Column(
             modifier = Modifier.padding(12.dp).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -232,19 +275,25 @@ fun FavoriteCard(
                     )
                     Row(Modifier.padding(top = 15.dp, bottom = 4.dp)){
                         Button(
-                            onClick = { navController.navigate(ProductionScreen) },
+                            onClick = {
+                                viewModel.onChosenFavorite(fav)
+                                navController.navigate(ProductionScreen) },
                             modifier = Modifier.padding(3.dp)
                         ){
                             Text(text = "Produksjon")
                         }
                         Button(
-                            onClick = { navController.navigate(FinanceScreen) },
+                            onClick = {
+                                viewModel.onChosenFavorite(fav)
+                                navController.navigate(FinanceScreen) },
                             modifier = Modifier.padding(3.dp)
                         ){
                             Text(text = "Finans")
                         }
                         Button(
-                            onClick = { navController.navigate(WeatherScreen) },
+                            onClick = {
+                                viewModel.onChosenFavorite(fav)
+                                navController.navigate(WeatherScreen) },
                             modifier = Modifier.padding(3.dp)
                         ){
                             Text(text = "Værvariabler")
@@ -252,7 +301,7 @@ fun FavoriteCard(
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.Center
                     ) {
                         TextButton(onClick = onEdit) {
                             Text("Rediger kallenavn")

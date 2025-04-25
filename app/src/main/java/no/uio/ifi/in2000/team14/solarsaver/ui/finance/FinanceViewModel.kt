@@ -116,4 +116,8 @@ class FinanceViewModel : ViewModel() {
             )
         }
     }
+
+    fun isLoading(): Boolean {
+        return _financeUIState.value.kWhPerMonth == 0.0
+    }
 }

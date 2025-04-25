@@ -47,6 +47,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil3.compose.AsyncImagePainter
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
@@ -58,6 +59,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ProductionCard
 import org.maplibre.android.geometry.LatLng
@@ -109,7 +111,7 @@ fun ProductionScreen(
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {viewModel.showDialog()}) {
+                    IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
@@ -142,48 +144,60 @@ fun ProductionScreen(
         containerColor = Color(0xFFD0BCFF),
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
 
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding)
-                .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            // logic for info/help button
-            if (uiState.showDialog) {
-                Information(onDismiss = { viewModel.hideDialog() })
-            }
+        ) { innerPadding ->
+            if (uiState.expectedPowerProduction == 0.0) {
+                LoadingScreen()
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(innerPadding)
+                        .padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    // logic for info/help button
+                    if (uiState.showDialog) {
+                        Information(onDismiss = { viewModel.hideDialog() })
+                    }
 
-            MiniMapComposable(
-                productionViewModel = viewModel,
-                lat = uiState.latitude,
-                lon = uiState.longitude,
-                zoom = uiState.zoom,
-                zoomIn = { viewModel.zoomIn() },
-                zoomOut = { viewModel.zoomOut() }
-            )
+                    MiniMapComposable(
+                        productionViewModel = viewModel,
+                        lat = uiState.latitude,
+                        lon = uiState.longitude,
+                        zoom = uiState.zoom,
+                        zoomIn = { viewModel.zoomIn() },
+                        zoomOut = { viewModel.zoomOut() }
+                    )
 
-            Spacer(modifier = Modifier.padding(10.dp))
+                    Spacer(modifier = Modifier.padding(10.dp))
 
-            LazyVerticalGrid(
-                modifier = Modifier.fillMaxWidth(),
-                columns = GridCells.Fixed(2),
-            ) {
-                item {
-                    ProductionCard("Årlig produksjon", "${(uiState.expectedPowerProduction*12).roundToInt()}", "kWh")
+                    LazyVerticalGrid(
+                        modifier = Modifier.fillMaxWidth(),
+                        columns = GridCells.Fixed(2),
+                    ) {
+                        item {
+                            ProductionCard(
+                                "Årlig produksjon",
+                                "${(uiState.expectedPowerProduction * 12).roundToInt()}",
+                                "kWh"
+                            )
+                        }
+                        item {
+                            ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+                        }
+                        item {
+                            ProductionCard("Antall paneler", "${uiState.numPanels}", null)
+                        }
+                        item {
+                            ProductionCard(
+                                "Netto strøm per panel",
+                                "${uiState.perPanel}",
+                                "kWh/p/m"
+                            )
+                        }
+                    }
                 }
-                item {
-                    ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
-                }
-                item {
-                    ProductionCard("Antall paneler", "${uiState.numPanels}", null)
-                }
-                item {
-                    ProductionCard("Netto strøm per panel", "${uiState.perPanel}", "kWh/p/m")
-                }
-            }
         }
     }
 }

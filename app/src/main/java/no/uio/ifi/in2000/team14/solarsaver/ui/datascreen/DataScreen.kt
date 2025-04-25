@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.datascreen
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -231,7 +232,7 @@ fun DataScreen(
                     OutlinedTextField(
                         value = uiState.roofArea,
                         onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
-                        modifier = Modifier.width(130.dp),
+                        modifier = Modifier.width(130.dp).focusable(),
                         label = { Text(text = "Areal") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,

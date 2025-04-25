@@ -85,7 +85,7 @@ fun MainApp(context: Context) {
     val favoriteScreenViewModel = FavoriteScreenViewModel(db, dataViewModel)
 
 
-    NavHost(navController = navController, startDestination = FavoriteScreen)
+    NavHost(navController = navController, startDestination = StartScreen)
     {
         composable<StartScreen> { StartScreen(navController = navController) }
 

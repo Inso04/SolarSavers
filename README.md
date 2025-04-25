@@ -38,5 +38,5 @@ Only Android Studio is required.
 - Firebase (needs explanation)
 - Room
 - Material (3)
-- slf4j (logger, needs explanation)
+- slf4j enables logging of API calls
 

@@ -90,14 +90,12 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {viewModel.showDialog()}) {
+                    IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = "Informasjon"
+                            imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
                         )
                     }
-                }
-            )
+                })
         },
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
     ) { innerPadding ->
@@ -110,6 +108,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
             if (state.showDialog) {
                 Information(onDismiss = { viewModel.hideDialog() })
             }
+
             MapLibre(
                 state, viewModel, navController, keyboardController
             )
@@ -140,18 +139,15 @@ fun MapLibre(
                 maxPitch = 0.0, minZoom = LocationUIState().cameraPosition.zoom
             ),
             uiSettings = UiSettings(
-                isLogoEnabled = false, isAttributionEnabled = false, rotateGesturesEnabled = false
+                isLogoEnabled = false, rotateGesturesEnabled = false
             )
         ) {
+            // TODO: feilen skjer trolig her under recomposition
             val coordinate = state.coordinate
-            coordinate?.let {
-                Symbol(
-                    center = coordinate, isDraggable = true, onDragFinished = { newCenter ->
-                        viewModel.onCoordinateChange(newCenter)
-                    }
-
-                )
-            }
+            if (coordinate != null) Symbol(
+                center = coordinate, isDraggable = true, onDragFinished = { newCenter ->
+                    viewModel.onCoordinateChange(newCenter)
+                })
         }
         // Column containing the content on top of the map.
         Column(

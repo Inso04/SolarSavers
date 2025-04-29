@@ -8,10 +8,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -36,17 +40,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.DataScreen
+import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
+import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
+import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
+import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import org.maplibre.android.maps.Style
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
@@ -86,13 +97,44 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = { viewModel.showDialog() }) {
+                    IconButton(onClick = {viewModel.showDialog()}) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
                         )
                     }
+                    IconButton(onClick = {viewModel.onFavorited()}) {
+                        if (!state.isFavorited) {
+                            Icon(
+                                imageVector = Icons.Outlined.FavoriteBorder,
+                                tint = Color.White,
+                                contentDescription = "Favorisering"
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                tint = Color.Red,
+                                contentDescription = "Favorisert"
+                            )
+                        }
+                    }
                 }
+            )
+        },
+        bottomBar = {
+            CustomBottomAppBar(
+                listOf(
+                    Triple(
+                        "Kart",
+                        { Icon(painterResource(R.drawable.kart2), "Kart") },
+                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.LocationScreen) }
+                    ),
+                    Triple(
+                        "Favoritter",
+                        { Icon(painterResource(R.drawable.favoritter), "Favoritter") },
+                        { navController.navigate(FavoriteScreen) }
+                    )
+                ), 0
             )
         },
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
@@ -180,17 +222,42 @@ fun MapLibre(
                 Row(
                     modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End
                 ) {
-                    Column(
-                        modifier = Modifier.padding(end = 7.dp), horizontalAlignment = Alignment.End
+                    //Column(
+                    //modifier = Modifier.padding(end = 7.dp), horizontalAlignment = Alignment.End
+                    //) {
+
+                    MapIconButton(
+                        onClick = { viewModel.zoomOut() },
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(45.dp)
                     ) {
-                        ZoomButton({ viewModel.zoomIn() }, { viewModel.zoomOut() })
+                        Icon(
+                            painter = painterResource(R.drawable.remove_24px),
+                            contentDescription = "zoom ut",
+                            tint = Color.White
+                        )
                     }
+                    MapIconButton(
+                        onClick = { viewModel.zoomIn() },
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(45.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.Add, contentDescription = "zoom inn", tint = Color.White
+                        )
+                    }
+                    //}
                 }
                 Button(
                     onClick = {
                         navController.navigate(
                             DataScreen(
-                                state.coordinate!!.latitude, state.coordinate.longitude
+                                state.coordinate!!.latitude,
+                                state.coordinate.longitude,
+                                state.address,
+                                state.isFavorited
                             )
                         )
                     },

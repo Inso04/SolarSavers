@@ -10,6 +10,7 @@ import org.maplibre.android.geometry.LatLng
 @Entity
 data class Favourite(
     @PrimaryKey val nickname: String,
+    @ColumnInfo(name = "address") val address: String,
     @ColumnInfo(name = "latitude") val lat: Double,
     @ColumnInfo(name = "longitude") val lon: Double,
     @ColumnInfo(name = "area") val area: String,

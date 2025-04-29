@@ -105,6 +105,18 @@ class LocationScreenViewModel : ViewModel() {
         }
     }
 
+    fun onFavorited(){
+        _locationUIState.update {
+            it.copy(isFavorited = !_locationUIState.value.isFavorited)
+        }
+    }
+
+    fun setFav(bool: Boolean){
+        _locationUIState.update {
+            it.copy(isFavorited = bool)
+        }
+    }
+
     fun clearSnackBarMessage() {
         _locationUIState.update {
             it.copy(snackBarMessage = null)

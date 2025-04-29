@@ -24,9 +24,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 
 @Composable
 fun ZoomButton(
-        onClickIn: Unit,
-        onClickOut: Unit
-){
+    onClickIn: () -> Unit, onClickOut: () -> Unit
+) {
     Column(
         modifier = Modifier
             .padding(3.dp)
@@ -35,12 +34,9 @@ fun ZoomButton(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         MapIconButton(
-            onClick = { onClickIn }
-        ) {
+            onClick = { onClickIn() }) {
             Icon(
-                Icons.Filled.Add,
-                contentDescription = "zoom inn",
-                tint = Color.White
+                Icons.Filled.Add, contentDescription = "zoom inn", tint = Color.White
             )
         }
         Box(  //spacer-type?
@@ -50,8 +46,7 @@ fun ZoomButton(
                 .background(MaterialTheme.colorScheme.outline)
         )
         MapIconButton(
-            onClick = { onClickOut }
-        ) {
+            onClick = { onClickOut() }) {
             Icon(
                 painter = painterResource(R.drawable.remove_24px),
                 contentDescription = "zoom ut",

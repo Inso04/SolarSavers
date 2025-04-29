@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -41,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
@@ -57,7 +54,6 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
@@ -115,7 +111,7 @@ fun DataScreen(
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {viewModel.showDialog()}) {
+                    IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
@@ -168,88 +164,88 @@ fun DataScreen(
                         center = coordinate
                     )
                 }
-                Column (
+                Column(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Bottom
-                ){
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
-                    ){
+                    ) {
                         Column(
                             modifier = Modifier.padding(3.dp),
-                            ) {
-                                ZoomButton(viewModel.zoomIn(), viewModel.zoomOut())
-                            }
+                        ) {
+                            ZoomButton({ viewModel.zoomIn() }, { viewModel.zoomOut() })
                         }
                     }
                 }
             }
-            Row(
-                modifier = Modifier.padding(8.dp),
-            ) {
-                Column(
-                    modifier = Modifier.padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Areal:"
-                    )
-                    OutlinedTextField(
-                        value = uiState.roofArea,
-                        onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
-                        modifier = Modifier.width(130.dp),
-                        label = { Text(text = "Areal") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        suffix = { Text(text = "m\u00B2") })
-                }
-                Column(
-                    modifier = Modifier.padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(text = "Takets vinkel:")
-                    OutlinedTextField(
-                        value = uiState.roofDegrees,
-                        onValueChange = { if (it.isDigitsOnly()) viewModel.updateDegrees(it) },
-                        modifier = Modifier.width(130.dp),
-                        label = { Text(text = "Grader") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        suffix = { Text(text = "\u00B0") })
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-            DropDownMenu(
-                nameList = Direction.entries,
-                chosenOption = uiState.roofDirection,
-                onOptionChange = { viewModel.updateDirection(it) },
-                expanded = expanded,
-                setExpanded = { expanded = it },
-                label = "Velg retning"
-            )
-            Spacer(modifier = Modifier.height(20.dp))
-            Button(
-                onClick = {
-                    viewModel.onButtonClick()
-                    keyboardController?.hide() // closes the keyboard
-                }, enabled = isButtonEnabled, colors = ButtonColors(
-                    containerColor = buttonColor,
-                    contentColor = Color.White,
-                    disabledContainerColor = Color.Gray,
-                    disabledContentColor = Color.White
-                ), modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 50.dp, end = 50.dp)
-            ) {
-                Text(text = "Beregn estimert energi")
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-            //ResultCard(viewModel)
         }
+        Row(
+            modifier = Modifier.padding(8.dp),
+        ) {
+            Column(
+                modifier = Modifier.padding(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Areal:"
+                )
+                OutlinedTextField(
+                    value = uiState.roofArea,
+                    onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
+                    modifier = Modifier.width(130.dp),
+                    label = { Text(text = "Areal") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    suffix = { Text(text = "m\u00B2") })
+            }
+            Column(
+                modifier = Modifier.padding(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(text = "Takets vinkel:")
+                OutlinedTextField(
+                    value = uiState.roofDegrees,
+                    onValueChange = { if (it.isDigitsOnly()) viewModel.updateDegrees(it) },
+                    modifier = Modifier.width(130.dp),
+                    label = { Text(text = "Grader") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    suffix = { Text(text = "\u00B0") })
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        DropDownMenu(
+            nameList = Direction.entries,
+            chosenOption = uiState.roofDirection,
+            onOptionChange = { viewModel.updateDirection(it) },
+            expanded = expanded,
+            setExpanded = { expanded = it },
+            label = "Velg retning"
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(
+            onClick = {
+                viewModel.onButtonClick()
+                keyboardController?.hide() // closes the keyboard
+            }, enabled = isButtonEnabled, colors = ButtonColors(
+                containerColor = buttonColor,
+                contentColor = Color.White,
+                disabledContainerColor = Color.Gray,
+                disabledContentColor = Color.White
+            ), modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 50.dp, end = 50.dp)
+        ) {
+            Text(text = "Beregn estimert energi")
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        //ResultCard(viewModel)
     }
+}
 
 
 @Composable

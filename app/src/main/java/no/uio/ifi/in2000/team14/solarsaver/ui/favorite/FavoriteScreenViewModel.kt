@@ -2,55 +2,144 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.favorite
 
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
+import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
+import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import java.util.UUID
 
 // ViewModel for managing the state of FavoriteScreen
-class FavoriteScreenViewModel : ViewModel() {
+class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FavoriteUIState())
     val uiState = _uiState.asStateFlow()
 
-    // Updates label input
-    fun onLabelInputChange(newLabel: String) {
-        _uiState.update { it.copy(labelInput = newLabel) }
-    }
+    private val favouriteDao = db.favouriteDao()
+    private val dataViewModel = dataVM
 
-    // Updates address input
-    fun onAddressInputChange(newAddress: String) {
-        _uiState.update { it.copy(addressInput = newAddress) }
-    }
 
-    // Adds a new favorite to the list and clears inputs
-    fun onAddFavorite() {
-        if (uiState.value.labelInput.isNotBlank() && _uiState.value.addressInput.isNotBlank()) {
-            val newFavorite = Favorite(
-                id = UUID.randomUUID().toString(),
-                label = _uiState.value.labelInput,
-                address = _uiState.value.addressInput
+    fun onChosenFavorite(fav: Favorite){
+        viewModelScope.launch(Dispatchers.IO){
+            dataViewModel.updateStatesFromFavorites(
+                fav.roofArea.toString(),
+                fav.roofDegrees.toString(),
+                fav.roofDirection
             )
-            _uiState.update {
-                it.copy (
-                    favorites = it.favorites + newFavorite,
-                    labelInput = "",
-                    addressInput= "",
-                    showDialog = false
-                )
-            }
+            dataViewModel.setPosition(fav.lat, fav.lon)
+            dataViewModel.onButtonClick()
+        }
+    }
 
+    // Updates label input
+    fun onChangedLabel(oldLabel: String, newLabel: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val fav = favouriteDao.findByName(oldLabel)
+            val exists = favouriteDao.findByName(newLabel)
+            if (exists != null){
+                setSnackBarMessage("Kallenavnet er allerede i bruk! Vennligst velg et annet navn.")
+            } else {
+                if (fav != null) {
+                    favouriteDao.insertAll(
+                        Favourite(
+                            nickname = newLabel,
+                            address = fav.address,
+                            lat = fav.lat,
+                            lon = fav.lon,
+                            area = fav.area,
+                            degrees = fav.degrees,
+                            direction = fav.direction
+                        )
+                    )
+                    favouriteDao.delete(fav)
+                    updateFavorites()
+                    setEditDialog()
+                    resetInput()
+                }
+            }
         }
     }
 
     // Deletes a favorite by ID
     fun onDeleteFavorite(fav: Favorite) {
+        viewModelScope.launch(Dispatchers.IO){
+            favouriteDao.delete(
+                Favourite(
+                    nickname = fav.label,
+                    lat = fav.lat,
+                    lon = fav.lon,
+                    area = fav.roofArea.toString(),
+                    degrees = fav.roofDegrees.toString(),
+                    direction = fav.roofDirection.fetchName(),
+                    address = fav.address
+                )
+            )
+            updateFavorites()
+        }
+    }
+
+    fun updateFavorites(){
+        viewModelScope.launch(Dispatchers.IO){
+            val favs = favouriteDao.getAll().map { fav ->
+                Favorite(
+                    label = fav.nickname,
+                    lat = fav.lat,
+                    lon = fav.lon,
+                    address = fav.address,
+                    roofDegrees = fav.degrees.toDouble(),
+                    roofDirection = when (fav.direction.lowercase()) {
+                        "nord" -> Direction.NORTH
+                        "sør" -> Direction.SOUTH
+                        "øst" -> Direction.EAST
+                        else -> Direction.WEST
+                    },
+                    roofArea = fav.area.toDouble()
+                )
+            }
+
+            _uiState.update { state ->
+                state.copy(favorites = favs.filter { it.label.isNotBlank() && it.label.isNotEmpty()})
+            }
+        }
+    }
+
+    fun onInputChange(nickname: String){
         _uiState.update {
-            it.copy(favorites = it.favorites.filterNot { it.id == fav.id })
+            it.copy(labelInput = nickname)
+        }
+
+    }
+
+    private fun setSnackBarMessage(msg: String){
+        _uiState.update {
+            it.copy(snackbarMessage = msg)
+        }
+    }
+
+    fun resetInput(){
+        _uiState.update {
+            it.copy(labelInput = "")
+        }
+    }
+
+    fun clearSnackBarMessage(){
+        _uiState.update {
+            it.copy(snackbarMessage = null)
         }
     }
     // Toggles visibility of the dialog
-    fun setShowDialog(value: Boolean) {
-        _uiState.update {it.copy(showDialog = value)}
+    fun setShowDialog() {
+        _uiState.update { it.copy(showDialog = !_uiState.value.showDialog) }
+    }
+
+    fun setEditDialog() {
+        _uiState.update { it.copy(showEditDialog = !_uiState.value.showEditDialog)}
     }
 }

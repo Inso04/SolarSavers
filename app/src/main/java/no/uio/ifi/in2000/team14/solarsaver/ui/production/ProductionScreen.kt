@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.production
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,13 +47,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil3.compose.AsyncImagePainter
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
+import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.MiniMapComposable
+import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.productionCard
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ProductionCard
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
 import org.ramani.compose.CameraPosition
@@ -62,10 +71,13 @@ import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
 import kotlin.math.roundToInt
 
+@SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductionScreen(
-    navController: NavController, viewModel: ProductionScreenViewModel, modifier: Modifier = Modifier
+    navController: NavController,
+    viewModel: ProductionScreenViewModel,
+    modifier: Modifier = Modifier
 ) {
 
     val uiState by viewModel.productionUIState.collectAsState()
@@ -99,7 +111,7 @@ fun ProductionScreen(
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {viewModel.showDialog()}) {
+                    IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
@@ -108,108 +120,84 @@ fun ProductionScreen(
                 }
             )
         },
+        bottomBar = {
+            CustomBottomAppBar(
+                listOf(
+                    Triple(
+                        "Results",
+                        { Icon(painterResource(R.drawable.results), "Results") },
+                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.ProductionScreen) }
+                    ),
+                    Triple(
+                        "Finance",
+                        { Icon(painterResource(R.drawable.finance), "Finance") },
+                        { navController.navigate(FinanceScreen) }
+                    ),
+                    Triple(
+                        "Weather",
+                        { Icon(painterResource(R.drawable.weather), "Weather") },
+                        { navController.navigate(WeatherScreen) }
+                    )
+                ), 0
+            )
+        },
         containerColor = Color(0xFFD0BCFF),
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
 
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding)
-                .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            // logic for info/help button
-            if (uiState.showDialog) {
-                Information(onDismiss = { viewModel.hideDialog() })
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(.9f)
-                    .height(200.dp)
-                    .clip(shape = RoundedCornerShape(10.dp)),
-            ) {
-                // TODO: Card is here as replacement for MapLibre in preview
-//                Card(
-//                    modifier = Modifier.fillMaxSize()
-//                ) {
-//                    Text("Ayooooo")
-//                }
-                val coordinate = LatLng(uiState.latitude, uiState.longitude)
-                MapLibre(
-                    modifier = Modifier.fillMaxSize(),
-                    cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
-                    styleBuilder = Style.Builder()
-                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
-                    properties = MapProperties(
-                        maxPitch = 0.0,
-                        minZoom = ProductionUIState().zoom
-                    ),
-                    uiSettings = UiSettings(
-                        isLogoEnabled = false,
-                        isAttributionEnabled = false,
-                        rotateGesturesEnabled = false,
-                        scrollGesturesEnabled = false,
-                        zoomGesturesEnabled = false,
-                    )
+        ) { innerPadding ->
+            if (uiState.expectedPowerProduction == 0.0) {
+                LoadingScreen()
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(innerPadding)
+                        .padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
                 ) {
-                    Symbol(
-                        center = coordinate
+                    // logic for info/help button
+                    if (uiState.showDialog) {
+                        Information(onDismiss = { viewModel.hideDialog() })
+                    }
+
+                    MiniMapComposable(
+                        productionViewModel = viewModel,
+                        lat = uiState.latitude,
+                        lon = uiState.longitude,
+                        zoom = uiState.zoom,
+                        zoomIn = { viewModel.zoomIn() },
+                        zoomOut = { viewModel.zoomOut() }
                     )
-                }
-                Column (
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Bottom
-                ){
-                    Row(
+
+                    Spacer(modifier = Modifier.padding(10.dp))
+
+                    LazyVerticalGrid(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ){
-                        Column(
-                            modifier = Modifier.padding(3.dp),
-                        ) {
-                            MapIconButton(
-                                onClick = { viewModel.zoomIn() }
-                            ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = "zoom inn",
-                                    tint = Color.White
-                                )
-                            }
-                            MapIconButton(
-                                onClick = { viewModel.zoomOut() }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.remove_24px),
-                                    contentDescription = "zoom ut",
-                                    tint = Color.White
-                                )
-                            }
+                        columns = GridCells.Fixed(2),
+                    ) {
+                        item {
+                            ProductionCard(
+                                "Årlig produksjon",
+                                "${(uiState.expectedPowerProduction * 12).roundToInt()}",
+                                "kWh"
+                            )
+                        }
+                        item {
+                            ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+                        }
+                        item {
+                            ProductionCard("Antall paneler", "${uiState.numPanels}", null)
+                        }
+                        item {
+                            ProductionCard(
+                                "Netto strøm per panel",
+                                "${uiState.perPanel}",
+                                "kWh/p/m"
+                            )
                         }
                     }
                 }
-            }
-            Spacer(modifier = Modifier.padding(10.dp))
-
-            LazyVerticalGrid(
-                modifier = Modifier.fillMaxWidth(),
-                columns = GridCells.Fixed(2),
-            ) {
-                item {
-                    productionCard("Årlig produksjon", "${uiState.expectedPowerProduction}", "kWh")
-                }
-                item {
-                    productionCard("Virkningsgrad", uiState.affectDegree.navn, null)
-                }
-                item {
-                    productionCard("Antall paneler", "${uiState.numPanels}", null)
-                }
-                item {
-                    productionCard("Netto strøm per panel", "${uiState.perPanel}", "kWh/p/m")
-                }
-            }
         }
     }
 }

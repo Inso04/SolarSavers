@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.datascreen
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
@@ -26,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,15 +50,20 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import androidx.room.Query
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
+import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
@@ -71,7 +82,9 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
-    navController: NavController, viewModel: DataViewModel, modifier: Modifier = Modifier
+    navController: NavController,
+    viewModel: DataViewModel,
+    modifier: Modifier = Modifier
 ) {
 
     var expanded: Boolean by remember { mutableStateOf(false) }
@@ -88,6 +101,12 @@ fun DataScreen(
     val isButtonEnabled by remember {
         derivedStateOf {
             uiState.roofArea.isNotBlank() && uiState.roofDegrees.isNotBlank()
+        }
+    }
+
+    LaunchedEffect(uiState.jobFinished){
+        if (uiState.jobFinished) {
+            navController.navigate(ProductionScreen)
         }
     }
 
@@ -121,6 +140,21 @@ fun DataScreen(
                             contentDescription = "Informasjon"
                         )
                     }
+                    IconButton(onClick = {viewModel.onFavorited()}) {
+                        if (!uiState.isFavourited) {
+                            Icon(
+                                imageVector = Icons.Outlined.FavoriteBorder,
+                                tint = Color.White,
+                                contentDescription = "Favorisering"
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Favorite,
+                                tint = Color.Red,
+                                contentDescription = "Favorisert"
+                            )
+                        }
+                    }
                 }
             )
         },
@@ -135,72 +169,56 @@ fun DataScreen(
             verticalArrangement = Arrangement.Center,
 
             ) {
+
+            if (uiState.showNicknameDialog) {
+                AlertDialog(
+                    onDismissRequest = { viewModel.updateNicknameDialog() },
+                    title = { Text("Velg kallenavn som vil vises i favoritter") },
+                    text = {
+                        Column {
+                            if (uiState.errorMessage != null){
+                                Text(
+                                    text = uiState.errorMessage.toString(),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                            TextField(
+                                value = uiState.nickname,
+                                onValueChange = { viewModel.updateNickname(it) },
+                                label = { Text("navn") }
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                viewModel.onChangedNickname()
+                            }
+                        ) {
+                            Text("Fullfør")
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = { viewModel.updateNicknameDialog() }) {
+                            Text("Avbryt")
+                        }
+                    }
+                )
+            }
             // logic for info/help button
             if (uiState.showDialog) {
                 Information(onDismiss = { viewModel.hideDialog() })
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(.9f)
-                    .height(200.dp)
-                    .clip(shape = RoundedCornerShape(10.dp)),
-            ) {
 
-                val coordinate = LatLng(uiState.latitude, uiState.longitude)
-                MapLibre(
-                    modifier = Modifier.fillMaxSize(),
-                    cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
-                    styleBuilder = Style.Builder()
-                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
-                    properties = MapProperties(
-                        maxPitch = 0.0,
-                        minZoom = LocationUIState().cameraPosition.zoom
-                    ),
-                    uiSettings = UiSettings(
-                        isLogoEnabled = false,
-                        isAttributionEnabled = false,
-                        rotateGesturesEnabled = false,
-                        scrollGesturesEnabled = false,
-                        zoomGesturesEnabled = false,
-                    )
-                ) {
-                    Symbol(
-                        center = coordinate
-                    )
-                }
-                Column (
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Bottom
-                ){
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ){
-                        Column(
-                            modifier = Modifier.padding(3.dp),
-                            ) {
-                            MapIconButton(
-                                onClick = { viewModel.zoomIn() }
-                            ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = "zoom inn",
-                                    tint = Color.White
-                                )
-                            }
-                            MapIconButton(
-                                onClick = { viewModel.zoomOut() }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.remove_24px),
-                                    contentDescription = "zoom ut",
-                                    tint = Color.White
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            MiniMapComposable(
+                dataViewModel = viewModel,
+                lat = uiState.latitude,
+                lon = uiState.longitude,
+                zoom = uiState.zoom,
+                zoomIn = { viewModel.zoomIn() },
+                zoomOut = { viewModel.zoomOut() }
+            )
+
             Row(
                 modifier = Modifier.padding(8.dp),
             ) {
@@ -214,7 +232,7 @@ fun DataScreen(
                     OutlinedTextField(
                         value = uiState.roofArea,
                         onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
-                        modifier = Modifier.width(130.dp),
+                        modifier = Modifier.width(130.dp).focusable(),
                         label = { Text(text = "Areal") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
@@ -248,7 +266,7 @@ fun DataScreen(
             Spacer(modifier = Modifier.height(20.dp))
             Button(
                 onClick = {
-                    viewModel.onButtonClick()
+                    if (!uiState.isFavourited) { viewModel.onButtonClick() } else { viewModel.updateNicknameDialog() }
                     keyboardController?.hide() // closes the keyboard
                 }, enabled = isButtonEnabled, colors = ButtonColors(
                     containerColor = buttonColor,
@@ -264,6 +282,82 @@ fun DataScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
             ResultCard(viewModel)
+        }
+    }
+}
+
+@Composable
+fun MiniMapComposable(
+    dataViewModel: DataViewModel? = null,
+    productionViewModel: ProductionScreenViewModel? = null,
+    lat: Double,
+    lon: Double,
+    zoom: Double,
+    zoomIn: () -> Unit,
+    zoomOut: () -> Unit,
+    ){
+
+    val viewModel = dataViewModel ?: productionViewModel
+    Box(
+        modifier = Modifier
+            .fillMaxWidth(.9f)
+            .height(200.dp)
+            .clip(shape = RoundedCornerShape(10.dp)),
+    ) {
+
+        val coordinate = LatLng(lat, lon)
+        MapLibre(
+            modifier = Modifier.fillMaxSize(),
+            cameraPosition = CameraPosition(target = coordinate, zoom = zoom),
+            styleBuilder = Style.Builder()
+                .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
+            properties = MapProperties(
+                maxPitch = 0.0,
+                minZoom = LocationUIState().cameraPosition.zoom
+            ),
+            uiSettings = UiSettings(
+                isLogoEnabled = false,
+                isAttributionEnabled = false,
+                rotateGesturesEnabled = false,
+                scrollGesturesEnabled = false,
+                zoomGesturesEnabled = false,
+            )
+        ) {
+            Symbol(
+                center = coordinate
+            )
+        }
+        Column (
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Bottom
+        ){
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ){
+                Column(
+                    modifier = Modifier.padding(3.dp),
+                ) {
+                    MapIconButton(
+                        onClick = zoomIn
+                    ) {
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = "zoom inn",
+                            tint = Color.White
+                        )
+                    }
+                    MapIconButton(
+                        onClick = zoomOut
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.remove_24px),
+                            contentDescription = "zoom ut",
+                            tint = Color.White
+                        )
+                    }
+                }
+            }
         }
     }
 }

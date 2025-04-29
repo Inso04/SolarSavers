@@ -9,5 +9,6 @@ data class LocationUIState(
     val cameraPosition: CameraPosition = CameraPosition(target = LatLng(63.43, 18.0), zoom = 3.0),
     val hasLocation: Boolean = false,
     val snackBarMessage: String? = null,
-    val showDialog: Boolean = false
+    val showDialog: Boolean = false,
+    val isFavorited: Boolean = false
 )

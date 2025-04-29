@@ -115,7 +115,7 @@ fun StartScreen(
             Button(
                 modifier = Modifier
                     .width(buttonWidth.dp),
-                onClick = { navController.navigate(LocationScreen) },
+                onClick = { navController.navigate(LocationScreen(false)) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = themeColor,
                     contentColor = Color.Black

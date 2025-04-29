@@ -1,16 +1,22 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.favorite
 
 
-import java.util.UUID
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 
 data class Favorite(
-    val id: String = UUID.randomUUID().toString(),
     val label: String,
-    val address: String)
+    val lat: Double,
+    val lon: Double,
+    val address: String,
+    val roofArea: Double,
+    val roofDegrees: Double,
+    val roofDirection: Name
+)
 
 data class FavoriteUIState (
     val favorites: List<Favorite> = emptyList(),
     val labelInput: String = "",
-    val addressInput:String = "",
-    val showDialog: Boolean = false
+    val showDialog: Boolean = false,
+    val showEditDialog: Boolean = false,
+    val snackbarMessage: String? = null,
 )

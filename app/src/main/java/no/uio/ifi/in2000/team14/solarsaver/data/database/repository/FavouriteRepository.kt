@@ -12,7 +12,7 @@ interface FavouriteDao {
     fun getAll(): List<Favourite>
 
     @Query("SELECT * FROM favourite WHERE nickname LIKE :nickname LIMIT 1")
-    fun findByName(nickname: String): Favourite
+    fun findByName(nickname: String): Favourite?
 
     @Insert
     fun insertAll(vararg favourites: Favourite)

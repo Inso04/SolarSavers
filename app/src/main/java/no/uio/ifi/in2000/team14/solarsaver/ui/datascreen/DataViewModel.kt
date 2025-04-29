@@ -18,17 +18,19 @@ import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
 import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 import no.uio.ifi.in2000.team14.solarsaver.data.radiation.repository.RadiationRepository
 import no.uio.ifi.in2000.team14.solarsaver.data.weather.repository.WeatherRepository
+import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import org.maplibre.android.geometry.LatLng
 import java.text.SimpleDateFormat
 import java.util.Calendar
 
-class DataViewModel(db: AppDatabase) : ViewModel() {
+class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewModel() {
     private val _weatherRepository: WeatherRepository = WeatherRepository()
     private val _radiationRepository: RadiationRepository = RadiationRepository()
     private var solarPowerJob: Job? = null
     private val favouriteDao = db.favouriteDao()
-
+    private val resViewModel = resultViewModel
 
     private val _dataUIState = MutableStateFlow(DataUIState())
     val dataUIState = _dataUIState.asStateFlow()
@@ -39,7 +41,22 @@ class DataViewModel(db: AppDatabase) : ViewModel() {
         calculateSolarPower()
     }
 
+    fun updateStatesFromFavorites(
+        area: String,
+        degrees: String,
+        direction: Name
+    ){
+        _dataUIState.update {
+            it.copy(
+                roofArea = area,
+                roofDegrees = degrees,
+                roofDirection = direction
+            )
+        }
+    }
+
     fun onButtonClick() {
+
         if (_dataUIState.value.roofArea.toDouble() <= 0) {
             _dataUIState.update {
                 it.copy(snackBarMessage = "Areal må være større enn 0")
@@ -62,24 +79,44 @@ class DataViewModel(db: AppDatabase) : ViewModel() {
                     )
                 }
 
-                // TODO: make nick-name and favourite-icon functionality
-                /*
+                resViewModel.setAllUIStatesAndCallFunctions(
+                    lat = _dataUIState.value.latitude,
+                    lon = _dataUIState.value.longitude,
+                    cloud = _dataUIState.value.cloud,
+                    snow = _dataUIState.value.snow,
+                    temp = _dataUIState.value.temperature,
+                    radiation = _dataUIState.value.incomingSolarEnergy,
+                    powerProd = _dataUIState.value.expectedPowerProduction,
+                    roofArea = _dataUIState.value.roofArea.toDouble(),
+                    roofDirection = _dataUIState.value.roofDirection
+                )
 
-                if (isFavourited) {
-                    favouriteDao.insertAll(
-                        Favourite(
-                            _dataUIState.value.nickname,
-                            _dataUIState.value.latitude,
-                            _dataUIState.value.longitude,
-                            _dataUIState.value.roofArea,
-                            _dataUIState.value.roofDegrees,
-                            _dataUIState.value.roofDirection.fetchName()
+                _dataUIState.update {
+                    it.copy(jobFinished = true)
+                }
+
+                if (_dataUIState.value.isFavourited) {
+                    if (favouriteDao.findByName(_dataUIState.value.nickname) == null) {
+                        favouriteDao.insertAll(
+                            Favourite(
+                                _dataUIState.value.nickname,
+                                _dataUIState.value.address,
+                                _dataUIState.value.latitude,
+                                _dataUIState.value.longitude,
+                                _dataUIState.value.roofArea,
+                                _dataUIState.value.roofDegrees,
+                                _dataUIState.value.roofDirection.toString()
+                            )
                         )
-                    )
-                  }
-
-                 */
+                    }
+                }
             }
+        }
+    }
+
+    fun setAddressAndFav(address: String, fav: Boolean){
+        _dataUIState.update {
+            it.copy(address = address, isFavourited = fav)
         }
     }
 
@@ -126,7 +163,9 @@ class DataViewModel(db: AppDatabase) : ViewModel() {
             _dataUIState.update {
                 it.copy(
                     incomingSolarEnergy = incomingEnergy,
-                    temperature = degreesCelsius
+                    temperature = degreesCelsius,
+                    cloud = cloudiness,
+                    snow = snowLevel
                 )
             }
         }
@@ -154,6 +193,55 @@ class DataViewModel(db: AppDatabase) : ViewModel() {
     private fun setSnackBarMessage(msg: String?) {
         _dataUIState.update {
             it.copy(snackBarMessage = msg)
+        }
+    }
+
+    fun onChangedNickname() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val exists = favouriteDao.findByName(_dataUIState.value.nickname)
+            if (exists != null){
+                _dataUIState.update {
+                    it.copy(errorMessage = ("Kallenavnet er allerede i bruk! Vennligst velg et annet navn."))
+                }
+            } else {
+                if (!_dataUIState.value.hasBeenAdded) {
+                    favouriteDao.insertAll(
+                        Favourite(
+                            nickname = _dataUIState.value.nickname,
+                            address = _dataUIState.value.address,
+                            lat = _dataUIState.value.latitude,
+                            lon = _dataUIState.value.longitude,
+                            area = dataUIState.value.roofArea,
+                            degrees = _dataUIState.value.roofDegrees,
+                            direction = _dataUIState.value.roofDirection.toString()
+                        )
+                    )
+                    clearErrorMessage()
+                    updateNicknameDialog()
+                    onButtonClick()
+                    _dataUIState.update {
+                        it.copy(hasBeenAdded = true)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun clearErrorMessage(){
+        _dataUIState.update {
+            it.copy(errorMessage = null)
+        }
+    }
+
+    fun updateNicknameDialog(){
+        _dataUIState.update {
+            it.copy(showNicknameDialog = !_dataUIState.value.showNicknameDialog, nickname = "")
+        }
+    }
+
+    fun updateNickname(name: String){
+        _dataUIState.update {
+            it.copy(nickname = name)
         }
     }
 
@@ -200,6 +288,12 @@ class DataViewModel(db: AppDatabase) : ViewModel() {
     fun hideDialog() {
         _dataUIState.update {
             it.copy(showDialog = false)
+        }
+    }
+
+    fun onFavorited(){
+        _dataUIState.update {
+            it.copy(isFavourited = !_dataUIState.value.isFavourited)
         }
     }
 }

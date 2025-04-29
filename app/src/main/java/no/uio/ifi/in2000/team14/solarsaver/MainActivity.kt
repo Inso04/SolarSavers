@@ -14,8 +14,13 @@ import androidx.navigation.toRoute
 import androidx.room.Room
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
+import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.favorite.FavoriteScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.favorite.FavoriteScreenViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreen
@@ -23,6 +28,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewMod
 import no.uio.ifi.in2000.team14.solarsaver.ui.start.StartScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
+import no.uio.ifi.in2000.team14.solarsaver.ui.weather.WeatherScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.weather.WeatherViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,13 +47,22 @@ class MainActivity : ComponentActivity() {
 object StartScreen
 
 @Serializable
-object LocationScreen
+data class LocationScreen(val fav: Boolean)
 
 @Serializable
-data class ProductionScreen(val lat: Double, val lon: Double, val area: Int, val direction: Direction, val incomingEnergy: Double)
+object WeatherScreen
 
 @Serializable
-data class DataScreen(val lat: Double, val lon: Double)
+object FinanceScreen
+
+@Serializable
+object ProductionScreen
+
+@Serializable
+object FavoriteScreen
+
+@Serializable
+data class DataScreen(val lat: Double, val lon: Double, val address: String, val favorited: Boolean)
 
 @Composable
 fun MainApp(context: Context) {
@@ -57,14 +73,32 @@ fun MainApp(context: Context) {
     ).build()
 
     val navController = rememberNavController()
-    val dataViewModel = DataViewModel(db)
+
+
     val locationViewModel = LocationScreenViewModel()
     val productionScreenViewModel = ProductionScreenViewModel()
+    val weatherViewModel = WeatherViewModel()
+    val financeViewModel = FinanceViewModel()
+
+    val resultViewModel = ResultsViewModel(weatherViewModel, financeViewModel, productionScreenViewModel)
+    val dataViewModel = DataViewModel(db, resultViewModel)
+    val favoriteScreenViewModel = FavoriteScreenViewModel(db, dataViewModel)
+
 
     NavHost(navController = navController, startDestination = StartScreen)
     {
         composable<StartScreen> { StartScreen(navController = navController) }
-        composable<LocationScreen> { LocationScreen(navController, locationViewModel) }
+
+        composable<LocationScreen> { backStackEntry ->
+            val locationScreen: LocationScreen = backStackEntry.toRoute()
+            locationViewModel.setFav(locationScreen.fav)
+            LocationScreen(navController, locationViewModel)
+        }
+        composable<FinanceScreen> { FinanceScreen(navController, financeViewModel)}
+        composable<ProductionScreen> { ProductionScreen(navController, productionScreenViewModel) }
+        composable<WeatherScreen> { WeatherScreen(navController, weatherViewModel)}
+        composable<FavoriteScreen> { FavoriteScreen(navController, favoriteScreenViewModel)}
+
         composable<DataScreen> { backStackEntry ->
             val dataScreen: DataScreen = backStackEntry.toRoute()
             Log.i(
@@ -73,20 +107,8 @@ fun MainApp(context: Context) {
                         "${dataScreen.lat} and longitude ${dataScreen.lon}"
             )
             dataViewModel.setPosition(longitude = dataScreen.lon, latitude = dataScreen.lat)
+            dataViewModel.setAddressAndFav(dataScreen.address, dataScreen.favorited)
             DataScreen(navController, dataViewModel)
-        }
-        composable<ProductionScreen> { backStackEntry ->
-            val productionScreen: ProductionScreen = backStackEntry.toRoute()
-            Log.i(
-                "MainApp navigation",
-                "Navigated to ProductionScreen with latitude " +
-                        "${productionScreen.lat} and longitude ${productionScreen.lon}"
-            )
-            productionScreenViewModel.setPosition(longitude = productionScreen.lon, latitude = productionScreen.lat)
-            productionScreenViewModel.calculateNumPanels(area = productionScreen.area)
-            productionScreenViewModel.setAffectDegree(direction = productionScreen.direction)
-            productionScreenViewModel.calculatePerPanel(incomingEnergy = productionScreen.incomingEnergy)
-            ProductionScreen(navController, productionScreenViewModel)
         }
     }
 }

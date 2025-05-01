@@ -48,17 +48,14 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
-import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
-import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
-import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
-import org.maplibre.android.maps.Style
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
 import org.ramani.compose.Symbol
@@ -97,13 +94,13 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {viewModel.showDialog()}) {
+                    IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
                         )
                     }
-                    IconButton(onClick = {viewModel.onFavorited()}) {
+                    IconButton(onClick = { viewModel.onFavorited() }) {
                         if (!state.isFavorited) {
                             Icon(
                                 imageVector = Icons.Outlined.FavoriteBorder,
@@ -172,8 +169,7 @@ fun MapLibre(
                 viewModel.onCoordinateChange(it)
             },
             cameraPosition = state.cameraPosition,
-            styleBuilder = Style.Builder()
-                .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
+            styleBuilder = mapStyle,
             properties = MapProperties(
                 maxPitch = 0.0, minZoom = LocationUIState().cameraPosition.zoom
             ),

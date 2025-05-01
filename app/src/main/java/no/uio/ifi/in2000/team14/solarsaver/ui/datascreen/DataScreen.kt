@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
@@ -55,12 +54,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import androidx.room.Query
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
-import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
@@ -70,8 +66,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.maps.Style
 import org.ramani.compose.CameraPosition
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
@@ -104,7 +100,7 @@ fun DataScreen(
         }
     }
 
-    LaunchedEffect(uiState.jobFinished){
+    LaunchedEffect(uiState.jobFinished) {
         if (uiState.jobFinished) {
             navController.navigate(ProductionScreen)
         }
@@ -134,13 +130,13 @@ fun DataScreen(
                 ),
                 // puts icon button on right side
                 actions = {
-                    IconButton(onClick = {viewModel.showDialog()}) {
+                    IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = "Informasjon"
                         )
                     }
-                    IconButton(onClick = {viewModel.onFavorited()}) {
+                    IconButton(onClick = { viewModel.onFavorited() }) {
                         if (!uiState.isFavourited) {
                             Icon(
                                 imageVector = Icons.Outlined.FavoriteBorder,
@@ -176,7 +172,7 @@ fun DataScreen(
                     title = { Text("Velg kallenavn som vil vises i favoritter") },
                     text = {
                         Column {
-                            if (uiState.errorMessage != null){
+                            if (uiState.errorMessage != null) {
                                 Text(
                                     text = uiState.errorMessage.toString(),
                                     textAlign = TextAlign.Center
@@ -232,7 +228,9 @@ fun DataScreen(
                     OutlinedTextField(
                         value = uiState.roofArea,
                         onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
-                        modifier = Modifier.width(130.dp).focusable(),
+                        modifier = Modifier
+                            .width(130.dp)
+                            .focusable(),
                         label = { Text(text = "Areal") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
@@ -266,7 +264,11 @@ fun DataScreen(
             Spacer(modifier = Modifier.height(20.dp))
             Button(
                 onClick = {
-                    if (!uiState.isFavourited) { viewModel.onButtonClick() } else { viewModel.updateNicknameDialog() }
+                    if (!uiState.isFavourited) {
+                        viewModel.onButtonClick()
+                    } else {
+                        viewModel.updateNicknameDialog()
+                    }
                     keyboardController?.hide() // closes the keyboard
                 }, enabled = isButtonEnabled, colors = ButtonColors(
                     containerColor = buttonColor,
@@ -295,7 +297,7 @@ fun MiniMapComposable(
     zoom: Double,
     zoomIn: () -> Unit,
     zoomOut: () -> Unit,
-    ){
+) {
 
     val viewModel = dataViewModel ?: productionViewModel
     Box(
@@ -309,8 +311,7 @@ fun MiniMapComposable(
         MapLibre(
             modifier = Modifier.fillMaxSize(),
             cameraPosition = CameraPosition(target = coordinate, zoom = zoom),
-            styleBuilder = Style.Builder()
-                .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
+            styleBuilder = mapStyle,
             properties = MapProperties(
                 maxPitch = 0.0,
                 minZoom = LocationUIState().cameraPosition.zoom
@@ -327,14 +328,14 @@ fun MiniMapComposable(
                 center = coordinate
             )
         }
-        Column (
+        Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Bottom
-        ){
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
-            ){
+            ) {
                 Column(
                     modifier = Modifier.padding(3.dp),
                 ) {

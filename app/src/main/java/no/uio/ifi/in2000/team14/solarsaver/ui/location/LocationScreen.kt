@@ -96,8 +96,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 actions = {
                     IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = "Informasjon"
+                            imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
                         )
                     }
                     IconButton(onClick = { viewModel.onFavorited() }) {
@@ -115,22 +114,29 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                             )
                         }
                     }
-                }
-            )
+                })
         },
         bottomBar = {
             CustomBottomAppBar(
                 listOf(
                     Triple(
                         "Kart",
-                        { Icon(painterResource(R.drawable.kart2), "Kart") },
-                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.LocationScreen) }
-                    ),
+                        {
+                            Icon(
+                                painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
+                            )
+                        },
+                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.LocationScreen) }),
                     Triple(
                         "Favoritter",
-                        { Icon(painterResource(R.drawable.favoritter), "Favoritter") },
-                        { navController.navigate(FavoriteScreen) }
-                    )
+                        {
+                            Icon(
+                                painterResource(R.drawable.favoritter),
+                                "Favoritter",
+                                tint = Color.Red
+                            )
+                        },
+                        { navController.navigate(FavoriteScreen) })
                 ), 0
             )
         },

@@ -76,7 +76,6 @@ import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -232,11 +231,14 @@ fun DataScreen(
                 ) {
                     Text(
                         text = uiState.address,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             MiniMapComposable(
                 dataViewModel = viewModel,
@@ -296,7 +298,7 @@ fun DataScreen(
                 setExpanded = { expanded = it },
                 label = "Velg retning"
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(40.dp))
             Button(
                 onClick = {
                     if (!uiState.isFavourited) {

@@ -68,6 +68,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.maplibre.android.geometry.LatLng
@@ -215,7 +216,38 @@ fun DataScreen(
             }
             // logic for info/help button
             if (uiState.showDialog) {
-                Information(onDismiss = { viewModel.hideDialog() })
+                Information(
+                    onDismiss = { viewModel.hideDialog() },
+                    InformationCardList(
+                        informationList = listOf(
+                            listOf(
+                                "Hva er denne skjermen til?",
+                                null,
+                                "Denne skjermen er avgjørende for å vite alt fra strømproduksjon til antall paneler mulig å plassere på taket.\n\n" +
+                                        "Det er viktig at verdiene skrevet/valgt i de ulike feltene er så nøyaktig som mulig for å få en korrekt beregning videre i appen."
+                            ),
+                            listOf(
+                                "Takareal",
+                                null,
+                                "Angir takets totale overfalteareal.\n\n" +
+                                        "Detet hjelper deg med å beregne energieffektiviteten, materialbehov og andre relaterte beregninger. \n\n" +
+                                        "Takarealet måles i kvadratmeter. Ta hensyn til taktes lengde og bredde."
+                            ),
+                            listOf(
+                                "Takets vinkel",
+                                null,
+                                "Angir vinkelen på taktes helling. Denne vinkelen er avgjørende for beregninger som solpanelorientering og snølast."
+                            ),
+                            listOf(
+                                "Takretning",
+                                null,
+                                "Velg hvilken retning taket vender. \n\n" +
+                                        "Dette er viktig for å optimalisere enegiproduksjonen og eksponering for været.\n\n" +
+                                        "Velg den primære retningen taket vender mot for å få en korrekt analyse."
+                            ),
+                        )
+                    )
+                )
             }
 
             Card(
@@ -259,7 +291,7 @@ fun DataScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Areal:"
+                        text = "Takareal:"
                     )
                     OutlinedTextField(
                         value = uiState.roofArea,

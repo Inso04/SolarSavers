@@ -54,6 +54,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.ramani.compose.MapLibre
@@ -127,16 +128,11 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                             )
                         },
                         { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.LocationScreen) }),
-                    Triple(
-                        "Favoritter",
-                        {
-                            Icon(
-                                painterResource(R.drawable.favoritter),
-                                "Favoritter",
-                                tint = Color.Red
-                            )
-                        },
-                        { navController.navigate(FavoriteScreen) })
+                    Triple("Favoritter", {
+                        Icon(
+                            painterResource(R.drawable.favoritter), "Favoritter", tint = Color.Red
+                        )
+                    }, { navController.navigate(FavoriteScreen) })
                 ), 0
             )
         },
@@ -149,9 +145,34 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
         ) {
             // logic for info/help button
             if (state.showDialog) {
-                Information(onDismiss = { viewModel.hideDialog() })
+                Information(
+                    onDismiss = { viewModel.hideDialog() }, InformationCardList(
+                        informationList = listOf(
+                            listOf(
+                                "Hva er denne skjermen til?",
+                                null,
+                                "På denne skjermen kan du finne en lokasjon som du ønsker å legge til i favoritter eller å direkte undersøke resultatene solcellepaneler kan produsere her.\n\nTrykk deg videre gjennom kortene for å lese en forklaring av hva som kan gjøres på skjermen."
+                            ),
+                            listOf(
+                                "Hvordan søke opp en addresse?",
+                                null,
+                                "Dersom du har en spesifikk addresse du vil undersøke, er det bare å skrive inn gatenavn og nummer i tekst-feltet merket med 'Addresse' øverst på skjermen. Det vil da komme opp en markør.\n\nDet går også an å trykke på kartet for å velge en lokasjon. Da vil markøren flyttes til eller dukke opp der du trykket. Markøren kan også dras på for å flytte den nøyaktig der sollcellene skal være."
+                            ),
+                            listOf(
+                                "Hvordan navigere herfra?",
+                                null,
+                                "Hvis du har lagt inn stedet du vil undersøke, trykk på 'Ferdig' nederst på skjermen. Om du vil legge det markerte stedet til i favoritter, trykk på hjertet øverst til høyre på skjermen så det er rødt.\n\nHvis du vil se en oversikt over eksisterende favoritter og undersøke disse, trykk på hjertet nederst til høyre på skjermen."
+                            ),
+                            listOf(
+                                "Hvordan interagere med kartet?",
+                                null,
+                                "Du kan bevege kartet ved å dra på det. Pass på at om du drar på lokasjonsmarkøren beveger du den og ikke kartet.\nDu kan zoome ved knappene nederst til høyre eller ved å knipe på kartet."
+                            )
+                        )
+                    )
+                )
             }
-            MapLibre(
+            LocationScreenMap(
                 state, viewModel, navController, keyboardController
             )
         }
@@ -159,7 +180,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
 }
 
 @Composable
-fun MapLibre(
+fun LocationScreenMap(
     state: LocationUIState,
     viewModel: LocationScreenViewModel,
     navController: NavController,

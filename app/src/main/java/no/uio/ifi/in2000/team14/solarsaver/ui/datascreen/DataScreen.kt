@@ -27,6 +27,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -293,9 +294,6 @@ fun DataScreen(
             ) {
                 Text(text = "Beregn estimert energi")
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-            ResultCard(viewModel)
         }
     }
 }
@@ -371,32 +369,6 @@ fun MiniMapComposable(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun ResultCard(viewModel: DataViewModel, modifier: Modifier = Modifier) {
-    val uiState by viewModel.dataUIState.collectAsState()
-
-    Card(modifier = Modifier.padding(8.dp)) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = "Estimert netto inkommende solstråling", modifier = Modifier.padding(10.dp)
-            )
-            Text(
-                text = "${uiState.incomingSolarEnergy.roundToInt()} kWh/m²/måned"
-            )
-            Text(
-                text = "Estimert månedlig strømproduksjon", modifier = Modifier.padding(10.dp)
-            )
-            Text(
-                text = "${uiState.expectedPowerProduction.roundToInt()} kWh/måned",
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
         }
     }
 }

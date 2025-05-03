@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -26,51 +28,47 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
 @Composable
-fun Information(onDismiss: () -> Unit) {
-    val informationCardList = InformationCardList()
+fun Information(onDismiss: () -> Unit, infocardList: InformationCardList = InformationCardList()) {
     var index: Int by remember { mutableIntStateOf(value = 0) }
-    val indexMax: Int = informationCardList.informationList.size
+    val indexMax: Int = infocardList.informationList.size
     val showDialog by remember { mutableStateOf(true) }
 
     if (showDialog) {
         Dialog(onDismissRequest = onDismiss) {
             Card {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row {
-                        Box(
-                            modifier = Modifier
-                                .align(alignment = Alignment.CenterVertically)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(15.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(
+                            modifier = Modifier,
+                            onClick = { index -= 1 },
+                            enabled = index != 0  // Will be disabled if index is at the first page
                         ) {
-                            IconButton(
-                                modifier = Modifier,
-                                onClick = { index -= 1 },
-                                enabled = index != 0  // Will be disabled if index is at the first page
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                    contentDescription = ""
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                contentDescription = ""
+                            )
                         }
                         InformationCard(
-                            title = informationCardList.informationList[index][0].toString(),
-                            image = informationCardList.informationList[index][1] as Int?,
-                            information = informationCardList.informationList[index][2].toString()
+                            title = infocardList.informationList[index][0].toString(),
+                            image = infocardList.informationList[index][1] as Int?,
+                            information = infocardList.informationList[index][2].toString(),
+                            modifier = Modifier.weight(1f)
                         )
-                        Box(
-                            modifier = Modifier
-                                .align(alignment = Alignment.CenterVertically)
+                        IconButton(
+                            modifier = Modifier,
+                            onClick = { index += 1 },
+                            enabled = index != (indexMax - 1)  // Will be disabled if index is at the last page
                         ) {
-                            IconButton(
-                                modifier = Modifier,
-                                onClick = { index += 1 },
-                                enabled = index != (indexMax - 1)  // Will be disabled if index is at the last page
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = ""
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = ""
+                            )
                         }
                     }
 

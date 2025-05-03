@@ -43,6 +43,7 @@ import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import kotlin.math.roundToInt
 
@@ -125,7 +126,61 @@ fun WeatherScreen(
 
             ) {
                 if (state.showDialog) {
-                    Information(onDismiss = { viewModel.hideDialog() })
+                    Information(
+                        onDismiss = { viewModel.hideDialog() },
+                        InformationCardList(
+                            informationList = listOf(
+                                listOf(
+                                    "Hva er denne skjermen til?",
+                                    null,
+                                    "Vær og klima spiller en stor rolle når det kommer til effekten av solceller. \n\n" +
+                                            "Ved hjelp av METs værdata, henter vi derfor ut de mest relevante værvariablene for valgt lokasjon. "+
+                                            "Disse brukes videre i beregningen av solcellenes effekt på ditt tak. \n\nDenne skjermen er til for at du" +
+                                            " skal kunne få en oversikt over disse variablene, og hvordan de potensielt kan være med på å bestemme effekten av eventuelle solcellepaneler.  "
+
+                                ),
+                                listOf(
+                                    "Verdier",
+                                    null,
+                                    "Foruten temperatur, så vil verdien for en gitt variabel vises som henholdsvis 'lav', 'middels' eller 'høy'.\n\n" +
+                                            "For skydekke og snø, så vil en lav verdi være optimalt. \n\n" +
+                                            "For solstråling, så vil en høy verdi være optimalt. \n\n" +
+                                            "For temperatur, så vil alt mellom -10°C og 10°C være optimalt."
+                                ),
+                                listOf(
+                                    "Skydekke",
+                                    R.drawable.clouds,
+                                    "Skydekke handler om hvor mye skydekke et område har i gjennomsnitt, i løpet av en lenger periode. \n\n" +
+                                            "Skyer har en relativt lav påvirkning på solceller - men en skyfri himmel vil alltid" +
+                                            " være å foretrekke ovenfor en overskyet himmel. \n\nForskjellene på skydekke innad i Norge er generelt veldig lave, så de fleste områder" +
+                                            " vil ha en normal måling av skydekke."
+                                ),
+                                listOf(
+                                    "Solstråling",
+                                    R.drawable.radiation,
+                                    "Solstråling handler om hvor mye solstråling som faktisk treffer et gitt område. \n\n" +
+                                            "Dette måles som oftest i Kilowatt-timer (kw/h), og er den absolutt viktigste variabelen av de alle. \n\n" +
+                                            "Jo lenger sør en bor, desto mer solstråling vil komme frem. Jo mer solstråling som kommer frem, desto" +
+                                            " mer energi kan et solcellepanel ta utnytte av. "
+
+                                ),
+                                listOf(
+                                    "Snø",
+                                    R.drawable.snow,
+                                    "Snø baserer seg på mengden snø som ligger på bakkenivå. \n\nGenerelt så vil ikke snø som nedbør være en påvirkningsfaktor " +
+                                            "for solcellene, men et tykt lag snø som legger seg oppå solcellepanelene vil kunne redusere effektiviteten. \n\n" +
+                                            "Disse snø-verdiene er som regel høyere desto lenger nord man befinner seg."
+                                ),
+                                listOf(
+                                    "Temperatur",
+                                    R.drawable.temperature,
+                                    "Temperatur vil kun ha en negativ påvirkning på solceller dersom gradene overstiger 25°C eller " +
+                                            "synker under -40°C. \n\nDet er faktisk slik at solcellene er mest effektive når det er kaldt, noe som gjør " +
+                                            "at Norge er et effektivt solcelle-land, selv på vinteren! "
+                                ),
+                            )
+                        )
+                        )
                 }
                 Text(
                     text = "Gjennomsnittlige værvariabler for din lokasjon i løpet av et år",
@@ -148,23 +203,12 @@ fun WeatherScreen(
                     )
                 ) {
                     item {
-                        WeatherCard(R.drawable.clouds, "Skydekke", viewModel.calculateCloudLevel())
-                    }
-                    item {
-                        HorizontalDivider(modifier = Modifier.height(5.dp))
-                    }
-                    item {
                         WeatherCard(
-                            R.drawable.temperature,
-                            "Temperatur",
-                            "${String.format("%.1f", state.temperature)} °C"
+                            R.drawable.clouds,
+                            "Skydekke",
+                            viewModel.calculateCloudLevel(),
+                            92
                         )
-                    }
-                    item {
-                        HorizontalDivider(modifier = Modifier.height(5.dp))
-                    }
-                    item {
-                        WeatherCard(R.drawable.snow, "Snø", viewModel.calculateSnowLevel())
                     }
                     item {
                         HorizontalDivider(modifier = Modifier.height(5.dp))
@@ -173,7 +217,30 @@ fun WeatherScreen(
                         WeatherCard(
                             R.drawable.radiation,
                             "Solstråling",
-                            viewModel.calculateRadiationLevel()
+                            viewModel.calculateRadiationLevel(),
+                            hgt = 92
+                        )
+                    }
+                    item {
+                        HorizontalDivider(modifier = Modifier.height(5.dp))
+                    }
+                    item {
+                        WeatherCard(
+                            R.drawable.snow,
+                            "Snø",
+                            viewModel.calculateSnowLevel(),
+                            hgt = 92
+                        )
+                    }
+                    item {
+                        HorizontalDivider(modifier = Modifier.height(5.dp))
+                    }
+                    item {
+                        WeatherCard(
+                            R.drawable.temperature,
+                            "Temperatur",
+                            "${String.format("%.1f", state.temperature)} °C",
+                            hgt = 50
                         )
                     }
                 }
@@ -186,7 +253,8 @@ fun WeatherScreen(
 fun WeatherCard(
     painter: Int,
     headline: String,
-    value: String
+    value: String,
+    hgt: Int
 ){
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp),
@@ -206,7 +274,7 @@ fun WeatherCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
-                    .height(100.dp),
+                    .height(hgt.dp),
                 painter = painterResource(painter),
                 contentDescription = null,
                 contentScale = ContentScale.Fit

@@ -291,6 +291,12 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
+    fun updateJobFinished(){
+        _dataUIState.update {
+            it.copy(jobFinished = false)
+        }
+    }
+
     fun onFavorited(){
         _dataUIState.update {
             it.copy(isFavourited = !_dataUIState.value.isFavourited)

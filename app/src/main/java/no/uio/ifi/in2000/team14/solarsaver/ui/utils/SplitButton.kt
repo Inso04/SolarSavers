@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -42,10 +41,6 @@ fun SplitButton(
 ) {
     Row {
         val spacerWidth = 5
-        val modifier =
-            Modifier
-                .width((LocalConfiguration.current.screenWidthDp - (buttonContent.size - 1) * spacerWidth).dp / buttonContent.size)
-                .fillMaxHeight()
         for (i in buttonContent.indices) {
             if (i != 0) Box(
                 modifier = Modifier
@@ -54,15 +49,21 @@ fun SplitButton(
                     .background(MaterialTheme.colorScheme.outline)
             )
             Button(
-                onClick = buttonContent[i].third, modifier = modifier, shape = RoundedCornerShape(
+                onClick = buttonContent[i].third,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                shape = RoundedCornerShape(
                     bottomStartPercent = if (i == 0 && roundedEnd) 50 else 0,
                     topStartPercent = if (i == 0 && roundedEnd) 50 else 0,
                     bottomEndPercent = if (i == buttonContent.size - 1 && roundedEnd) 50 else 0,
                     topEndPercent = if (i == buttonContent.size - 1 && roundedEnd) 50 else 0,
-                ), colors = ButtonDefaults.buttonColors(
+                ),
+                colors = ButtonDefaults.buttonColors(
                     disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer
-                ), enabled = isActive != i,
+                ),
+                enabled = isActive != i,
                 border = BorderStroke(width = 4.dp, color = MaterialTheme.colorScheme.primary)
             ) {
                 Column(

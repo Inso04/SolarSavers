@@ -219,6 +219,25 @@ fun DataScreen(
                 Information(onDismiss = { viewModel.hideDialog() })
             }
 
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp)
+                    .height(50.dp),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Text(
+                        text = uiState.address,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
             MiniMapComposable(
                 dataViewModel = viewModel,
                 lat = uiState.latitude,
@@ -227,6 +246,8 @@ fun DataScreen(
                 zoomIn = { viewModel.zoomIn() },
                 zoomOut = { viewModel.zoomOut() }
             )
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             Row(
                 modifier = Modifier.padding(8.dp),
@@ -266,6 +287,7 @@ fun DataScreen(
             }
 
             Spacer(modifier = Modifier.height(20.dp))
+
             DropDownMenu(
                 nameList = Direction.entries,
                 chosenOption = uiState.roofDirection,

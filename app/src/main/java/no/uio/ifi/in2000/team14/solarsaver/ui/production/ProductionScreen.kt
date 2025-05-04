@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -50,6 +51,7 @@ import androidx.navigation.compose.rememberNavController
 import coil3.compose.AsyncImagePainter
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
+import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
@@ -101,6 +103,15 @@ fun ProductionScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .shadow(8.dp),
+                navigationIcon = {
+                    IconButton(onClick = { navController.navigate(LocationScreen(false)) }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Home,
+                            tint = Color.Black,
+                            contentDescription = "Home"
+                        )
+                    }
+                },
                 title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarColors(
                     scrolledContainerColor = topBarColor,

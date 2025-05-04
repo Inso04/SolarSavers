@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
@@ -103,6 +105,7 @@ fun DataScreen(
     LaunchedEffect(uiState.jobFinished) {
         if (uiState.jobFinished) {
             navController.navigate(ProductionScreen)
+            viewModel.updateJobFinished()
         }
     }
 
@@ -120,6 +123,15 @@ fun DataScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 modifier = Modifier.fillMaxWidth(),
+                navigationIcon = {
+                    IconButton(onClick = { navController.navigate(LocationScreen(uiState.isFavourited)) }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Home,
+                            tint = Color.Black,
+                            contentDescription = "Home"
+                        )
+                    }
+                },
                 title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarColors(
                     scrolledContainerColor = topBarColor,

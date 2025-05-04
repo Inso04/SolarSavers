@@ -1,17 +1,12 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.production
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -30,28 +25,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
+import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ProductionCard
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
-import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.maps.Style
-import org.ramani.compose.CameraPosition
-import org.ramani.compose.MapLibre
-import org.ramani.compose.MapProperties
-import org.ramani.compose.Symbol
-import org.ramani.compose.UiSettings
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,7 +93,27 @@ fun ProductionScreen(
         },
         // containerColor = Color(0xFFD0BCFF),
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
-
+        bottomBar = {
+            CustomBottomAppBar(
+                listOf(
+                    Triple(
+                        "Results",
+                        { Icon(painterResource(R.drawable.results), "Results") },
+                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.ProductionScreen) }
+                    ),
+                    Triple(
+                        "Finance",
+                        { Icon(painterResource(R.drawable.finance), "Finance") },
+                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.FinanceScreen) }
+                    ),
+                    Triple(
+                        "Weather",
+                        { Icon(painterResource(R.drawable.weather), "Weather") },
+                        { navController.navigate(WeatherScreen) }
+                    )
+                ), 0
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -138,52 +149,15 @@ fun ProductionScreen(
                     )
                 )
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(.9f)
-                    .height(200.dp)
-                    .clip(shape = RoundedCornerShape(10.dp)),
-            ) {
-                // TODO: Card is here as replacement for MapLibre in preview
-//                Card(
-//                    modifier = Modifier.fillMaxSize()
-//                ) {
-//                    Text("Ayooooo")
-//                }
-                val coordinate = LatLng(uiState.latitude, uiState.longitude)
-                MapLibre(
-                    modifier = Modifier.fillMaxSize(),
-                    cameraPosition = CameraPosition(target = coordinate, zoom = uiState.zoom),
-                    styleBuilder = Style.Builder()
-                        .fromUri("https://api.maptiler.com/maps/basic-v2/style.json?key=D9c6YaVwQPc9K4edMDf1"),
-                    properties = MapProperties(
-                        maxPitch = 0.0,
-                        minZoom = ProductionUIState().zoom
-                    ),
-                    uiSettings = UiSettings(
-                        isLogoEnabled = false,
-                        isAttributionEnabled = false,
-                        rotateGesturesEnabled = false,
-                        scrollGesturesEnabled = false,
-                        zoomGesturesEnabled = false,
-                    )
-                ) {
-                    Symbol(
-                        center = coordinate
-                    )
-                }
-                Column (
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Bottom
-                ){
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ){
-                        ZoomButton(onClickIn = { viewModel.zoomIn() }, onClickOut = { viewModel.zoomOut() })
-                    }
-                }
-            }
+
+            MiniMapComposable(
+                lat = uiState.latitude,
+                lon = uiState.longitude,
+                zoom = uiState.zoom,
+                zoomIn = { viewModel.zoomIn() },
+                zoomOut = { viewModel.zoomOut() }
+            )
+
             Spacer(modifier = Modifier.padding(10.dp))
 
             LazyVerticalGrid(
@@ -206,6 +180,7 @@ fun ProductionScreen(
         }
     }
 }
+
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable

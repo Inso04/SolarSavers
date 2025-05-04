@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
@@ -47,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -58,7 +56,6 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
-import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
@@ -67,7 +64,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.maplibre.android.geometry.LatLng
 import org.ramani.compose.CameraPosition
@@ -219,7 +216,6 @@ fun DataScreen(
             }
 
             MiniMapComposable(
-                dataViewModel = viewModel,
                 lat = uiState.latitude,
                 lon = uiState.longitude,
                 zoom = uiState.zoom,
@@ -302,8 +298,6 @@ fun DataScreen(
 
 @Composable
 fun MiniMapComposable(
-    dataViewModel: DataViewModel? = null,
-    productionViewModel: ProductionScreenViewModel? = null,
     lat: Double,
     lon: Double,
     zoom: Double,
@@ -311,7 +305,6 @@ fun MiniMapComposable(
     zoomOut: () -> Unit,
 ) {
 
-    val viewModel = dataViewModel ?: productionViewModel
     Box(
         modifier = Modifier
             .fillMaxWidth(.9f)
@@ -351,24 +344,7 @@ fun MiniMapComposable(
                 Column(
                     modifier = Modifier.padding(3.dp),
                 ) {
-                    MapIconButton(
-                        onClick = zoomIn
-                    ) {
-                        Icon(
-                            Icons.Filled.Add,
-                            contentDescription = "zoom inn",
-                            tint = Color.White
-                        )
-                    }
-                    MapIconButton(
-                        onClick = zoomOut
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.remove_24px),
-                            contentDescription = "zoom ut",
-                            tint = Color.White
-                        )
-                    }
+                    ZoomButton(onClickIn = zoomIn, onClickOut = zoomOut)
                 }
             }
         }

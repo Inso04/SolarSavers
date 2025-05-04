@@ -48,8 +48,12 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     androidTestImplementation(platform(libs.androidx.compose.bom))
 
+
     debugImplementation(libs.androidx.ui.test.manifest)
     debugImplementation(libs.androidx.ui.tooling)
+
+
+
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

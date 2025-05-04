@@ -3,17 +3,8 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.utils
 import no.uio.ifi.in2000.team14.solarsaver.R
 
 data class InformationCardList(
+
     val informationList: List<List<Any?>> = listOf(
-
-        /*
-        Format:
-        listOf(
-            "title",
-            picture as an R.drawable,
-            "description"
-        ),
-         */
-
         listOf(
             "Hva er SolarSaver?",
             R.drawable.solarsaver_med_tekst,
@@ -45,4 +36,26 @@ data class InformationCardList(
             "Trykk på knappen 'Beregn estimert energi' og resultatet vil vises i kWh/måned."
         )
     )
-)
+) {
+    companion object {
+        fun forFavorites(): InformationCardList = InformationCardList(
+            listOf(
+                listOf(
+                    "Hva er favoritter?",
+                    null,
+                    "Her kan du lagre og administrere dine favorittlokasjoner for rask tilgang."
+                ),
+                listOf(
+                    "Hvordan legge til favoritt?",
+                    null,
+                    "På kartskjermen, trykk på hjertet for å lagre en adresse som favoritt."
+                ),
+                listOf(
+                    "Hvordan fjerne favoritt?",
+                    null,
+                    "På denne siden, trykk på fjern-knappen ved siden av adressen."
+                )
+            )
+        )
+    }
+}

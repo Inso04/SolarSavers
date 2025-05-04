@@ -70,6 +70,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.maplibre.android.geometry.LatLng
 import org.ramani.compose.CameraPosition
@@ -405,24 +406,7 @@ fun MiniMapComposable(
                 Column(
                     modifier = Modifier.padding(3.dp),
                 ) {
-                    MapIconButton(
-                        onClick = zoomIn
-                    ) {
-                        Icon(
-                            Icons.Filled.Add,
-                            contentDescription = "zoom inn",
-                            tint = Color.White
-                        )
-                    }
-                    MapIconButton(
-                        onClick = zoomOut
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.remove_24px),
-                            contentDescription = "zoom ut",
-                            tint = Color.White
-                        )
-                    }
+                    ZoomButton(onClickIn = zoomIn, onClickOut = zoomOut)
                 }
             }
         }

@@ -42,6 +42,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ProductionCard
 import kotlin.math.roundToInt
 
@@ -115,66 +116,75 @@ fun ProductionScreen(
             )
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding)
-                .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            // logic for info/help button
-            if (uiState.showDialog) {
-                Information(
-                    onDismiss = { viewModel.hideDialog() }, InformationCardList(
-                        informationList = listOf(
-                            listOf(
-                                "Hva er denne skjermen til?",
-                                null,
-                                "Her kan du se et estimat for hvor mye strøm som kan produseres i løpet av ett år.  Merk at disse kun er estimater basert på gjennomsnitt, som betyr at verdiene kan variere fra år til år."
-                            ), listOf(
-                                "Netto strøm per panel?",
-                                null,
-                                "Under ideelle forhold, er dette tallet et estimat på hvor mange kilowattimer hvert av dine installerte paneler vil produsere i løpet av en måned."
-                            ), listOf(
-                                "Hvor mange paneler kan jeg ha på taket mitt?",
-                                null,
-                                "Hvert standard panel er på ca. 1,6 kvadratmeter, og tallet du ser er maks antall paneler du kan ha plass til på ditt tak, gitt takarealet ditt og optimale forhold.  Avhengig av takets fasong kan det reelle tallet være lavere.\n\nTa kontakt med en lokal installatør av solceller eller bruk solkart.no for nærmere informasjon om installasjon av paneler og assosierte kostnader."
-                            ), listOf(
-                                "Hva betyr 'Virkningsgrad'?",
-                                null,
-                                "Virkningsgrad er basert på retningen på taket du valgte da du la inn informasjonen, sammen med arealet og vinkelen på taket.  Generelt anbefales det å ha solceller på et tak vendt mot sør, men dersom du har et hus med øst/vest-vinklet tak, er vest et bedre alternativ."
+
+        if (uiState.expectedPowerProduction == 0.0){
+            LoadingScreen()
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(innerPadding)
+                    .padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                // logic for info/help button
+                if (uiState.showDialog) {
+                    Information(
+                        onDismiss = { viewModel.hideDialog() }, InformationCardList(
+                            informationList = listOf(
+                                listOf(
+                                    "Hva er denne skjermen til?",
+                                    null,
+                                    "Her kan du se et estimat for hvor mye strøm som kan produseres i løpet av ett år.  Merk at disse kun er estimater basert på gjennomsnitt, som betyr at verdiene kan variere fra år til år."
+                                ), listOf(
+                                    "Netto strøm per panel?",
+                                    null,
+                                    "Under ideelle forhold, er dette tallet et estimat på hvor mange kilowattimer hvert av dine installerte paneler vil produsere i løpet av en måned."
+                                ), listOf(
+                                    "Hvor mange paneler kan jeg ha på taket mitt?",
+                                    null,
+                                    "Hvert standard panel er på ca. 1,6 kvadratmeter, og tallet du ser er maks antall paneler du kan ha plass til på ditt tak, gitt takarealet ditt og optimale forhold.  Avhengig av takets fasong kan det reelle tallet være lavere.\n\nTa kontakt med en lokal installatør av solceller eller bruk solkart.no for nærmere informasjon om installasjon av paneler og assosierte kostnader."
+                                ), listOf(
+                                    "Hva betyr 'Virkningsgrad'?",
+                                    null,
+                                    "Virkningsgrad er basert på retningen på taket du valgte da du la inn informasjonen, sammen med arealet og vinkelen på taket.  Generelt anbefales det å ha solceller på et tak vendt mot sør, men dersom du har et hus med øst/vest-vinklet tak, er vest et bedre alternativ."
+                                )
                             )
                         )
                     )
+                }
+
+                MiniMapComposable(
+                    lat = uiState.latitude,
+                    lon = uiState.longitude,
+                    zoom = uiState.zoom,
+                    zoomIn = { viewModel.zoomIn() },
+                    zoomOut = { viewModel.zoomOut() }
                 )
-            }
 
-            MiniMapComposable(
-                lat = uiState.latitude,
-                lon = uiState.longitude,
-                zoom = uiState.zoom,
-                zoomIn = { viewModel.zoomIn() },
-                zoomOut = { viewModel.zoomOut() }
-            )
+                Spacer(modifier = Modifier.padding(10.dp))
 
-            Spacer(modifier = Modifier.padding(10.dp))
-
-            LazyVerticalGrid(
-                modifier = Modifier.fillMaxWidth(),
-                columns = GridCells.Fixed(2),
-            ) {
-                item {
-                    ProductionCard("Årlig produksjon", "${uiState.expectedPowerProduction.roundToInt()}", "kWh")
-                }
-                item {
-                    ProductionCard("Netto strøm per panel", "${uiState.perPanel}", "kWh/p/m")
-                }
-                item {
-                    ProductionCard("Antall paneler", "${uiState.numPanels}", null)
-                }
-                item {
-                    ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+                LazyVerticalGrid(
+                    modifier = Modifier.fillMaxWidth(),
+                    columns = GridCells.Fixed(2),
+                ) {
+                    item {
+                        ProductionCard(
+                            "Årlig produksjon",
+                            "${uiState.expectedPowerProduction.roundToInt()}",
+                            "kWh"
+                        )
+                    }
+                    item {
+                        ProductionCard("Netto strøm per panel", "${uiState.perPanel}", "kWh/p/m")
+                    }
+                    item {
+                        ProductionCard("Antall paneler", "${uiState.numPanels}", null)
+                    }
+                    item {
+                        ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+                    }
                 }
             }
         }

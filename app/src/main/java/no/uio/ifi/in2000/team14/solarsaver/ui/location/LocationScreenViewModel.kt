@@ -96,7 +96,7 @@ class LocationScreenViewModel : ViewModel() {
 
     private fun isValidAddress(address: String): Boolean {
         val regex = Regex("^[\\p{L}\\p{M} \\-.']+\\s\\d+[a-zA-Z]?$")
-        return regex.matches(address)
+        return regex.matches(address.trim())
     }
 
     private fun setSnackBarMessage(msg: String?) {

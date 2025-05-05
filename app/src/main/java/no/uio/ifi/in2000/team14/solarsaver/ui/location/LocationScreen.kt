@@ -1,19 +1,15 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.location
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
@@ -54,7 +50,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
@@ -127,31 +124,48 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                             )
                         },
                         { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.LocationScreen) }),
-                    Triple(
-                        "Favoritter",
-                        {
-                            Icon(
-                                painterResource(R.drawable.favoritter),
-                                "Favoritter",
-                                tint = Color.Red
-                            )
-                        },
-                        { navController.navigate(FavoriteScreen) })
+                    Triple("Favoritter", {
+                        Icon(
+                            painterResource(R.drawable.favoritter), "Favoritter", tint = Color.Red
+                        )
+                    }, { navController.navigate(FavoriteScreen) })
                 ), 0
             )
         },
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
     ) { innerPadding ->
-        Column(
+        // logic for info/help button
+        if (state.showDialog) {
+            Information(
+                onDismiss = { viewModel.hideDialog() }, InformationCardList(
+                    informationList = listOf(
+                        listOf(
+                            "Hva er denne skjermen til?",
+                            null,
+                            "På denne skjermen kan du finne en lokasjon som du ønsker å legge til i favoritter eller å direkte undersøke resultatene solcellepaneler kan produsere her.\n\nTrykk deg videre gjennom kortene for å lese en forklaring av hva som kan gjøres på skjermen."
+                        ), listOf(
+                            "Hvordan søke opp en addresse?",
+                            null,
+                            "Dersom du har en spesifikk addresse du vil undersøke, er det bare å skrive inn gatenavn og nummer i tekst-feltet merket med 'Addresse' øverst på skjermen. Det vil da komme opp en markør.\n\nDet går også an å trykke på kartet for å velge en lokasjon. Da vil markøren flyttes til eller dukke opp der du trykket. Markøren kan også dras på for å flytte den nøyaktig der sollcellene skal være."
+                        ), listOf(
+                            "Hvordan navigere herfra?",
+                            null,
+                            "Hvis du har lagt inn stedet du vil undersøke, trykk på 'Ferdig' nederst på skjermen. Om du vil legge det markerte stedet til i favoritter, trykk på hjertet øverst til høyre på skjermen så det er rødt.\n\nHvis du vil se en oversikt over eksisterende favoritter og undersøke disse, trykk på hjertet nederst til høyre på skjermen."
+                        ), listOf(
+                            "Hvordan interagere med kartet?",
+                            null,
+                            "Du kan bevege kartet ved å dra på det. Pass på at om du drar på lokasjonsmarkøren beveger du den og ikke kartet.\nDu kan zoome ved knappene nederst til høyre eller ved å knipe på kartet."
+                        )
+                    )
+                )
+            )
+        }
+        Box(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            // logic for info/help button
-            if (state.showDialog) {
-                Information(onDismiss = { viewModel.hideDialog() })
-            }
-            MapLibre(
+            LocationScreenMap(
                 state, viewModel, navController, keyboardController
             )
         }
@@ -159,7 +173,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
 }
 
 @Composable
-fun MapLibre(
+fun LocationScreenMap(
     state: LocationUIState,
     viewModel: LocationScreenViewModel,
     navController: NavController,
@@ -193,12 +207,7 @@ fun MapLibre(
                 )
             }
         }
-        // Column containing the content on top of the map.
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             TextField(
                 value = state.address,
                 onValueChange = { viewModel.onAddressChange(it) },
@@ -215,69 +224,45 @@ fun MapLibre(
                     unfocusedIndicatorColor = Color.Transparent
                 )
             )
+        }
 
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter
+        ) {
+            Button(
+                onClick = {
+                    navController.navigate(
+                        DataScreen(
+                            state.coordinate!!.latitude,
+                            state.coordinate.longitude,
+                            state.address,
+                            state.isFavorited
+                        )
+                    )
+                },
+                modifier = Modifier
+                    .padding(bottom = 5.dp)
+                    .fillMaxWidth(0.5f)
+                    .height(45.dp),
+                colors = ButtonColors(
+                    containerColor = buttonColor,
+                    contentColor = Color.White,
+                    disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
+                    disabledContentColor = Color.Black.copy(alpha = 0.5f),
+                ),
+                enabled = state.hasLocation
             ) {
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End
-                ) {
-                    //Column(
-                    //modifier = Modifier.padding(end = 7.dp), horizontalAlignment = Alignment.End
-                    //) {
-
-                    MapIconButton(
-                        onClick = { viewModel.zoomOut() },
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(45.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.remove_24px),
-                            contentDescription = "zoom ut",
-                            tint = Color.White
-                        )
-                    }
-                    MapIconButton(
-                        onClick = { viewModel.zoomIn() },
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(45.dp)
-                    ) {
-                        Icon(
-                            Icons.Filled.Add, contentDescription = "zoom inn", tint = Color.White
-                        )
-                    }
-                    //}
-                }
-                Button(
-                    onClick = {
-                        navController.navigate(
-                            DataScreen(
-                                state.coordinate!!.latitude,
-                                state.coordinate.longitude,
-                                state.address,
-                                state.isFavorited
-                            )
-                        )
-                    },
-                    modifier = Modifier
-                        .padding(vertical = 10.dp)
-                        .fillMaxWidth(0.9f)
-                        .height(60.dp),
-                    colors = ButtonColors(
-                        containerColor = buttonColor,
-                        contentColor = Color.White,
-                        disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
-                        disabledContentColor = Color.Black.copy(alpha = 0.5f),
-                    ),
-                    enabled = state.hasLocation
-                ) {
-                    Text("Ferdig")
-                }
+                Text("Ferdig")
             }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.99f)
+                .fillMaxHeight(),
+            contentAlignment = Alignment.BottomEnd
+        ) {
+            ZoomButton(onClickIn = { viewModel.zoomIn() }, onClickOut = { viewModel.zoomOut() })
         }
     }
 }

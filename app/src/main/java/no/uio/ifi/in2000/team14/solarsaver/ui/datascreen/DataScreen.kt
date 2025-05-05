@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
@@ -27,6 +26,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -47,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -58,7 +57,6 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
-import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
 import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
@@ -67,7 +65,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MapIconButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.maplibre.android.geometry.LatLng
 import org.ramani.compose.CameraPosition
@@ -75,7 +74,6 @@ import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -215,8 +213,61 @@ fun DataScreen(
             }
             // logic for info/help button
             if (uiState.showDialog) {
-                Information(onDismiss = { viewModel.hideDialog() })
+                Information(
+                    onDismiss = { viewModel.hideDialog() },
+                    InformationCardList(
+                        informationList = listOf(
+                            listOf(
+                                "Hva er denne skjermen til?",
+                                null,
+                                "Denne skjermen er avgjørende for å vite alt fra strømproduksjon til antall paneler mulig å plassere på taket.\n\n" +
+                                        "Det er viktig at verdiene skrevet/valgt i de ulike feltene er så nøyaktig som mulig for å få en korrekt beregning videre i appen."
+                            ),
+                            listOf(
+                                "Takareal",
+                                null,
+                                "Angir takets totale overfalteareal.\n\n" +
+                                        "Detet hjelper deg med å beregne energieffektiviteten, materialbehov og andre relaterte beregninger. \n\n" +
+                                        "Takarealet måles i kvadratmeter. Ta hensyn til taktes lengde og bredde."
+                            ),
+                            listOf(
+                                "Takets vinkel",
+                                null,
+                                "Angir vinkelen på taktes helling. Denne vinkelen er avgjørende for beregninger som solpanelorientering og snølast."
+                            ),
+                            listOf(
+                                "Takretning",
+                                null,
+                                "Velg hvilken retning taket vender. \n\n" +
+                                        "Dette er viktig for å optimalisere enegiproduksjonen og eksponering for været.\n\n" +
+                                        "Velg den primære retningen taket vender mot for å få en korrekt analyse."
+                            ),
+                        )
+                    )
+                )
             }
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp)
+                    .height(50.dp),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Text(
+                        text = uiState.address,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             MiniMapComposable(
                 dataViewModel = viewModel,
@@ -227,6 +278,8 @@ fun DataScreen(
                 zoomOut = { viewModel.zoomOut() }
             )
 
+            Spacer(modifier = Modifier.height(20.dp))
+
             Row(
                 modifier = Modifier.padding(8.dp),
             ) {
@@ -235,7 +288,7 @@ fun DataScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Areal:"
+                        text = "Takareal:"
                     )
                     OutlinedTextField(
                         value = uiState.roofArea,
@@ -265,6 +318,7 @@ fun DataScreen(
             }
 
             Spacer(modifier = Modifier.height(20.dp))
+
             DropDownMenu(
                 nameList = Direction.entries,
                 chosenOption = uiState.roofDirection,
@@ -273,7 +327,7 @@ fun DataScreen(
                 setExpanded = { expanded = it },
                 label = "Velg retning"
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(40.dp))
             Button(
                 onClick = {
                     if (!uiState.isFavourited) {
@@ -293,9 +347,6 @@ fun DataScreen(
             ) {
                 Text(text = "Beregn estimert energi")
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-            ResultCard(viewModel)
         }
     }
 }
@@ -351,52 +402,9 @@ fun MiniMapComposable(
                 Column(
                     modifier = Modifier.padding(3.dp),
                 ) {
-                    MapIconButton(
-                        onClick = zoomIn
-                    ) {
-                        Icon(
-                            Icons.Filled.Add,
-                            contentDescription = "zoom inn",
-                            tint = Color.White
-                        )
-                    }
-                    MapIconButton(
-                        onClick = zoomOut
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.remove_24px),
-                            contentDescription = "zoom ut",
-                            tint = Color.White
-                        )
-                    }
+                    ZoomButton(onClickIn = zoomIn, onClickOut = zoomOut)
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun ResultCard(viewModel: DataViewModel, modifier: Modifier = Modifier) {
-    val uiState by viewModel.dataUIState.collectAsState()
-
-    Card(modifier = Modifier.padding(8.dp)) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = "Estimert netto inkommende solstråling", modifier = Modifier.padding(10.dp)
-            )
-            Text(
-                text = "${uiState.incomingSolarEnergy.roundToInt()} kWh/m²/måned"
-            )
-            Text(
-                text = "Estimert månedlig strømproduksjon", modifier = Modifier.padding(10.dp)
-            )
-            Text(
-                text = "${uiState.expectedPowerProduction.roundToInt()} kWh/måned",
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
         }
     }
 }

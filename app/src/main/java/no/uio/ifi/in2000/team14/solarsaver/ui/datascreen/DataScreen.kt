@@ -270,7 +270,6 @@ fun DataScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             MiniMapComposable(
-                dataViewModel = viewModel,
                 lat = uiState.latitude,
                 lon = uiState.longitude,
                 zoom = uiState.zoom,
@@ -353,8 +352,6 @@ fun DataScreen(
 
 @Composable
 fun MiniMapComposable(
-    dataViewModel: DataViewModel? = null,
-    productionViewModel: ProductionScreenViewModel? = null,
     lat: Double,
     lon: Double,
     zoom: Double,
@@ -362,7 +359,6 @@ fun MiniMapComposable(
     zoomOut: () -> Unit,
 ) {
 
-    val viewModel = dataViewModel ?: productionViewModel
     Box(
         modifier = Modifier
             .fillMaxWidth(.9f)

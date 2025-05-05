@@ -10,11 +10,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
 import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
-import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
-import java.util.UUID
+
 
 // ViewModel for managing the state of FavoriteScreen
 class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewModel() {
@@ -24,6 +22,28 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
 
     private val favouriteDao = db.favouriteDao()
     private val dataViewModel = dataVM
+
+    private val _showInfoDialog = MutableStateFlow(false)
+    val showInfoDialog = _showInfoDialog.asStateFlow()
+
+    private val _itemToDelete = MutableStateFlow<Favorite?>(null)
+    val itemToDelete = _itemToDelete.asStateFlow()
+
+    private val _itemToEdit = MutableStateFlow<Favorite?>(null)
+    val itemToEdit = _itemToEdit.asStateFlow()
+
+    // --- State Setters ---
+    fun setShowInfoDialog(value: Boolean) {
+        _showInfoDialog.value = value
+    }
+
+    fun setItemToDelete(favorite: Favorite?) {
+        _itemToDelete.value = favorite
+    }
+
+    fun setItemToEdit(favorite: Favorite?) {
+        _itemToEdit.value = favorite
+    }
 
 
     fun onChosenFavorite(fav: Favorite){
@@ -127,16 +147,6 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
         _uiState.update {
             it.copy(labelInput = "")
         }
-    }
-
-    fun clearSnackBarMessage(){
-        _uiState.update {
-            it.copy(snackbarMessage = null)
-        }
-    }
-    // Toggles visibility of the dialog
-    fun setShowDialog() {
-        _uiState.update { it.copy(showDialog = !_uiState.value.showDialog) }
     }
 
     fun setEditDialog() {

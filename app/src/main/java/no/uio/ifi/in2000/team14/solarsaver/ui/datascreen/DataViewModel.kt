@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import no.uio.ifi.in2000.team14.solarsaver.calculateNetRadiation
 import no.uio.ifi.in2000.team14.solarsaver.calculatePowerProduction
 import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
@@ -196,14 +197,17 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
-    fun onChangedNickname() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val exists = favouriteDao.findByName(_dataUIState.value.nickname)
-            if (exists != null){
-                _dataUIState.update {
-                    it.copy(errorMessage = ("Kallenavnet er allerede i bruk! Vennligst velg et annet navn."))
-                }
-            } else {
+    suspend fun onChangedNickname(): Boolean {
+        val exists = withContext(Dispatchers.IO) {
+            favouriteDao.findByName(_dataUIState.value.nickname)
+        }
+        return if (exists != null) {
+            _dataUIState.update {
+                it.copy(errorMessage = ("Kallenavnet er allerede i bruk! Vennligst velg et annet navn."))
+            }
+            false
+        } else {
+            withContext(Dispatchers.IO) {
                 if (!_dataUIState.value.hasBeenAdded) {
                     favouriteDao.insertAll(
                         Favourite(
@@ -216,14 +220,15 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
                             direction = _dataUIState.value.roofDirection.toString()
                         )
                     )
-                    clearErrorMessage()
-                    updateNicknameDialog()
-                    onButtonClick()
-                    _dataUIState.update {
-                        it.copy(hasBeenAdded = true)
-                    }
                 }
             }
+            _dataUIState.update {
+                it.copy(hasBeenAdded = true)
+            }
+            clearErrorMessage()
+            updateNicknameDialog()
+            onButtonClick()
+            true
         }
     }
 
@@ -291,15 +296,25 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
-    fun updateJobFinished(){
-        _dataUIState.update {
-            it.copy(jobFinished = false)
-        }
-    }
-
     fun onFavorited(){
         _dataUIState.update {
             it.copy(isFavourited = !_dataUIState.value.isFavourited)
+        }
+    }
+
+    fun resetUIState(){
+        _dataUIState.update {
+            it.copy(
+            expectedPowerProduction = 0.0,
+            incomingSolarEnergy = 0.0,
+            temperature = 0.0,
+            snackBarMessage = null,
+            roofArea= "",
+            roofDegrees = "",
+            roofDirection = Direction.NORTH,
+            nickname = "",
+            jobFinished = false,
+            )
         }
     }
 }

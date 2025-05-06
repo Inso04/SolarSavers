@@ -100,11 +100,8 @@ fun DataScreen(
         }
     }
 
-    LaunchedEffect(uiState.jobFinished) {
-        if (uiState.jobFinished) {
-            navController.navigate(ProductionScreen)
-            viewModel.updateJobFinished()
-        }
+    LaunchedEffect(Unit){
+        viewModel.resetUIState()
     }
 
     // Launches the snackBarMessage if it is not null on recomposition
@@ -190,16 +187,26 @@ fun DataScreen(
                             }
                             TextField(
                                 value = uiState.nickname,
-                                onValueChange = { viewModel.updateNickname(it) },
+                                onValueChange = {
+                                    viewModel.updateNickname(it)
+                                },
                                 label = { Text("navn") }
                             )
                         }
                     },
+
                     confirmButton = {
                         Button(
                             onClick = {
-                                viewModel.onChangedNickname()
-                            }
+                                coroutineScope.launch {
+                                    val isUnique = viewModel.onChangedNickname()
+                                    if (isUnique) {
+                                        navController.navigate(ProductionScreen)
+                                    }
+                                }
+                            },
+                            enabled =  uiState.nickname.isNotBlank()
+
                         ) {
                             Text("Fullfør")
                         }
@@ -331,6 +338,7 @@ fun DataScreen(
                 onClick = {
                     if (!uiState.isFavourited) {
                         viewModel.onButtonClick()
+                        navController.navigate(ProductionScreen)
                     } else {
                         viewModel.updateNicknameDialog()
                     }

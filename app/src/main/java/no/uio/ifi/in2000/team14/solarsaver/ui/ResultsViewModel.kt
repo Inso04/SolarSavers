@@ -58,5 +58,11 @@ class ResultsViewModel(
                         "roofDirection: $roofDirection"
             )
     }
+
+    fun resetUIStates() {
+        weatherViewModel.resetUIState()
+        financeViewModel.resetUIState()
+        productionViewModel.resetUIState()
+    }
 }
 

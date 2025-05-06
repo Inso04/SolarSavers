@@ -53,4 +53,18 @@ class WeatherViewModel: ViewModel() {
         val radiation = _weatherUIState.value.radiation
         return if (radiation < 50) "Lav" else if (radiation > 80) "Høy" else "Middels"
     }
+
+    fun resetUIState(){
+        _weatherUIState.update {
+            it.copy(
+            cloud = 0.0,
+            temperature = 0.0,
+            snow = 0.0,
+            radiation = 0.0,
+            radiationSummer = 0.0,
+            radiationWinter = 0.0,
+            showDialog = false,
+            )
+        }
+    }
 }

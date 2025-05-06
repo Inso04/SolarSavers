@@ -27,7 +27,6 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.start.StartScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.SolarSaverTheme
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.weather.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.weather.WeatherViewModel
 
@@ -94,9 +93,9 @@ fun MainApp(context: Context) {
             locationViewModel.setFav(locationScreen.fav)
             LocationScreen(navController, locationViewModel)
         }
-        composable<FinanceScreen> { FinanceScreen(navController, financeViewModel)}
-        composable<ProductionScreen> { ProductionScreen(navController, productionScreenViewModel) }
-        composable<WeatherScreen> { WeatherScreen(navController, weatherViewModel)}
+        composable<FinanceScreen> { FinanceScreen(navController, financeViewModel, resultViewModel)}
+        composable<ProductionScreen> { ProductionScreen(navController, productionScreenViewModel, resultViewModel) }
+        composable<WeatherScreen> { WeatherScreen(navController, weatherViewModel, resultViewModel)}
         composable<FavoriteScreen> { FavoriteScreen(navController, favoriteScreenViewModel)}
 
         composable<DataScreen> { backStackEntry ->

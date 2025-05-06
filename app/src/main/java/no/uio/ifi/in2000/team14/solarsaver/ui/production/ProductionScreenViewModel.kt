@@ -95,4 +95,21 @@ class ProductionScreenViewModel : ViewModel() {
             it.copy(showDialog = false)
         }
     }
+
+    fun resetUIState(){
+        _productionUIState.update {
+            it.copy(
+            expectedPowerProduction = 0.0,
+            roofDirection = Direction.NORTH,
+            snackBarMessage = null,
+            latitude = 0.0,
+            longitude = 0.0,
+            zoom = 16.0,
+            showDialog = false,
+            affectDegree = AffectDegree.GOOD,
+            numPanels = 0,
+            perPanel = 0,
+            )
+        }
+    }
 }

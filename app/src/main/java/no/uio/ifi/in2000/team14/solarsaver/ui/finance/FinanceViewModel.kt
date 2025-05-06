@@ -103,9 +103,8 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
-    fun calculateEstimatedSavingsPerMonth(estimatedConsumption: Int) {
+    fun calculateEstimatedSavingsPerMonth() {
         val solarkWhPerMonth: Int = _financeUIStateGetter.kWhPerMonth.toInt()
-        //val actualkWhPerMonth: Int = estimatedConsumption - solarkWhPerMonth
 
         val totalCost: () -> Double = {
             var total = 0.0

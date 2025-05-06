@@ -70,18 +70,23 @@ fun FinanceScreen(
     viewModel: FinanceViewModel,
     modifier: Modifier = Modifier
 ) {
-
     val uiState by viewModel.financeUIState.collectAsState()
 
-    var power by remember { mutableStateOf(value = "") }
+    //var power by remember { mutableStateOf(value = "") }
     var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
 
+    viewModel.calculateEstimatedSavingsPerMonth(
+//        estimatedConsumption = power.toInt()
+    )
+    viewModel.calculateGovernmentalSupport()
+    viewModel.calculateEnovaSupport()
+
     // Check if inputs are empty
-    val isButtonEnabled by remember {
-        derivedStateOf {
-            power.isNotEmpty()
-        }
-    }
+//    val isButtonEnabled by remember {
+//        derivedStateOf {
+//            power.isNotEmpty()
+//        }
+//    }
 
     val gapIncrement = 10
 
@@ -177,14 +182,14 @@ fun FinanceScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    OutlinedTextField(
-                        value = power,
-                        onValueChange = { if (it.isDigitsOnly()) power = it },
-                        label = { Text(text = "Estimert forbruk/mnd") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.padding(bottom = gapIncrement.dp)
-                    )
+//                    OutlinedTextField(
+//                        value = power,
+//                        onValueChange = { if (it.isDigitsOnly()) power = it },
+//                        label = { Text(text = "Estimert forbruk/mnd") },
+//                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+//                        singleLine = true,
+//                        modifier = Modifier.padding(bottom = gapIncrement.dp)
+//                    )
                     Card(
                         modifier = Modifier
                             .fillMaxWidth(.9f),
@@ -296,27 +301,27 @@ fun FinanceScreen(
                             }
                         }
                     }
-                    Button(
-                        onClick = {
-                            viewModel.calculateEstimatedSavingsPerMonth(
-                                estimatedConsumption = power.toInt()
-                            )
-                            viewModel.calculateGovernmentalSupport()
-                            viewModel.calculateEnovaSupport()
-                        },
-                        enabled = isButtonEnabled,
-                        colors = ButtonColors(
-                            containerColor = buttonColor, // uses buttonColor
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.White
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 50.dp, end = 50.dp)
-                    ) {
-                        Text(text = "Beregn estimert energi")
-                    }
+//                    Button(
+//                        onClick = {
+//                            viewModel.calculateEstimatedSavingsPerMonth(
+//                                estimatedConsumption = power.toInt()
+//                            )
+//                            viewModel.calculateGovernmentalSupport()
+//                            viewModel.calculateEnovaSupport()
+//                        },
+//                        enabled = isButtonEnabled,
+//                        colors = ButtonColors(
+//                            containerColor = buttonColor, // uses buttonColor
+//                            contentColor = Color.White,
+//                            disabledContainerColor = Color.Gray,
+//                            disabledContentColor = Color.White
+//                        ),
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .padding(start = 50.dp, end = 50.dp)
+//                    ) {
+//                        Text(text = "Beregn estimert energi")
+//                    }
                 }
             }
         }

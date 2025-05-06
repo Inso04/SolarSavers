@@ -121,7 +121,7 @@ fun FinanceScreen(
                     scrolledContainerColor = topBarColor, //uses topBarColor
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
+                    actionIconContentColor = Color.Black,
                     containerColor = topBarColor  //uses topBarColor
                 ),
                 actions = {

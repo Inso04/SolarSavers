@@ -39,6 +39,7 @@ import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
+import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
@@ -51,7 +52,9 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductionScreen(
-    navController: NavController, viewModel: ProductionScreenViewModel
+    navController: NavController,
+    viewModel: ProductionScreenViewModel,
+    resultsViewModel: ResultsViewModel? = null
 ) {
 
     val uiState by viewModel.productionUIState.collectAsState()
@@ -76,7 +79,10 @@ fun ProductionScreen(
                     .fillMaxWidth()
                     .shadow(8.dp),
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigate(LocationScreen(false)) }) {
+                    IconButton(onClick = {
+                        navController.navigate(LocationScreen(false))
+                        resultsViewModel?.resetUIStates()
+                    }) {
                         Icon(
                             imageVector = Icons.Outlined.Home,
                             tint = Color.Black,

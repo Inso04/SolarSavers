@@ -54,6 +54,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
@@ -100,11 +101,8 @@ fun DataScreen(
         }
     }
 
-    LaunchedEffect(uiState.jobFinished) {
-        if (uiState.jobFinished) {
-            navController.navigate(ProductionScreen)
-            viewModel.updateJobFinished()
-        }
+    LaunchedEffect(Unit){
+        viewModel.resetUIState()
     }
 
     // Launches the snackBarMessage if it is not null on recomposition
@@ -190,17 +188,27 @@ fun DataScreen(
                             }
                             TextField(
                                 value = uiState.nickname,
-                                onValueChange = { viewModel.updateNickname(it) },
+                                onValueChange = {
+                                    viewModel.updateNickname(it)
+                                },
                                 label = { Text("navn") }
                             )
                         }
                     },
+
                     confirmButton = {
                         Button(
                             modifier = Modifier.height(48.dp),
                             onClick = {
-                                viewModel.onChangedNickname()
-                            }
+                                coroutineScope.launch {
+                                    val isUnique = viewModel.onChangedNickname()
+                                    if (isUnique) {
+                                        navController.navigate(ProductionScreen)
+                                    }
+                                }
+                            },
+                            enabled =  uiState.nickname.isNotBlank()
+
                         ) {
                             Text("Fullfør")
                         }
@@ -335,10 +343,15 @@ fun DataScreen(
             Spacer(modifier = Modifier.height(40.dp))
             Button(
                 onClick = {
-                    if (!uiState.isFavourited) {
-                        viewModel.onButtonClick()
+                    if (uiState.roofArea.toDouble() <= 0) {
+                        viewModel.setSnackBarMessage("Areal må være større enn 0")
                     } else {
-                        viewModel.updateNicknameDialog()
+                        if (!uiState.isFavourited) {
+                            viewModel.onButtonClick()
+                            navController.navigate(ProductionScreen)
+                        } else {
+                            viewModel.updateNicknameDialog()
+                        }
                     }
                     keyboardController?.hide() // closes the keyboard
                 }, enabled = isButtonEnabled, colors = ButtonColors(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
@@ -49,7 +51,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductionScreen(
-    navController: NavController, viewModel: ProductionScreenViewModel, modifier: Modifier = Modifier
+    navController: NavController, viewModel: ProductionScreenViewModel
 ) {
 
     val uiState by viewModel.productionUIState.collectAsState()
@@ -73,12 +75,21 @@ fun ProductionScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .shadow(8.dp),
+                navigationIcon = {
+                    IconButton(onClick = { navController.navigate(LocationScreen(false)) }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Home,
+                            tint = Color.Black,
+                            contentDescription = "Home"
+                        )
+                    }
+                },
                 title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarColors(
                     scrolledContainerColor = topBarColor,
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
+                    actionIconContentColor = Color.Black,
                     containerColor = topBarColor
                 ),
                 // puts icon button on right side

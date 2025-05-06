@@ -95,7 +95,7 @@ fun FavoriteScreen(
                     scrolledContainerColor = topBarColor,
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
+                    actionIconContentColor = Color.Black,
                     containerColor = topBarColor
 
                 ),
@@ -190,11 +190,9 @@ fun FavoriteScreen(
                 modifier = Modifier
                     .padding(vertical = 8.dp)
                     .fillMaxWidth(0.9f)
-                    .height(40.dp),
+                    .height(48.dp),
             ) {
-                Text("+ Legg til favoritte",
-
-                    )
+                Text("+ Legg til favoritter")
             }
         }
     }
@@ -276,6 +274,7 @@ fun FavoriteCard(
                 },
                 confirmButton = {
                     Button(
+                        modifier = Modifier.height(48.dp),
                         enabled = uiState.labelInput.isNotBlank(),
                         onClick = {
                             viewModel.onChangedLabel(favourite.label, uiState.labelInput)
@@ -286,6 +285,7 @@ fun FavoriteCard(
                 },
                 dismissButton = {
                     Button(
+                        modifier = Modifier.height(48.dp),
                         onClick = {
                             viewModel.setEditDialog()
                             viewModel.resetInput()
@@ -422,7 +422,7 @@ fun FavoriteCard(
                             onClick = {
                                 viewModel.onChosenFavorite(favourite)
                                 navController.navigate(ProductionScreen) },
-                            modifier = Modifier.padding(3.dp)
+                            modifier = Modifier.padding(3.dp).height(48.dp)
                         ){
                             Text(text = "Produksjon")
                         }
@@ -430,7 +430,7 @@ fun FavoriteCard(
                             onClick = {
                                 viewModel.onChosenFavorite(favourite)
                                 navController.navigate(FinanceScreen) },
-                            modifier = Modifier.padding(3.dp)
+                            modifier = Modifier.padding(3.dp).height(48.dp)
                         ){
                             Text(text = "Finans")
                         }
@@ -438,7 +438,7 @@ fun FavoriteCard(
                             onClick = {
                                 viewModel.onChosenFavorite(favourite)
                                 navController.navigate(WeatherScreen) },
-                            modifier = Modifier.padding(3.dp)
+                            modifier = Modifier.padding(3.dp).height(48.dp)
                         ){
                             Text(text = "Værvariabler")
                         }

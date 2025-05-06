@@ -76,7 +76,7 @@ fun WeatherScreen(
                     scrolledContainerColor = topBarColor,
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
+                    actionIconContentColor = Color.Black,
                     containerColor = topBarColor
                 ),
                 actions = {

@@ -57,59 +57,52 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
     }
 
     fun onButtonClick() {
+        viewModelScope.launch(Dispatchers.IO) {
+            clearSnackBarMessage()
+            solarPowerJob!!.join()
+            val expectedPower: Double = calculatePowerProduction(
+                _dataUIState.value.incomingSolarEnergy,
+                _dataUIState.value.temperature,
+                _dataUIState.value.roofArea.toDouble(),
+                _dataUIState.value.roofDegrees.toDouble(),
+                _dataUIState.value.roofDirection.fetchName(),
+            )
 
-        if (_dataUIState.value.roofArea.toDouble() <= 0) {
             _dataUIState.update {
-                it.copy(snackBarMessage = "Areal må være større enn 0")
+                it.copy(
+                    expectedPowerProduction = expectedPower
+                )
             }
-        } else {
-            viewModelScope.launch(Dispatchers.IO) {
-                clearSnackBarMessage()
-                solarPowerJob!!.join()
-                val expectedPower: Double = calculatePowerProduction(
-                    _dataUIState.value.incomingSolarEnergy,
-                    _dataUIState.value.temperature,
-                    _dataUIState.value.roofArea.toDouble(),
-                    _dataUIState.value.roofDegrees.toDouble(),
-                    _dataUIState.value.roofDirection.fetchName(),
-                )
 
-                _dataUIState.update {
-                    it.copy(
-                        expectedPowerProduction = expectedPower
-                    )
-                }
+            resViewModel.setAllUIStatesAndCallFunctions(
+                lat = _dataUIState.value.latitude,
+                lon = _dataUIState.value.longitude,
+                cloud = _dataUIState.value.cloud,
+                snow = _dataUIState.value.snow,
+                temp = _dataUIState.value.temperature,
+                radiation = _dataUIState.value.incomingSolarEnergy,
+                powerProd = _dataUIState.value.expectedPowerProduction,
+                roofArea = _dataUIState.value.roofArea.toDouble(),
+                roofDirection = _dataUIState.value.roofDirection
+            )
 
-                resViewModel.setAllUIStatesAndCallFunctions(
-                    lat = _dataUIState.value.latitude,
-                    lon = _dataUIState.value.longitude,
-                    cloud = _dataUIState.value.cloud,
-                    snow = _dataUIState.value.snow,
-                    temp = _dataUIState.value.temperature,
-                    radiation = _dataUIState.value.incomingSolarEnergy,
-                    powerProd = _dataUIState.value.expectedPowerProduction,
-                    roofArea = _dataUIState.value.roofArea.toDouble(),
-                    roofDirection = _dataUIState.value.roofDirection
-                )
+            _dataUIState.update {
+                it.copy(jobFinished = true)
+            }
 
-                _dataUIState.update {
-                    it.copy(jobFinished = true)
-                }
-
-                if (_dataUIState.value.isFavourited) {
-                    if (favouriteDao.findByName(_dataUIState.value.nickname) == null) {
-                        favouriteDao.insertAll(
-                            Favourite(
-                                _dataUIState.value.nickname,
-                                _dataUIState.value.address,
-                                _dataUIState.value.latitude,
-                                _dataUIState.value.longitude,
-                                _dataUIState.value.roofArea,
-                                _dataUIState.value.roofDegrees,
-                                _dataUIState.value.roofDirection.toString()
-                            )
+            if (_dataUIState.value.isFavourited) {
+                if (favouriteDao.findByName(_dataUIState.value.nickname) == null) {
+                    favouriteDao.insertAll(
+                        Favourite(
+                            _dataUIState.value.nickname,
+                            _dataUIState.value.address,
+                            _dataUIState.value.latitude,
+                            _dataUIState.value.longitude,
+                            _dataUIState.value.roofArea,
+                            _dataUIState.value.roofDegrees,
+                            _dataUIState.value.roofDirection.toString()
                         )
-                    }
+                    )
                 }
             }
         }
@@ -191,7 +184,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         ).joinToString(separator = "/")
     }
 
-    private fun setSnackBarMessage(msg: String?) {
+    fun setSnackBarMessage(msg: String?) {
         _dataUIState.update {
             it.copy(snackBarMessage = msg)
         }

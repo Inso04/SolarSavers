@@ -18,24 +18,31 @@ import java.net.UnknownHostException
 
 class FinanceDatasource {
 
-    private val ktorHttpClient = HttpClient{
-        install(ContentNegotiation){
+    private val ktorHttpClient = HttpClient {
+        install(ContentNegotiation) {
             json(Json {
                 ignoreUnknownKeys = true
                 prettyPrint = true
                 isLenient = true
             })
         }
-        install(Logging){
+        install(Logging) {
             logger = Logger.DEFAULT
             level = LogLevel.ALL
         }
     }
 
-    suspend fun getFinanceDataForDate(year: String, month: String, day: String, area: String = "NO1"): List<FinanceInfo>? {
+    suspend fun getFinanceDataForDate(
+        year: String,
+        month: String,
+        day: String,
+        area: String = "NO1"
+    ): List<FinanceInfo>? {
         // needed to split the url with a '+' due to it not being able to handle the undercore at $day_$area
         Log.d("RunningTestBefore", "Dette er før krasj")
-        val url: String = "https://www.hvakosterstrommen.no/api/v1/prices/$year/$month-$day"+"_$area.json"
+
+        val url: String =
+            "https://www.hvakosterstrommen.no/api/v1/prices/$year/$month-$day" + "_$area.json"
 
         Log.d("Monthstring", month)
         Log.d("Daystring", day)

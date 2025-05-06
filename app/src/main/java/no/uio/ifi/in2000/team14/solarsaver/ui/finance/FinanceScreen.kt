@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
@@ -55,6 +56,8 @@ import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import java.util.Calendar
 import kotlin.math.roundToInt
@@ -71,6 +74,7 @@ fun FinanceScreen(
     val uiState by viewModel.financeUIState.collectAsState()
 
     var power by remember { mutableStateOf(value = "") }
+    var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
 
     // Check if inputs are empty
     val isButtonEnabled by remember {
@@ -80,6 +84,32 @@ fun FinanceScreen(
     }
 
     val gapIncrement = 10
+
+    if (showDialog) {
+        Information(
+            onDismiss = { showDialog = false },
+            infocardList = InformationCardList(
+                informationList = listOf(
+                    listOf(
+                        "Finans",
+                        R.drawable.solarsaver_lilla_med_tekst_endelig_design,  // FIKS LOGO SENERE
+                        "SolarSaver er en solcellepanel-app med fokus på informasjon til brukeren. Ved bruk av vær- og strømdata vil den estimere strømproduksjon og forventet økonomisk besparrelse."
+                    ),
+                    listOf(
+                        "Hva er strømstøtte?",
+                        null,
+                        "For å bruke SolarSaver, vil du først måtte legge inn adressen til der du ønsker å finne informasjon. Etter dette må du legge inn noe data selv. Deretter, trykk på knappen 'Beregn' for å se all informasjon SolarSaver har å tilby!"
+                    ),
+                    listOf(
+                        "Hva er Enovastøtte?",
+                        R.drawable.hjelp_button_bilde, // LEGG TIL BILDE AV HJELP-IKONET,
+                        "Skulle du på noe som helst tidspunkt sitte fast eller trenge hjelp, trykk på hjelp-ikonet oppe i hjørnet av skjermen for informasjon om hva du kan gjøre på skjermen."
+                    )
+                )
+            )
+        )
+    }
+
 
     Scaffold(
         topBar = {
@@ -102,6 +132,14 @@ fun FinanceScreen(
                     actionIconContentColor = Color.White,
                     containerColor = topBarColor  //uses topBarColor
                 ),
+                actions = {
+                    IconButton(onClick = { showDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = "Informasjon"
+                        )
+                    }
+                }
             )
         },
         bottomBar = {

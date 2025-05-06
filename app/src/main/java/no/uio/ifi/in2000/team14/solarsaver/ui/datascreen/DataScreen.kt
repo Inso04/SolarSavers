@@ -135,7 +135,7 @@ fun DataScreen(
                     scrolledContainerColor = topBarColor,
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
+                    actionIconContentColor = Color.Black,
                     containerColor = topBarColor
                 ),
                 // puts icon button on right side
@@ -150,7 +150,7 @@ fun DataScreen(
                         if (!uiState.isFavourited) {
                             Icon(
                                 imageVector = Icons.Outlined.FavoriteBorder,
-                                tint = Color.White,
+                                tint = Color.Black,
                                 contentDescription = "Favorisering"
                             )
                         } else {
@@ -197,6 +197,7 @@ fun DataScreen(
                     },
                     confirmButton = {
                         Button(
+                            modifier = Modifier.height(48.dp),
                             onClick = {
                                 viewModel.onChangedNickname()
                             }
@@ -205,7 +206,12 @@ fun DataScreen(
                         }
                     },
                     dismissButton = {
-                        Button(onClick = { viewModel.updateNicknameDialog() }) {
+                        Button(
+                            modifier = Modifier.height(48.dp),
+                            onClick = {
+                                viewModel.updateNicknameDialog()
+                            }
+                        ) {
                             Text("Avbryt")
                         }
                     }
@@ -343,6 +349,7 @@ fun DataScreen(
                 ), modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 50.dp, end = 50.dp)
+                    .height(48.dp)
             ) {
                 Text(text = "Beregn estimert energi")
             }

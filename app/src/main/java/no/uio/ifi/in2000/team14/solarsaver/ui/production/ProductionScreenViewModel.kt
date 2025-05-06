@@ -28,7 +28,7 @@ class ProductionScreenViewModel : ViewModel() {
             it.copy(
                 latitude = lat,
                 longitude = lon,
-                expectedPowerProduction = powerProd,
+                expectedPowerProduction = (powerProd * 12),
                 roofDirection = roofDirection
             )
         }

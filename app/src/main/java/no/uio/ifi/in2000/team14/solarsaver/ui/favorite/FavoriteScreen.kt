@@ -2,14 +2,41 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.favorite
 
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.HoverInteraction
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,9 +47,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
 import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
@@ -44,50 +68,45 @@ fun FavoriteScreen(
     val snackBarHostState = remember { SnackbarHostState() }
 
     // When navigated to update favorites from database
-    LaunchedEffect(Unit){
+    LaunchedEffect(Unit) {
         viewModel.updateFavorites()
     }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                modifier = Modifier.fillMaxWidth(),
-                title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarColors(
-                    scrolledContainerColor = topBarColor,
-                    navigationIconContentColor = Color.Black,
-                    titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
-                    containerColor = topBarColor
-                ),
-                actions = {
-                    IconButton(onClick = {viewModel.setShowDialog()}){
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = "Informasjon"
-                        )
-                    }
-                }
-            )
-        },
-        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
-        bottomBar = {
-            CustomBottomAppBar(
-                listOf(
-                    Triple(
-                        "Kart",
-                        { Icon(painterResource(R.drawable.kart2), "Kart") },
-                        { navController.navigate(LocationScreen(false)) }
-                    ),
-                    Triple(
-                        "Favoritter",
-                        { Icon(painterResource(R.drawable.favoritter), "Favoritter") },
-                        { navController.navigate(FavoriteScreen) }
+    Scaffold(topBar = {
+        CenterAlignedTopAppBar(
+            modifier = Modifier.fillMaxWidth(),
+            title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
+            colors = TopAppBarColors(
+                scrolledContainerColor = topBarColor,
+                navigationIconContentColor = Color.Black,
+                titleContentColor = Color.Black,
+                actionIconContentColor = Color.White,
+                containerColor = topBarColor
+            ),
+            actions = {
+                IconButton(onClick = { viewModel.setShowDialog() }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
                     )
-                ), 1
-            )
-        }
-    ) { innerPadding ->
+                }
+            })
+    }, snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) }, bottomBar = {
+        CustomBottomAppBar(
+            listOf(
+                Triple("Kart", {
+                    Icon(
+                        painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
+                    )
+                }, { navController.navigate(LocationScreen(false)) }), Triple("Favoritter", {
+                    Icon(
+                        painterResource(R.drawable.favoritter),
+                        "Favoritter",
+                        tint = Color.Red
+                    )
+                }, { navController.navigate(FavoriteScreen) })
+            ), 1
+        )
+    }) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -160,7 +179,9 @@ fun FavoriteCard(
             .fillMaxWidth()
             .padding(12.dp)
             .clickable { isExpanded = !isExpanded },
-        elevation = if (isExpanded) CardDefaults.cardElevation(8.dp) else CardDefaults.cardElevation(2.dp),
+        elevation = if (isExpanded) CardDefaults.cardElevation(8.dp) else CardDefaults.cardElevation(
+            2.dp
+        ),
     ) {
 
 
@@ -170,7 +191,7 @@ fun FavoriteCard(
                 title = { Text("Velg nytt kallenavn") },
                 text = {
                     Column(Modifier.padding(10.dp)) {
-                        if (uiState.snackbarMessage != null){
+                        if (uiState.snackbarMessage != null) {
                             Text(
                                 text = uiState.snackbarMessage.toString(),
                                 textAlign = TextAlign.Center
@@ -180,17 +201,14 @@ fun FavoriteCard(
                         TextField(
                             value = uiState.labelInput,
                             onValueChange = { viewModel.onInputChange(it) },
-                            label = { Text("navn") }
-                        )
+                            label = { Text("navn") })
                     }
                 },
                 confirmButton = {
                     Button(
-                        enabled = uiState.labelInput.isNotBlank(),
-                        onClick = {
+                        enabled = uiState.labelInput.isNotBlank(), onClick = {
                             viewModel.onChangedLabel(fav.label, uiState.labelInput)
-                        }
-                    ) {
+                        }) {
                         Text("Fullfør")
                     }
                 },
@@ -200,15 +218,16 @@ fun FavoriteCard(
                             viewModel.setEditDialog()
                             viewModel.resetInput()
 
-                    }) {
+                        }) {
                         Text("Avbryt")
                     }
-                }
-            )
+                })
         }
 
         Column(
-            modifier = Modifier.padding(12.dp).fillMaxWidth(),
+            modifier = Modifier
+                .padding(12.dp)
+                .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(text = fav.label, fontSize = 20.sp, textAlign = TextAlign.Center)
@@ -223,10 +242,9 @@ fun FavoriteCard(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.padding(top = 15.dp)
-                ){
+                ) {
                     Text(
-                        text = "Tak-informasjon",
-                        fontWeight = FontWeight.SemiBold
+                        text = "Tak-informasjon", fontWeight = FontWeight.SemiBold
                     )
                     HorizontalDivider(
                         modifier = Modifier
@@ -239,31 +257,30 @@ fun FavoriteCard(
                     Spacer(Modifier.height(10.dp))
 
                     Row(
-                        Modifier.padding(10.dp),
-                        horizontalArrangement = Arrangement.Center
+                        Modifier.padding(10.dp), horizontalArrangement = Arrangement.Center
 
-                    ){
+                    ) {
                         Column(
                             Modifier.padding(10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
-                        ){
+                        ) {
                             Text(text = "Areal")
                             Text(text = fav.roofArea.toString())
                         }
-                        Column(Modifier.padding(10.dp)){
+                        Column(Modifier.padding(10.dp)) {
                             Text(text = "Vinkel")
                             Text(text = fav.roofDegrees.toString())
                         }
-                        Column(Modifier.padding(10.dp)){
+                        Column(Modifier.padding(10.dp)) {
                             Text(text = "Retning")
-                            Text(text = fav.roofDirection.fetchName()
+                            Text(
+                                text = fav.roofDirection.fetchName()
                             )
                         }
                     }
                     Spacer(Modifier.height(15.dp))
                     Text(
-                        text = "Naviger til dine resultater",
-                        fontWeight = FontWeight.SemiBold
+                        text = "Naviger til dine resultater", fontWeight = FontWeight.SemiBold
                     )
                     HorizontalDivider(
                         modifier = Modifier
@@ -272,29 +289,29 @@ fun FavoriteCard(
                             .height(3.dp)
                             .fillMaxWidth(0.9f)
                     )
-                    Row(Modifier.padding(top = 15.dp, bottom = 4.dp)){
+                    Row(Modifier.padding(top = 15.dp, bottom = 4.dp)) {
                         Button(
                             onClick = {
                                 viewModel.onChosenFavorite(fav)
-                                navController.navigate(ProductionScreen) },
-                            modifier = Modifier.padding(3.dp)
-                        ){
+                                navController.navigate(ProductionScreen)
+                            }, modifier = Modifier.padding(3.dp)
+                        ) {
                             Text(text = "Produksjon")
                         }
                         Button(
                             onClick = {
                                 viewModel.onChosenFavorite(fav)
-                                navController.navigate(FinanceScreen) },
-                            modifier = Modifier.padding(3.dp)
-                        ){
+                                navController.navigate(FinanceScreen)
+                            }, modifier = Modifier.padding(3.dp)
+                        ) {
                             Text(text = "Finans")
                         }
                         Button(
                             onClick = {
                                 viewModel.onChosenFavorite(fav)
-                                navController.navigate(WeatherScreen) },
-                            modifier = Modifier.padding(3.dp)
-                        ){
+                                navController.navigate(WeatherScreen)
+                            }, modifier = Modifier.padding(3.dp)
+                        ) {
                             Text(text = "Værvariabler")
                         }
                     }

@@ -31,11 +31,10 @@ private fun getTemperatureAdjustment(temperature: Double): Double {
     }
 }
 
-// Helper function to check if temperature is outside the optimal range
+// Helper function to check if the temperature is outside the optimal range
 private fun isTemperatureOutsideOptimalRange(temperature: Double): Boolean {
-    val optimalTempMin = -10.0
-    val optimalTempMax = 25.0
-    return temperature < optimalTempMin || temperature > optimalTempMax
+    val optimalTempRange = -10.0..25.0
+    return temperature < optimalTempRange.start || temperature > optimalTempRange.endInclusive
 }
 
 // Function to calculate the direction adjustment based on given direction
@@ -69,11 +68,10 @@ private fun getAngleAdjustment(roofDegrees: Double): Double {
     }
 }
 
-// Helper function to check if angle is within the optimal range
+// Helper function to check if the angle is within the optimal range
 private fun isAngleWithinOptimalRange(roofDegrees: Double): Boolean {
-    val optimalAngleMin = 15.0
-    val optimalAngleMax = 40.0
-    return roofDegrees in optimalAngleMin..optimalAngleMax
+    val optimalAngleRange = 15.0..40.0
+    return roofDegrees in optimalAngleRange
 }
 
 // Function to compute the final power output based on various adjustments

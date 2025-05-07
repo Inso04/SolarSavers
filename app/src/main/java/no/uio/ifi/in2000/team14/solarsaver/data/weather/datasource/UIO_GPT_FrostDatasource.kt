@@ -1,4 +1,5 @@
 package no.uio.ifi.in2000.team14.solarsaver.data.weather.datasource
+
 import io.ktor.client.*
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.*

@@ -201,22 +201,17 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
             false
         } else {
             withContext(Dispatchers.IO) {
-                if (!_dataUIState.value.hasBeenAdded) {
-                    favouriteDao.insertAll(
-                        Favourite(
-                            nickname = _dataUIState.value.nickname,
-                            address = _dataUIState.value.address,
-                            lat = _dataUIState.value.latitude,
-                            lon = _dataUIState.value.longitude,
-                            area = dataUIState.value.roofArea,
-                            degrees = _dataUIState.value.roofDegrees,
-                            direction = _dataUIState.value.roofDirection.toString()
-                        )
+                favouriteDao.insertAll(
+                    Favourite(
+                        nickname = _dataUIState.value.nickname,
+                        address = _dataUIState.value.address,
+                        lat = _dataUIState.value.latitude,
+                        lon = _dataUIState.value.longitude,
+                        area = dataUIState.value.roofArea,
+                        degrees = _dataUIState.value.roofDegrees,
+                        direction = _dataUIState.value.roofDirection.fetchName()
                     )
-                }
-            }
-            _dataUIState.update {
-                it.copy(hasBeenAdded = true)
+                )
             }
             clearErrorMessage()
             updateNicknameDialog()

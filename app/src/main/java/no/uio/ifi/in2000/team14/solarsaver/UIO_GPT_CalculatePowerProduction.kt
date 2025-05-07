@@ -16,9 +16,8 @@ fun calculatePowerProduction(
     return computeFinalProduction(radiation, roofArea, listOf(directionAdjustment, angleAdjustment, temperatureAdjustment))
 }
 
-private fun getTemperatureAdjustment(temperature: Double): Double {
-    return if (isTemperatureOptimal(temperature)) 1.0 else 0.9
-}
+private fun getTemperatureAdjustment(temperature: Double): Double =
+    if (isTemperatureOptimal(temperature)) 1.0 else 0.9
 
 private fun isTemperatureOptimal(temperature: Double): Boolean {
     val optimalTempRange = -10.0..25.0
@@ -35,9 +34,8 @@ private fun getDirectionAdjustment(roofDirection: String): Double {
     }
 }
 
-private fun getAngleAdjustment(roofDegrees: Double): Double {
-    return if (isAngleOptimal(roofDegrees)) 1.0 else 0.9
-}
+private fun getAngleAdjustment(roofDegrees: Double): Double =
+    if (isAngleOptimal(roofDegrees)) 1.0 else 0.9
 
 private fun isAngleOptimal(roofDegrees: Double): Boolean {
     val optimalAngleRange = 15.0..40.0

@@ -9,20 +9,18 @@ fun calculatePowerProduction(
     roofDegrees: Double,
     roofDirection: String
 ): Double {
-
     val temperatureAdjustment = calculateTemperatureAdjustment(temperature)
     val directionAdjustment = calculateDirectionAdjustment(roofDirection)
     val angleAdjustment = calculateAngleAdjustment(roofDegrees)
 
-    //Log.d("Direction", roofDirection)
-    //Log.d("DirectionAdjusted", directionAdjustment.toString())
+    logAdjustments(roofDirection, directionAdjustment)
 
-    return calculatePowerOutput(radiation, roofArea, directionAdjustment, angleAdjustment, temperatureAdjustment)
+    return calculateFinalProduction(radiation, roofArea, directionAdjustment, angleAdjustment, temperatureAdjustment)
 }
 
 private fun calculateTemperatureAdjustment(temperature: Double): Double {
-    val (optimalTempMin, optimalTempMax) = -10.0 to 25.0
-    return if (temperature < optimalTempMin || temperature > optimalTempMax) 0.9 else 1.0
+    val optimalTempRange = -10.0..25.0
+    return if (temperature in optimalTempRange) 1.0 else 0.9
 }
 
 private fun calculateDirectionAdjustment(roofDirection: String): Double {
@@ -36,11 +34,16 @@ private fun calculateDirectionAdjustment(roofDirection: String): Double {
 }
 
 private fun calculateAngleAdjustment(roofDegrees: Double): Double {
-    val optimalAngleRange = 15.0..40.0
-    return if (roofDegrees in optimalAngleRange) 1.0 else 0.9
+    val angleOptimal = 15.0..40.0
+    return if (roofDegrees in angleOptimal) 1.0 else 0.9
 }
 
-private fun calculatePowerOutput(
+private fun logAdjustments(roofDirection: String, directionAdjustment: Double) {
+    //Log.d("Direction", roofDirection)
+    //Log.d("DirectionAdjusted", directionAdjustment.toString())
+}
+
+private fun calculateFinalProduction(
     radiation: Double,
     roofArea: Double,
     directionAdjustment: Double,

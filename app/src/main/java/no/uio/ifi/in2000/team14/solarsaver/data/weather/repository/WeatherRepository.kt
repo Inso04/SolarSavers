@@ -1,12 +1,12 @@
 package no.uio.ifi.in2000.team14.solarsaver.data.weather.repository
 
-import no.uio.ifi.in2000.team14.solarsaver.data.weather.datasource.UIO_GPT_FrostDatasource
+import no.uio.ifi.in2000.team14.solarsaver.data.weather.datasource.FrostDatasource
 
 // Frost-api repository
 class WeatherRepository {
 
     // Using my (Magnus) clientId for authentication to the API
-    private val datasource = UIO_GPT_FrostDatasource(clientId = "bf9bb916-9b2d-48c1-b521-77040f83b947", clientPassword = "7d4c6c4b-b118-46f0-96ac-c44bf86c0ef5")
+    private val datasource = FrostDatasource(clientId = "bf9bb916-9b2d-48c1-b521-77040f83b947", clientPassword = "7d4c6c4b-b118-46f0-96ac-c44bf86c0ef5")
 
     /*
        This function returns data for the current date, as averages amongst all the observations.

@@ -9,6 +9,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.*
 import io.ktor.client.request.get
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import no.uio.ifi.in2000.team14.solarsaver.data.weather.model.LocationInfo
 import no.uio.ifi.in2000.team14.solarsaver.data.weather.model.MetaDataLocation
@@ -17,9 +18,9 @@ import no.uio.ifi.in2000.team14.solarsaver.data.weather.model.OutputObservation
 
 class FrostDatasource(private val clientId: String, private val clientPassword: String) {
 
-    private val httpClient = createHttpClient()
+    private val httpClient: HttpClient = createHttpClient()
 
-    private fun createHttpClient() = HttpClient {
+    private fun createHttpClient(): HttpClient = HttpClient {
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
@@ -36,12 +37,19 @@ class FrostDatasource(private val clientId: String, private val clientPassword: 
         }
     }
 
-    suspend fun getLocationInfo(longitude: Double, latitude: Double, timeframe: String = "now"): List<LocationInfo> {
+    suspend fun getLocationInfo(
+        longitude: Double,
+        latitude: Double,
+        timeframe: String = "now"
+    ): List<LocationInfo> {
         val url = buildLocationInfoUrl(longitude, latitude, timeframe)
         return fetchLocationData(url)
     }
 
-    suspend fun getObservations(ids: List<String>, timeframe: String = "latest"): List<ObservationInfo> {
+    suspend fun getObservations(
+        ids: List<String>,
+        timeframe: String = "latest"
+    ): List<ObservationInfo> {
         val url = buildObservationsUrl(ids, timeframe)
         return fetchObservationData(url)
     }
@@ -66,7 +74,11 @@ class FrostDatasource(private val clientId: String, private val clientPassword: 
         }
     }
 
-    private fun buildLocationInfoUrl(longitude: Double, latitude: Double, timeframe: String): String {
+    private fun buildLocationInfoUrl(
+        longitude: Double,
+        latitude: Double,
+        timeframe: String
+    ): String {
         val elements = determineLocationElements(timeframe)
         val urlEncodedTimeframe = encodeTimeframe(timeframe)
         return "https://frost.met.no/sources/v0.jsonld?types=SensorSystem&elements=$elements&geometry=nearest(POINT($longitude $latitude))&nearestmaxcount=10&validtime=$urlEncodedTimeframe&fields=id"
@@ -90,14 +102,23 @@ class FrostDatasource(private val clientId: String, private val clientPassword: 
     private fun determineLocationElements(timeframe: String): String {
         return when (timeframe) {
             "now" -> listOf("air_temperature", "cloud_area_fraction", "snow_coverage_type")
-            else -> listOf("mean(air_temperature P1M)", "mean(cloud_area_fraction P1M)", "mean(snow_coverage_type P1M)")
+            else -> listOf(
+                "mean(air_temperature P1M)",
+                "mean(cloud_area_fraction P1M)",
+                "mean(snow_coverage_type P1M)"
+            )
         }.joinToString(separator = "%2C%20")
     }
 
     private fun determineObservationElements(timeframe: String): String {
         return when (timeframe) {
             "latest" -> listOf("air_temperature", "cloud_area_fraction", "snow_coverage_type")
-            else -> listOf("mean(air_temperature P1M)", "mean(cloud_area_fraction P1M)", "mean(snow_coverage_type P1M)")
+            else -> listOf(
+                "mean(air_temperature P1M)",
+                "mean(cloud_area_fraction P1M)",
+                "mean(snow_coverage_type P1M)"
+            )
         }.joinToString(separator = "%2C%20")
     }
 }
+

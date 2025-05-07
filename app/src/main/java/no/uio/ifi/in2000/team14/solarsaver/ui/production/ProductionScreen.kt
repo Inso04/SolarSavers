@@ -109,7 +109,6 @@ fun ProductionScreen(
                 }
             )
         },
-        // containerColor = Color(0xFFD0BCFF),
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
         bottomBar = {
             CustomBottomAppBar(
@@ -157,7 +156,7 @@ fun ProductionScreen(
                                 ), listOf(
                                     "Netto innstråling per panel?",
                                     null,
-                                    "Under ideelle forhold, er dette tallet et estimat på hvor mange kilowattimer med innstråling hvert panel vil bli truffet med i løpet av en måned.\n\nPanelene har ikke 100% effektivitet, og kan derfor ikke ta imot all denne strømmen.  Ulike paneltyper kan ta imot ulike mengder stråling."
+                                    "Under ideelle forhold, er dette tallet et estimat på hvor mange kilowattimer med innstråling hvert panel vil bli truffet med i løpet av en måned.\n\nPanelene har ikke 100% effektivitet, og kan derfor ikke ta imot all denne strømmen.  Ulike paneltyper kan ta imot ulike mengder stråling, men de tar ofte ikke imot mer enn 30-40% av strålingen."
                                 ), listOf(
                                     "Hvor mange paneler kan jeg ha på taket mitt?",
                                     null,

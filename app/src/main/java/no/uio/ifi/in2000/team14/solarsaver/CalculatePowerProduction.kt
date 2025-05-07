@@ -10,8 +10,6 @@ fun calculatePowerProduction(
     roofDirection: String
 ): Double {
 
-    // Very simplified for MVP purposes
-
     val optimalTempMin = -10.0
     val optimalTempMax = 25.0
     val temperatureAdjustment = when {
@@ -21,7 +19,7 @@ fun calculatePowerProduction(
 
     val directionAdjustment = when (roofDirection.uppercase()) {
         "NORD" -> 0.7
-        "ØST" -> 0.9
+        "ØST" -> 0.8
         "VEST" -> 0.9
         "SØR" -> 1.0
         else -> 1.0

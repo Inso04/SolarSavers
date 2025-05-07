@@ -27,8 +27,8 @@ fun calculatePowerProduction(
         else -> 1.0
     }
 
-    Log.d("Direction", roofDirection)
-    Log.d("DirectionAdjusted", directionAdjustment.toString())
+    // Log.d("Direction", roofDirection)
+    // Log.d("DirectionAdjusted", directionAdjustment.toString())
 
     val angleOptimal = 15.0..40.0
     val angleAdjustment = if (roofDegrees in angleOptimal) 1.0 else 0.9

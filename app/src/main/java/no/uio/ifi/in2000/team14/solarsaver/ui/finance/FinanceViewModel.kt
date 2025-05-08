@@ -99,7 +99,7 @@ class FinanceViewModel : ViewModel() {
         val enovaSupport: Int = if (installationSupport + additionalSupport <= 32500) {
             installationSupport + additionalSupport
         } else {
-            32500
+            32500  // Maximum amount of Enova support
         }
 
         _financeUIState.update { financeUIState ->

@@ -437,45 +437,6 @@ fun FavoriteCard(
                                 { navController.navigate(WeatherScreen) })
                         ), -1
                     )
-                    /*
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        modifier = Modifier
-                            .padding(top = 8.dp)
-                            .fillMaxWidth()
-                    ) {
-                        Button(
-                            onClick = {
-                                viewModel.onChosenFavorite(favourite)
-                                navController.navigate(ProductionScreen)
-                            }, modifier = Modifier
-                                .padding(3.dp)
-                                .height(48.dp)
-                        ) {
-                            Text(text = "Produksjon")
-                        }
-                        Button(
-                            onClick = {
-                                viewModel.onChosenFavorite(favourite)
-                                navController.navigate(FinanceScreen)
-                            }, modifier = Modifier
-                                .padding(3.dp)
-                                .height(48.dp)
-                        ) {
-                            Text(text = "Finans")
-                        }
-                        Button(
-                            onClick = {
-                                viewModel.onChosenFavorite(favourite)
-                                navController.navigate(WeatherScreen)
-                            }, modifier = Modifier
-                                .padding(3.dp)
-                                .height(48.dp)
-                        ) {
-                            Text(text = "Værvariabler")
-                        }
-                    }
-                */
                 }
                 Spacer(Modifier.height(12.dp))
 

@@ -105,6 +105,8 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
                     )
                 }
             }
+
+            resetUIState()
         }
     }
 
@@ -281,12 +283,6 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
     fun hideDialog() {
         _dataUIState.update {
             it.copy(showDialog = false)
-        }
-    }
-
-    fun onFavorited(){
-        _dataUIState.update {
-            it.copy(isFavourited = !_dataUIState.value.isFavourited)
         }
     }
 

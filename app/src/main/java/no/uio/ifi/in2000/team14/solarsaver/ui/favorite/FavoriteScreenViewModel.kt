@@ -15,36 +15,48 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 
 
 // ViewModel for managing the state of FavoriteScreen
-class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewModel() {
+class FavoriteScreenViewModel(
+    db: AppDatabase,
+    private val dataViewModel: DataViewModel
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FavoriteUIState())
     val uiState = _uiState.asStateFlow()
 
     private val favouriteDao = db.favouriteDao()
-    private val dataViewModel = dataVM
 
-    private val _showInfoDialog = MutableStateFlow(false)
-    val showInfoDialog = _showInfoDialog.asStateFlow()
-
-    private val _itemToDelete = MutableStateFlow<Favorite?>(null)
-    val itemToDelete = _itemToDelete.asStateFlow()
-
-    private val _itemToEdit = MutableStateFlow<Favorite?>(null)
-    val itemToEdit = _itemToEdit.asStateFlow()
-
-    // --- State Setters ---
-    fun setShowInfoDialog(value: Boolean) {
-        _showInfoDialog.value = value
+    fun setFavoriteToEdit(favorite: Favorite?) {
+        _uiState.update { it.copy(itemToEdit = favorite, showEditDialog = true) }
     }
 
-    fun setItemToDelete(favorite: Favorite?) {
-        _itemToDelete.value = favorite
+    fun setFavoriteToDelete(favorite: Favorite?) {
+        _uiState.update { it.copy(itemToDelete = favorite) }
     }
 
-    fun setItemToEdit(favorite: Favorite?) {
-        _itemToEdit.value = favorite
-    }
+    fun updateFavorites() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val favs = favouriteDao.getAll().map { fav ->
+                Favorite(
+                    label = fav.nickname,
+                    lat = fav.lat,
+                    lon = fav.lon,
+                    address = fav.address,
+                    roofDegrees = fav.degrees.toDouble(),
+                    roofDirection = when (fav.direction.lowercase()) {
+                        "nord" -> Direction.NORTH
+                        "sør" -> Direction.SOUTH
+                        "øst" -> Direction.EAST
+                        else -> Direction.WEST
+                    },
+                    roofArea = fav.area.toDouble()
+                )
+            }
 
+            _uiState.update { state ->
+                state.copy(favorites = favs.filter { it.label.isNotEmpty() })
+            }
+        }
+    }
 
     fun onChosenFavorite(fav: Favorite){
         viewModelScope.launch(Dispatchers.IO){
@@ -58,6 +70,10 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
         }
     }
 
+    fun setEditDialog(value: Boolean) {
+        _uiState.update { it.copy(showEditDialog = value)}
+    }
+
     // Updates label input
     fun onChangedLabel(oldLabel: String, newLabel: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -65,15 +81,17 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
             val exists = favouriteDao.findByName(newLabel)
 
             if (exists != null) {
-                setSnackBarMessage("Kallenavnet er allerede i bruk!")
+                _uiState.update {
+                    it.copy(snackbarMessage = "Kallenavnet er allerede i bruk!")
+
+                }
             } else {
                 if (fav != null) {
-                    val updatedFav = fav.copy(nickname = newLabel)
-
                     favouriteDao.updateNickname(oldLabel, newLabel)
                     updateFavorites()
-                    setEditDialog()
-                    resetInput()
+                    _uiState.update {
+                        it.copy(labelInput = "", showEditDialog = false, itemToEdit = null, snackbarMessage = null)
+                    }
                 }
             }
         }
@@ -93,32 +111,8 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
                     address = fav.address
                 )
             )
+            setFavoriteToDelete(null)
             updateFavorites()
-        }
-    }
-
-    fun updateFavorites(){
-        viewModelScope.launch(Dispatchers.IO){
-            val favs = favouriteDao.getAll().map { fav ->
-                Favorite(
-                    label = fav.nickname,
-                    lat = fav.lat,
-                    lon = fav.lon,
-                    address = fav.address,
-                    roofDegrees = fav.degrees.toDouble(),
-                    roofDirection = when (fav.direction.lowercase()) {
-                        "nord" -> Direction.NORTH
-                        "sør" -> Direction.SOUTH
-                        "øst" -> Direction.EAST
-                        else -> Direction.WEST
-                    },
-                    roofArea = fav.area.toDouble()
-                )
-            }
-
-            _uiState.update { state ->
-                state.copy(favorites = favs.filter { it.label.isNotBlank() && it.label.isNotEmpty()})
-            }
         }
     }
 
@@ -129,19 +123,13 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
 
     }
 
-    private fun setSnackBarMessage(msg: String){
+    fun setSnackBarMessage(value: String?){
         _uiState.update {
-            it.copy(snackbarMessage = msg)
+            it.copy(snackbarMessage = value)
         }
     }
 
-    fun resetInput(){
-        _uiState.update {
-            it.copy(labelInput = "")
-        }
-    }
-
-    fun setEditDialog() {
-        _uiState.update { it.copy(showEditDialog = !_uiState.value.showEditDialog)}
+    fun setShowInfoDialog(value: Boolean) {
+        _uiState.update { it.copy(showInfoDialog = value) }
     }
 }

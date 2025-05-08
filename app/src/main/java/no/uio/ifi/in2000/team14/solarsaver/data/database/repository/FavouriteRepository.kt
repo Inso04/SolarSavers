@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 
 @Dao
@@ -19,4 +20,7 @@ interface FavouriteDao {
 
     @Delete
     fun delete(favourite: Favourite)
+
+    @Query("UPDATE favourite SET nickname = :newNickName WHERE nickname = :oldNickName")
+    fun updateNickname(oldNickName: String, newNickName: String)
 }

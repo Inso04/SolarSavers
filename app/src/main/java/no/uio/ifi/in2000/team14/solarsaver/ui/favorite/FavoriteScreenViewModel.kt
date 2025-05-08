@@ -63,22 +63,14 @@ class FavoriteScreenViewModel(db: AppDatabase, dataVM: DataViewModel) : ViewMode
         viewModelScope.launch(Dispatchers.IO) {
             val fav = favouriteDao.findByName(oldLabel)
             val exists = favouriteDao.findByName(newLabel)
-            if (exists != null){
-                setSnackBarMessage("Kallenavnet er allerede i bruk! Vennligst velg et annet navn.")
+
+            if (exists != null) {
+                setSnackBarMessage("Kallenavnet er allerede i bruk!")
             } else {
                 if (fav != null) {
-                    favouriteDao.insertAll(
-                        Favourite(
-                            nickname = newLabel,
-                            address = fav.address,
-                            lat = fav.lat,
-                            lon = fav.lon,
-                            area = fav.area,
-                            degrees = fav.degrees,
-                            direction = fav.direction
-                        )
-                    )
-                    favouriteDao.delete(fav)
+                    val updatedFav = fav.copy(nickname = newLabel)
+
+                    favouriteDao.updateNickname(oldLabel, newLabel)
                     updateFavorites()
                     setEditDialog()
                     resetInput()

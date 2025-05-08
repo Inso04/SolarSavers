@@ -75,8 +75,6 @@ fun FavoriteScreen(
     val showInfoDialog by viewModel.showInfoDialog.collectAsState()
     // For delete confirmation
     val itemToDelete by viewModel.itemToDelete.collectAsState()
-    // For editing — could later show an edit dialog
-    val itemToEdit by viewModel.itemToEdit.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -243,6 +241,7 @@ fun FavoriteCard(
 )
 {
     var isExpanded by remember { mutableStateOf(false) }
+    var isEditDialogVisible by remember { mutableStateOf(false) }
     val uiState by viewModel.uiState.collectAsState()
     Card(
         modifier = Modifier
@@ -251,9 +250,9 @@ fun FavoriteCard(
             .clickable { isExpanded = !isExpanded },
         elevation = if (isExpanded) CardDefaults.cardElevation(8.dp) else CardDefaults.cardElevation(2.dp),
     ) {
-        if (uiState.showEditDialog) {
+        if (isEditDialogVisible) {
             AlertDialog(
-                onDismissRequest = { viewModel.setEditDialog() },
+                onDismissRequest = { isEditDialogVisible = false },
                 title = { Text("Velg nytt kallenavn") },
                 text = {
                     Column(Modifier.padding(10.dp)) {
@@ -278,6 +277,7 @@ fun FavoriteCard(
                         enabled = uiState.labelInput.isNotBlank(),
                         onClick = {
                             viewModel.onChangedLabel(favourite.label, uiState.labelInput)
+                            isEditDialogVisible = false
                         }
                     ) {
                         Text("Fullfør")
@@ -287,7 +287,7 @@ fun FavoriteCard(
                     Button(
                         modifier = Modifier.height(48.dp),
                         onClick = {
-                            viewModel.setEditDialog()
+                            isEditDialogVisible = false
                             viewModel.resetInput()
 
                         }) {
@@ -336,13 +336,6 @@ fun FavoriteCard(
                         .padding(top = 4.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = { onEdit() }) {
-                        Text(
-                            "Rediger Kallenavn",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
                     TextButton(onClick = { onRemove() }) {
                         Text(
                             "Slett favoritt",
@@ -455,7 +448,7 @@ fun FavoriteCard(
 
 
                     ) {
-                    TextButton(onClick = { onEdit() }) {
+                    TextButton(onClick = { isEditDialogVisible = true }) {
                         Text(
                             "Rediger Kallenavn",
                             fontWeight = FontWeight.SemiBold,

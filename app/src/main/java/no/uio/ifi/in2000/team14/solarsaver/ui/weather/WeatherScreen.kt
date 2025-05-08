@@ -97,13 +97,13 @@ fun WeatherScreen(
         CustomBottomAppBar(
             listOf(
                 Triple(
-                    "Results",
+                    "",
                     { Icon(painterResource(R.drawable.results), "Results") },
                     { navController.navigate(ProductionScreen) }), Triple(
-                    "Finance",
+                    "",
                     { Icon(painterResource(R.drawable.finance), "Finance") },
                     { navController.navigate(FinanceScreen) }), Triple(
-                    "Weather",
+                    "",
                     { Icon(painterResource(R.drawable.weather), "Weather") },
                     { navController.navigate(WeatherScreen) })
             ), 2

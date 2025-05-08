@@ -70,7 +70,7 @@ fun SplitButton(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     buttonContent[i].second()
-                    Text(buttonContent[i].first)
+                    if (buttonContent[i].first.isNotEmpty()) Text(buttonContent[i].first)
                 }
             }
         }

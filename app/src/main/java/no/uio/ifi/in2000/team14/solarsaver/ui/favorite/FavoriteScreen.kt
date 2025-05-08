@@ -64,6 +64,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.SplitButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,11 +110,11 @@ fun FavoriteScreen(
     }, snackbarHost = { CustomSnackbar(snackBarHostState) }, bottomBar = {
         CustomBottomAppBar(
             listOf(
-                Triple("Kart", {
+                Triple("", {
                     Icon(
                         painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
                     )
-                }, { navController.navigate(LocationScreen(false)) }), Triple("FavoriteScreen", {
+                }, { navController.navigate(LocationScreen(false)) }), Triple("", {
                     Icon(
                         painterResource(R.drawable.favoritter),
                         "favoritter",
@@ -402,6 +403,41 @@ fun FavoriteCard(
                             .fillMaxWidth(0.8f)
                             .padding(vertical = 8.dp)
                     )
+                    SplitButton(
+                        listOf(
+                            Triple(
+                                "",
+                                {
+                                    Icon(
+                                        painterResource(R.drawable.results),
+                                        "Produksjon",
+                                        modifier = Modifier.height(45.dp)
+                                    )
+                                },
+                                { navController.navigate(ProductionScreen) }),
+                            Triple(
+                                "",
+                                {
+                                    Icon(
+                                        painterResource(R.drawable.finance),
+                                        "Finans",
+                                        modifier = Modifier.height(45.dp)
+                                    )
+                                },
+                                { navController.navigate(FinanceScreen) }),
+                            Triple(
+                                "",
+                                {
+                                    Icon(
+                                        painterResource(R.drawable.weather),
+                                        "Vær",
+                                        modifier = Modifier.height(45.dp)
+                                    )
+                                },
+                                { navController.navigate(WeatherScreen) })
+                        ), -1
+                    )
+                    /*
                     Row(
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         modifier = Modifier
@@ -439,6 +475,7 @@ fun FavoriteCard(
                             Text(text = "Værvariabler")
                         }
                     }
+                */
                 }
                 Spacer(Modifier.height(12.dp))
 

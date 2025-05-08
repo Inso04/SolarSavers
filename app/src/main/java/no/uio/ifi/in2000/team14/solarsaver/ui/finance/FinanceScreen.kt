@@ -109,15 +109,15 @@ fun FinanceScreen(
         CustomBottomAppBar(
             listOf(
                 Triple(
-                    "Results",
+                    "",
                     { Icon(painterResource(R.drawable.results), "Results") },
                     { navController.navigate(ProductionScreen) }),
                 Triple(
-                    "Finance",
+                    "",
                     { Icon(painterResource(R.drawable.finance), "Finance") },
                     { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.FinanceScreen) }),
                 Triple(
-                    "Weather",
+                    "",
                     { Icon(painterResource(R.drawable.weather), "Weather") },
                     { navController.navigate(WeatherScreen) })
             ), 1

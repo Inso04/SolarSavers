@@ -120,14 +120,14 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
             CustomBottomAppBar(
                 listOf(
                     Triple(
-                        "Kart",
+                        "",
                         {
                             Icon(
                                 painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
                             )
                         },
                         { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.LocationScreen) }),
-                    Triple("Favoritter", {
+                    Triple("", {
                         Icon(
                             painterResource(R.drawable.favoritter), "Favoritter", tint = Color.Red
                         )

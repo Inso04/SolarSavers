@@ -1,12 +1,16 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.production
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
@@ -26,7 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -40,13 +44,14 @@ import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
-import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ProductionCard
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,68 +77,59 @@ fun ProductionScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .shadow(8.dp),
-                navigationIcon = {
-                    IconButton(onClick = {
-                        navController.navigate(LocationScreen(false))
-                        resultsViewModel?.resetUIStates()
-                    }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Home,
-                            tint = Color.Black,
-                            contentDescription = "Home"
-                        )
-                    }
-                },
-                title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarColors(
-                    scrolledContainerColor = topBarColor,
-                    navigationIconContentColor = Color.Black,
-                    titleContentColor = Color.Black,
-                    actionIconContentColor = Color.Black,
-                    containerColor = topBarColor
-                ),
-                // puts icon button on right side
-                actions = {
-                    IconButton(onClick = {viewModel.showDialog()}) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = "Informasjon"
-                        )
-                    }
-                }
-            )
-        },
-        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
-        bottomBar = {
-            CustomBottomAppBar(
-                listOf(
-                    Triple(
-                        "Results",
-                        { Icon(painterResource(R.drawable.results), "Results") },
-                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.ProductionScreen) }
-                    ),
-                    Triple(
-                        "Finance",
-                        { Icon(painterResource(R.drawable.finance), "Finance") },
-                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.FinanceScreen) }
-                    ),
-                    Triple(
-                        "Weather",
-                        { Icon(painterResource(R.drawable.weather), "Weather") },
-                        { navController.navigate(WeatherScreen) }
+    Scaffold(topBar = {
+        CenterAlignedTopAppBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(appBarHeight()),
+            navigationIcon = {
+                IconButton(onClick = {
+                    navController.navigate(LocationScreen(false))
+                    resultsViewModel?.resetUIStates()
+                }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Home,
+                        tint = Color.Black,
+                        contentDescription = "Home"
                     )
-                ), 0
-            )
-        }
-    ) { innerPadding ->
+                }
+            },
+            title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
+            colors = TopAppBarColors(
+                scrolledContainerColor = topBarColor,
+                navigationIconContentColor = Color.Black,
+                titleContentColor = Color.Black,
+                actionIconContentColor = Color.Black,
+                containerColor = topBarColor
+            ),
+            // puts icon button on right side
+            actions = {
+                IconButton(onClick = { viewModel.showDialog() }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
+                    )
+                }
+            })
+    }, snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) }, bottomBar = {
+        CustomBottomAppBar(
+            listOf(
+                Triple(
+                    "Results",
+                    { Icon(painterResource(R.drawable.results), "Results") },
+                    { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.ProductionScreen) }),
+                Triple(
+                    "Finance",
+                    { Icon(painterResource(R.drawable.finance), "Finance") },
+                    { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.FinanceScreen) }),
+                Triple(
+                    "Weather",
+                    { Icon(painterResource(R.drawable.weather), "Weather") },
+                    { navController.navigate(WeatherScreen) })
+            ), 0
+        )
+    }) { innerPadding ->
 
-        if (uiState.expectedPowerProduction == 0.0){
+        if (uiState.expectedPowerProduction == 0.0) {
             LoadingScreen()
         } else {
             Column(
@@ -171,13 +167,20 @@ fun ProductionScreen(
                     )
                 }
 
-                MiniMapComposable(
-                    lat = uiState.latitude,
-                    lon = uiState.longitude,
-                    zoom = uiState.zoom,
-                    zoomIn = { viewModel.zoomIn() },
-                    zoomOut = { viewModel.zoomOut() }
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .fillMaxHeight(0.3f)
+                        .clip(RoundedCornerShape(percent = 2))
+                ) {
+
+                    MiniMapComposable(
+                        lat = uiState.latitude,
+                        lon = uiState.longitude,
+                        zoom = uiState.zoom,
+                        zoomIn = { viewModel.zoomIn() },
+                        zoomOut = { viewModel.zoomOut() })
+                }
 
                 Spacer(modifier = Modifier.padding(10.dp))
 
@@ -193,7 +196,9 @@ fun ProductionScreen(
                         )
                     }
                     item {
-                        ProductionCard("Netto innstråling per panel", "${uiState.perPanel}", "kWh/p/m")
+                        ProductionCard(
+                            "Netto innstråling per panel", "${uiState.perPanel}", "kWh/p/m"
+                        )
                     }
                     item {
                         ProductionCard("Antall paneler", "${uiState.numPanels}", null)
@@ -211,5 +216,7 @@ fun ProductionScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun HomeScreenPreview() {
-    ProductionScreen(navController = rememberNavController(), viewModel = ProductionScreenViewModel())
+    ProductionScreen(
+        navController = rememberNavController(), viewModel = ProductionScreenViewModel()
+    )
 }

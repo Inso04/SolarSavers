@@ -1,11 +1,13 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.datascreen
 
+import android.content.res.Configuration
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,7 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -54,34 +58,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
-import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationUIState
-import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
-import org.maplibre.android.geometry.LatLng
-import org.ramani.compose.CameraPosition
-import org.ramani.compose.MapLibre
-import org.ramani.compose.MapProperties
-import org.ramani.compose.Symbol
-import org.ramani.compose.UiSettings
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MiniMapComposable
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
-    navController: NavController,
-    viewModel: DataViewModel,
-    modifier: Modifier = Modifier
+    navController: NavController, viewModel: DataViewModel
 ) {
 
     var expanded: Boolean by remember { mutableStateOf(false) }
@@ -101,7 +94,7 @@ fun DataScreen(
         }
     }
 
-    LaunchedEffect(Unit){
+    LaunchedEffect(Unit) {
         viewModel.resetUIState()
     }
 
@@ -115,10 +108,84 @@ fun DataScreen(
         }
     }
 
+    if (uiState.showNicknameDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.updateNicknameDialog() },
+            title = { Text("Velg kallenavn som vil vises i favoritter") },
+            text = {
+                Column {
+                    if (uiState.errorMessage != null) {
+                        Text(
+                            text = uiState.errorMessage.toString(), textAlign = TextAlign.Center
+                        )
+                    }
+                    TextField(value = uiState.nickname, onValueChange = {
+                        viewModel.updateNickname(it)
+                    }, label = { Text("navn") })
+                }
+            },
+
+            confirmButton = {
+                Button(
+                    modifier = Modifier.height(48.dp), onClick = {
+                        coroutineScope.launch {
+                            val isUnique = viewModel.onChangedNickname()
+                            if (isUnique) {
+                                navController.navigate(ProductionScreen)
+                            }
+                        }
+                    }, enabled = uiState.nickname.isNotBlank()
+
+                ) {
+                    Text("Fullfør")
+                }
+            },
+            dismissButton = {
+                Button(
+                    modifier = Modifier.height(48.dp), onClick = {
+                        viewModel.updateNicknameDialog()
+                    }) {
+                    Text("Avbryt")
+                }
+            })
+    }
+    // logic for info/help button
+    if (uiState.showDialog) {
+        Information(
+            onDismiss = { viewModel.hideDialog() }, InformationCardList(
+                informationList = listOf(
+                    listOf(
+                        "Hva er denne skjermen til?",
+                        null,
+                        "Denne skjermen er avgjørende for å vite alt fra strømproduksjon til antall paneler mulig å plassere på taket.\n\n" + "Det er viktig at verdiene skrevet/valgt i de ulike feltene er så nøyaktig som mulig for å få en korrekt beregning videre i appen."
+                    ),
+                    listOf(
+                        "Takareal",
+                        null,
+                        "Angir takets totale overfalteareal.\n\n" + "Detet hjelper deg med å beregne energieffektiviteten, materialbehov og andre relaterte beregninger. \n\n" + "Takarealet måles i kvadratmeter. Ta hensyn til taktes lengde og bredde."
+                    ),
+                    listOf(
+                        "Takets vinkel",
+                        null,
+                        "Angir vinkelen på taktes helling. Denne vinkelen er avgjørende for beregninger som solpanelorientering og snølast."
+                    ),
+                    listOf(
+                        "Takretning",
+                        null,
+                        "Velg hvilken retning taket vender. \n\n" + "Dette er viktig for å optimalisere enegiproduksjonen og eksponering for været.\n\n" + "Velg den primære retningen taket vender mot for å få en korrekt analyse."
+                    ),
+                )
+            )
+        )
+    }
+
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(appBarHeight()),
                 navigationIcon = {
                     IconButton(onClick = { navController.navigate(LocationScreen(uiState.isFavourited)) }) {
                         Icon(
@@ -140,8 +207,7 @@ fun DataScreen(
                 actions = {
                     IconButton(onClick = { viewModel.showDialog() }) {
                         Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = "Informasjon"
+                            imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
                         )
                     }
                     IconButton(onClick = { viewModel.onFavorited() }) {
@@ -159,8 +225,7 @@ fun DataScreen(
                             )
                         }
                     }
-                }
-            )
+                })
         },
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
     ) { innerPadding ->
@@ -173,141 +238,208 @@ fun DataScreen(
             verticalArrangement = Arrangement.Center,
 
             ) {
+            if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) DataScreenLandscape(
+                viewModel, uiState, expanded, isButtonEnabled, keyboardController, navController
+            ) { expanded = it }
+            else DataScreenPortrait(
+                viewModel, uiState, expanded, isButtonEnabled, keyboardController, navController
+            ) { expanded = it }
+        }
+    }
+}
 
-            if (uiState.showNicknameDialog) {
-                AlertDialog(
-                    onDismissRequest = { viewModel.updateNicknameDialog() },
-                    title = { Text("Velg kallenavn som vil vises i favoritter") },
-                    text = {
-                        Column {
-                            if (uiState.errorMessage != null) {
-                                Text(
-                                    text = uiState.errorMessage.toString(),
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            TextField(
-                                value = uiState.nickname,
-                                onValueChange = {
-                                    viewModel.updateNickname(it)
-                                },
-                                label = { Text("navn") }
-                            )
-                        }
-                    },
+@Composable
+fun DataScreenPortrait(
+    viewModel: DataViewModel,
+    uiState: DataUIState,
+    expanded: Boolean,
+    isButtonEnabled: Boolean,
+    keyboardController: SoftwareKeyboardController?,
+    navController: NavController,
+    setExpanded: (Boolean) -> Unit
+) {
 
-                    confirmButton = {
-                        Button(
-                            modifier = Modifier.height(48.dp),
-                            onClick = {
-                                coroutineScope.launch {
-                                    val isUnique = viewModel.onChangedNickname()
-                                    if (isUnique) {
-                                        navController.navigate(ProductionScreen)
-                                    }
-                                }
-                            },
-                            enabled =  uiState.nickname.isNotBlank()
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(18.dp)
+            .height(50.dp),
+        shape = RoundedCornerShape(10.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()
+        ) {
+            Text(
+                text = uiState.address,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
 
-                        ) {
-                            Text("Fullfør")
-                        }
-                    },
-                    dismissButton = {
-                        Button(
-                            modifier = Modifier.height(48.dp),
-                            onClick = {
-                                viewModel.updateNicknameDialog()
-                            }
-                        ) {
-                            Text("Avbryt")
-                        }
-                    }
-                )
-            }
-            // logic for info/help button
-            if (uiState.showDialog) {
-                Information(
-                    onDismiss = { viewModel.hideDialog() },
-                    InformationCardList(
-                        informationList = listOf(
-                            listOf(
-                                "Hva er denne skjermen til?",
-                                null,
-                                "Denne skjermen er avgjørende for å vite alt fra strømproduksjon til antall paneler mulig å plassere på taket.\n\n" +
-                                        "Det er viktig at verdiene skrevet/valgt i de ulike feltene er så nøyaktig som mulig for å få en korrekt beregning videre i appen."
-                            ),
-                            listOf(
-                                "Takareal",
-                                null,
-                                "Angir takets totale overfalteareal.\n\n" +
-                                        "Detet hjelper deg med å beregne energieffektiviteten, materialbehov og andre relaterte beregninger. \n\n" +
-                                        "Takarealet måles i kvadratmeter. Ta hensyn til taktes lengde og bredde."
-                            ),
-                            listOf(
-                                "Takets vinkel",
-                                null,
-                                "Angir vinkelen på taktes helling. Denne vinkelen er avgjørende for beregninger som solpanelorientering og snølast."
-                            ),
-                            listOf(
-                                "Takretning",
-                                null,
-                                "Velg hvilken retning taket vender. \n\n" +
-                                        "Dette er viktig for å optimalisere enegiproduksjonen og eksponering for været.\n\n" +
-                                        "Velg den primære retningen taket vender mot for å få en korrekt analyse."
-                            ),
-                        )
-                    )
-                )
-            }
+    Spacer(modifier = Modifier.height(20.dp))
 
-            Card(
+    Box(
+        modifier = Modifier
+            .fillMaxHeight(0.3f)
+            .fillMaxWidth(0.9f)
+            .clip(RoundedCornerShape(percent = 2))
+    ) {
+
+        MiniMapComposable(
+            lat = uiState.latitude,
+            lon = uiState.longitude,
+            zoom = uiState.zoom,
+            zoomIn = { viewModel.zoomIn() },
+            zoomOut = { viewModel.zoomOut() })
+    }
+
+    Spacer(modifier = Modifier.height(20.dp))
+
+    Row(
+        modifier = Modifier.padding(8.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Takareal:"
+            )
+            OutlinedTextField(
+                value = uiState.roofArea,
+                onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp)
-                    .height(50.dp),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    Text(
-                        text = uiState.address,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    .width(130.dp)
+                    .focusable(),
+                label = { Text(text = "Areal") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                suffix = { Text(text = "m\u00B2") })
+        }
+        Column(
+            modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(text = "Takets vinkel:")
+            OutlinedTextField(
+                value = uiState.roofDegrees,
+                onValueChange = { if (it.isDigitsOnly()) viewModel.updateDegrees(it) },
+                modifier = Modifier.width(130.dp),
+                label = { Text(text = "Grader") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                suffix = { Text(text = "\u00B0") })
+        }
+    }
+
+    Spacer(modifier = Modifier.height(20.dp))
+
+    DropDownMenu(
+        nameList = Direction.entries,
+        chosenOption = uiState.roofDirection,
+        onOptionChange = { viewModel.updateDirection(it) },
+        expanded = expanded,
+        setExpanded = setExpanded,
+        label = "Velg retning"
+    )
+    Spacer(modifier = Modifier.height(40.dp))
+    Button(
+        onClick = {
+            if (uiState.roofArea.toDouble() <= 0) {
+                viewModel.setSnackBarMessage("Areal må være større enn 0")
+            } else {
+                if (!uiState.isFavourited) {
+                    viewModel.onButtonClick()
+                    navController.navigate(ProductionScreen)
+                } else {
+                    viewModel.updateNicknameDialog()
                 }
             }
+            keyboardController?.hide() // closes the keyboard
+        }, enabled = isButtonEnabled, colors = ButtonColors(
+            containerColor = buttonColor,
+            contentColor = Color.White,
+            disabledContainerColor = Color.Gray,
+            disabledContentColor = Color.White
+        ), modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 50.dp, end = 50.dp)
+            .height(48.dp)
+    ) {
+        Text(text = "Beregn estimert energi")
+    }
+}
 
-            Spacer(modifier = Modifier.height(20.dp))
 
+@Composable
+fun DataScreenLandscape(
+    viewModel: DataViewModel,
+    uiState: DataUIState,
+    expanded: Boolean,
+    isButtonEnabled: Boolean,
+    keyboardController: SoftwareKeyboardController?,
+    navController: NavController,
+    setExpanded: (Boolean) -> Unit
+) {
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth(0.5f)
+            .fillMaxHeight(0.15f)
+            .padding(bottom = 8.dp),
+        shape = RoundedCornerShape(10.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()
+        ) {
+            Text(
+                text = uiState.address,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(0.5f)
+                .clip(RoundedCornerShape(percent = 2))
+        ) {
             MiniMapComposable(
                 lat = uiState.latitude,
                 lon = uiState.longitude,
                 zoom = uiState.zoom,
                 zoomIn = { viewModel.zoomIn() },
-                zoomOut = { viewModel.zoomOut() }
-            )
+                zoomOut = { viewModel.zoomOut() })
+        }
 
-            Spacer(modifier = Modifier.height(20.dp))
-
+        Column(
+            modifier = Modifier.fillMaxSize(0.97f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceEvenly
+        ) {
             Row(
-                modifier = Modifier.padding(8.dp),
+                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(
-                    modifier = Modifier.padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+
+                    modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start
                 ) {
-                    Text(
-                        text = "Takareal:"
-                    )
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Takareal:"
+                        )
+                    }
                     OutlinedTextField(
                         value = uiState.roofArea,
                         onValueChange = { if (it.isDigitsOnly()) viewModel.updateArea(it) },
                         modifier = Modifier
-                            .width(130.dp)
+                            .fillMaxWidth(0.9f)
                             .focusable(),
                         label = { Text(text = "Areal") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -315,32 +447,30 @@ fun DataScreen(
                         suffix = { Text(text = "m\u00B2") })
                 }
                 Column(
-                    modifier = Modifier.padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End
                 ) {
-                    Text(text = "Takets vinkel:")
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+                        Text(text = "Takets vinkel:")
+                    }
                     OutlinedTextField(
                         value = uiState.roofDegrees,
                         onValueChange = { if (it.isDigitsOnly()) viewModel.updateDegrees(it) },
-                        modifier = Modifier.width(130.dp),
+                        modifier = Modifier.fillMaxWidth(0.9f),
                         label = { Text(text = "Grader") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         suffix = { Text(text = "\u00B0") })
                 }
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
             DropDownMenu(
                 nameList = Direction.entries,
                 chosenOption = uiState.roofDirection,
                 onOptionChange = { viewModel.updateDirection(it) },
                 expanded = expanded,
-                setExpanded = { expanded = it },
+                setExpanded = setExpanded,
                 label = "Velg retning"
             )
-            Spacer(modifier = Modifier.height(40.dp))
+
             Button(
                 onClick = {
                     if (uiState.roofArea.toDouble() <= 0) {
@@ -359,10 +489,7 @@ fun DataScreen(
                     contentColor = Color.White,
                     disabledContainerColor = Color.Gray,
                     disabledContentColor = Color.White
-                ), modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 50.dp, end = 50.dp)
-                    .height(48.dp)
+                ), modifier = Modifier.fillMaxWidth()
             ) {
                 Text(text = "Beregn estimert energi")
             }
@@ -370,60 +497,6 @@ fun DataScreen(
     }
 }
 
-@Composable
-fun MiniMapComposable(
-    lat: Double,
-    lon: Double,
-    zoom: Double,
-    zoomIn: () -> Unit,
-    zoomOut: () -> Unit,
-) {
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth(.9f)
-            .height(200.dp)
-            .clip(shape = RoundedCornerShape(10.dp)),
-    ) {
-
-        val coordinate = LatLng(lat, lon)
-        MapLibre(
-            modifier = Modifier.fillMaxSize(),
-            cameraPosition = CameraPosition(target = coordinate, zoom = zoom),
-            styleBuilder = mapStyle,
-            properties = MapProperties(
-                maxPitch = 0.0,
-                minZoom = LocationUIState().cameraPosition.zoom
-            ),
-            uiSettings = UiSettings(
-                isLogoEnabled = false,
-                isAttributionEnabled = false,
-                rotateGesturesEnabled = false,
-                scrollGesturesEnabled = false,
-                zoomGesturesEnabled = false,
-            )
-        ) {
-            Symbol(
-                center = coordinate
-            )
-        }
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.Bottom
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Column(
-                    modifier = Modifier.padding(3.dp),
-                ) {
-                    ZoomButton(onClickIn = zoomIn, onClickOut = zoomOut)
-                }
-            }
-        }
-    }
-}
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable

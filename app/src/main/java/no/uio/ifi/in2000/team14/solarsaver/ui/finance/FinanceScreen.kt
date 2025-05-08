@@ -53,6 +53,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import kotlin.math.roundToInt
 
 @SuppressLint("DefaultLocale")
@@ -77,212 +78,187 @@ fun FinanceScreen(
 
     val gapIncrement = 10
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                modifier = Modifier.fillMaxWidth(),
-                navigationIcon = {
-                    IconButton(onClick = {
-                        navController.navigate(LocationScreen(false))
-                        resultsViewModel?.resetUIStates()
+    Scaffold(topBar = {
+        CenterAlignedTopAppBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(appBarHeight()),
+            navigationIcon = {
+                IconButton(onClick = {
+                    navController.navigate(LocationScreen(false))
+                    resultsViewModel?.resetUIStates()
 
-                    }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Home,
-                            tint = Color.Black,
-                            contentDescription = "Home"
+                }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Home,
+                        tint = Color.Black,
+                        contentDescription = "Home"
+                    )
+                }
+            },
+            title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
+            colors = TopAppBarColors(
+                scrolledContainerColor = topBarColor, //uses topBarColor
+                navigationIconContentColor = Color.Black,
+                titleContentColor = Color.Black,
+                actionIconContentColor = Color.White,
+                containerColor = topBarColor  //uses topBarColor
+            ),
+        )
+    }, bottomBar = {
+        CustomBottomAppBar(
+            listOf(
+                Triple(
+                    "Results",
+                    { Icon(painterResource(R.drawable.results), "Results") },
+                    { navController.navigate(ProductionScreen) }),
+                Triple(
+                    "Finance",
+                    { Icon(painterResource(R.drawable.finance), "Finance") },
+                    { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.FinanceScreen) }),
+                Triple(
+                    "Weather",
+                    { Icon(painterResource(R.drawable.weather), "Weather") },
+                    { navController.navigate(WeatherScreen) })
+            ), 1
+        )
+    }, content = { innerPadding ->
+
+        if (uiState.kWhPerMonth == 0.0) {
+            LoadingScreen()
+
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(innerPadding)
+                    .padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                OutlinedTextField(
+                    value = power,
+                    onValueChange = { if (it.isDigitsOnly()) power = it },
+                    label = { Text(text = "Estimert forbruk/mnd") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.padding(bottom = gapIncrement.dp)
+                )
+                Card(
+                    modifier = Modifier.fillMaxWidth(.9f),
+                    elevation = CardDefaults.cardElevation(5.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                top = 15.dp, bottom = 15.dp
+                            ), horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Estimert besparelse per mnd", textAlign = TextAlign.Center,
+                            //fontWeight = FontWeight.Bold,
+                            fontSize = TextUnit(20F, TextUnitType.Sp)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = uiState.savingsPerMonth.roundToInt().toString(),
+                            textAlign = TextAlign.Center,
+                            //fontWeight = FontWeight.Bold,
+                            fontSize = TextUnit(46F, TextUnitType.Sp)
+                        )
+                        Text(
+                            text = "kr", textAlign = TextAlign.Center,
+                            //fontWeight = FontWeight.Bold,
+                            fontSize = TextUnit(32F, TextUnitType.Sp)
                         )
                     }
-                },
-                title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarColors(
-                    scrolledContainerColor = topBarColor, //uses topBarColor
-                    navigationIconContentColor = Color.Black,
-                    titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
-                    containerColor = topBarColor  //uses topBarColor
-                ),
-            )
-        },
-        bottomBar = {
-            CustomBottomAppBar(
-                listOf(
-                    Triple(
-                        "Results",
-                        { Icon(painterResource(R.drawable.results), "Results") },
-                        { navController.navigate(ProductionScreen) }
-                    ),
-                    Triple(
-                        "Finance",
-                        { Icon(painterResource(R.drawable.finance), "Finance") },
-                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.FinanceScreen) }
-                    ),
-                    Triple(
-                        "Weather",
-                        { Icon(painterResource(R.drawable.weather), "Weather") },
-                        { navController.navigate(WeatherScreen) }
-                    )
-                ), 1
-            )
-        },
-        content = { innerPadding ->
-
-            if (uiState.kWhPerMonth == 0.0){
-                LoadingScreen()
-
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(innerPadding)
-                        .padding(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    OutlinedTextField(
-                        value = power,
-                        onValueChange = { if (it.isDigitsOnly()) power = it },
-                        label = { Text(text = "Estimert forbruk/mnd") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.padding(bottom = gapIncrement.dp)
-                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth(.9f)) {
                     Card(
-                        modifier = Modifier
-                            .fillMaxWidth(.9f),
-                        elevation = CardDefaults.cardElevation(5.dp)
+                        modifier = Modifier.padding(
+                            top = gapIncrement.dp, end = gapIncrement.dp
+                        ), elevation = CardDefaults.cardElevation(5.dp)
                     ) {
                         Column(
                             modifier = Modifier
-                                .fillMaxWidth()
+                                .fillMaxWidth(.5f)
                                 .padding(
-                                    top = 15.dp,
-                                    bottom = 15.dp
-                                ),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                                    top = 15.dp, bottom = 15.dp
+                                ), horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "Estimert besparelse per mnd",
-                                textAlign = TextAlign.Center,
+                                text = "Strømstøtte", textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.Bold,
                                 fontSize = TextUnit(20F, TextUnitType.Sp)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = uiState.savingsPerMonth.roundToInt().toString(),
+                                text = uiState.governmentalSupport.roundToInt().toString(),
                                 textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.Bold,
-                                fontSize = TextUnit(46F, TextUnitType.Sp)
+                                fontSize = TextUnit(36F, TextUnitType.Sp)
                             )
                             Text(
-                                text = "kr",
+                                text = "kr", textAlign = TextAlign.Center,
+                                //fontWeight = FontWeight.Bold,
+                                fontSize = TextUnit(28F, TextUnitType.Sp)
+                            )
+                        }
+                    }
+                    Card(
+                        modifier = Modifier.padding(
+                            top = gapIncrement.dp, bottom = gapIncrement.dp
+                        ), elevation = CardDefaults.cardElevation(5.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    top = 15.dp, bottom = 15.dp
+                                ), horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "Enovastøtte", textAlign = TextAlign.Center,
+                                //fontWeight = FontWeight.Bold,
+                                fontSize = TextUnit(20F, TextUnitType.Sp)
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = uiState.enovaSupport.toString(),
                                 textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.Bold,
-                                fontSize = TextUnit(32F, TextUnitType.Sp)
+                                fontSize = TextUnit(36F, TextUnitType.Sp)
+                            )
+                            Text(
+                                text = "kr", textAlign = TextAlign.Center,
+                                //fontWeight = FontWeight.Bold,
+                                fontSize = TextUnit(28F, TextUnitType.Sp)
                             )
                         }
                     }
-                    Row(modifier = Modifier.fillMaxWidth(.9f)) {
-                        Card(
-                            modifier = Modifier.padding(
-                                top = gapIncrement.dp,
-                                end = gapIncrement.dp
-                            ),
-                            elevation = CardDefaults.cardElevation(5.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth(.5f)
-                                    .padding(
-                                        top = 15.dp,
-                                        bottom = 15.dp
-                                    ),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = "Strømstøtte",
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(20F, TextUnitType.Sp)
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = uiState.governmentalSupport.roundToInt().toString(),
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(36F, TextUnitType.Sp)
-                                )
-                                Text(
-                                    text = "kr",
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(28F, TextUnitType.Sp)
-                                )
-                            }
-                        }
-                        Card(
-                            modifier = Modifier.padding(
-                                top = gapIncrement.dp,
-                                bottom = gapIncrement.dp
-                            ),
-                            elevation = CardDefaults.cardElevation(5.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(
-                                        top = 15.dp,
-                                        bottom = 15.dp
-                                    ),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = "Enovastøtte",
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(20F, TextUnitType.Sp)
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = uiState.enovaSupport.toString(),
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(36F, TextUnitType.Sp)
-                                )
-                                Text(
-                                    text = "kr",
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(28F, TextUnitType.Sp)
-                                )
-                            }
-                        }
-                    }
-                    Button(
-                        onClick = {
-                            viewModel.calculateEstimatedSavingsPerMonth(
-                                estimatedConsumption = power.toInt()
-                            )
-                            viewModel.calculateGovernmentalSupport()
-                            viewModel.calculateEnovaSupport()
-                        },
-                        enabled = isButtonEnabled,
-                        colors = ButtonColors(
-                            containerColor = buttonColor, // uses buttonColor
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.White
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 50.dp, end = 50.dp)
-                    ) {
-                        Text(text = "Beregn estimert energi")
-                    }
+                }
+                Button(
+                    onClick = {
+                        viewModel.calculateEstimatedSavingsPerMonth(
+                            estimatedConsumption = power.toInt()
+                        )
+                        viewModel.calculateGovernmentalSupport()
+                        viewModel.calculateEnovaSupport()
+                    }, enabled = isButtonEnabled, colors = ButtonColors(
+                        containerColor = buttonColor, // uses buttonColor
+                        contentColor = Color.White,
+                        disabledContainerColor = Color.Gray,
+                        disabledContentColor = Color.White
+                    ), modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 50.dp, end = 50.dp)
+                ) {
+                    Text(text = "Beregn estimert energi")
                 }
             }
         }
-    )
+    })
 }
 
 @Preview(showBackground = true, showSystemUi = true)

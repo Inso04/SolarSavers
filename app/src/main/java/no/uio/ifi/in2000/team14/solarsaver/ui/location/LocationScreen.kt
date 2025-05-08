@@ -52,6 +52,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
@@ -80,7 +81,9 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(appBarHeight()),
                 title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarColors(
                     scrolledContainerColor = topBarColor, //uses topBarColor

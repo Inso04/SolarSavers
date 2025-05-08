@@ -96,9 +96,15 @@ class FinanceViewModel : ViewModel() {
         val supportPerkWp = 1250
         val additionalSupport = supportPerkWp * numberOfkWh
 
+        val enovaSupport: Int = if (installationSupport + additionalSupport <= 32500) {
+            installationSupport + additionalSupport
+        } else {
+            32500
+        }
+
         _financeUIState.update { financeUIState ->
             financeUIState.copy(
-                enovaSupport = (installationSupport + additionalSupport)
+                enovaSupport = enovaSupport
             )
         }
     }

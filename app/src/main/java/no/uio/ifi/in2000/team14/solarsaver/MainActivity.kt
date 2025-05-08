@@ -7,6 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -74,14 +77,14 @@ fun MainApp(context: Context) {
     val navController = rememberNavController()
 
 
-    val locationViewModel = LocationScreenViewModel()
-    val productionScreenViewModel = ProductionScreenViewModel()
-    val weatherViewModel = WeatherViewModel()
-    val financeViewModel = FinanceViewModel()
+    val locationViewModel: LocationScreenViewModel = viewModel()
+    val productionScreenViewModel: ProductionScreenViewModel = viewModel()
+    val weatherViewModel: WeatherViewModel = viewModel()
+    val financeViewModel: FinanceViewModel = viewModel()
 
-    val resultViewModel = ResultsViewModel(weatherViewModel, financeViewModel, productionScreenViewModel)
-    val dataViewModel = DataViewModel(db, resultViewModel)
-    val favoriteScreenViewModel = FavoriteScreenViewModel(db, dataViewModel)
+    val resultViewModel: ResultsViewModel = viewModel(factory = ResultsViewModelFactory(weatherViewModel, financeViewModel, productionScreenViewModel))
+    val dataViewModel: DataViewModel = viewModel(factory = DataViewModelFactory(db, resultViewModel))
+    val favoriteScreenViewModel: FavoriteScreenViewModel = viewModel(factory = FavoriteScreenViewModelFactory(db, dataViewModel))
 
 
     NavHost(navController = navController, startDestination = StartScreen)
@@ -108,6 +111,49 @@ fun MainApp(context: Context) {
             dataViewModel.setPosition(longitude = dataScreen.lon, latitude = dataScreen.lat)
             dataViewModel.setAddressAndFav(dataScreen.address, dataScreen.favorited)
             DataScreen(navController, dataViewModel)
+        }
+    }
+}
+
+@Suppress("UNCHECKED_CAST")
+class ResultsViewModelFactory(
+    private val weatherViewModel: WeatherViewModel,
+    private val financeViewModel: FinanceViewModel,
+    private val productionScreenViewModel: ProductionScreenViewModel
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        return if (modelClass.isAssignableFrom(ResultsViewModel::class.java)) {
+            ResultsViewModel(weatherViewModel, financeViewModel, productionScreenViewModel) as T
+        } else {
+            throw IllegalArgumentException("Unknown ViewModel class")
+        }
+    }
+}
+
+@Suppress("UNCHECKED_CAST")
+class DataViewModelFactory(
+    private val db: AppDatabase,
+    private val resultViewModel: ResultsViewModel
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(DataViewModel::class.java)) {
+            return DataViewModel(db, resultViewModel) as T
+        } else {
+            throw IllegalArgumentException("Unknown ViewModel class")
+        }
+    }
+}
+
+@Suppress("UNCHECKED_CAST")
+class FavoriteScreenViewModelFactory(
+    private val db: AppDatabase,
+    private val dataViewModel: DataViewModel
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(FavoriteScreenViewModel::class.java)) {
+            return FavoriteScreenViewModel(db, dataViewModel) as T
+        } else {
+            throw IllegalArgumentException("Unknown ViewModel class")
         }
     }
 }

@@ -1,5 +1,8 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.finance
 
+import android.os.Build
+import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -9,6 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.repository.FinanceRepository
+import java.time.LocalDate
 import java.util.Calendar
 
 class FinanceViewModel : ViewModel() {
@@ -30,52 +34,75 @@ class FinanceViewModel : ViewModel() {
     ) {
 
         _financeUIState.update {
-            it.copy(lat = lat, lon = lon, kWhPerMonth = kwh)
+            it.copy(lat = lat, lon = lon, kWhPerMonth = kwh, finished = false, internationalPointer = false)
         }
 
-        val calendar: Calendar = Calendar.getInstance()
-        findDailyCost(
-            year = calendar.get(Calendar.YEAR),
-            month = calendar.get(Calendar.MONTH),
-            day = calendar.get(Calendar.DAY_OF_MONTH),
-        )
     }
 
-    private fun findDailyCost(year: Int, month: Int, day: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun runCalculations() {
+        viewModelScope.launch {
+
+            val currentDate = LocalDate.now()
+
+
+            val area: String? = coordinateRepository.getRegionFromCoordinates(
+                _financeUIStateGetter.lat,
+                _financeUIStateGetter.lon
+            )
 
             try {
-                val area: String? = coordinateRepository.getRegionFromCoordinates(
-                    _financeUIStateGetter.lat,
-                    _financeUIStateGetter.lon
+                findDailyCost(
+                    year = currentDate.year,
+                    month = currentDate.monthValue,
+                    day = currentDate.dayOfMonth,
+                    area = area ?: "NO1"
                 )
+                Log.d("Date", "${currentDate.year}, ${currentDate.monthValue}, ${currentDate.dayOfMonth}")
 
-                val list: List<Double> = _financeRepository.getFinanceDataForDate(
-                    year = year,
-                    month = month,
-                    day = day,
-                    area = area!!
-                )
+                calculateEstimatedSavingsPerMonth()
+                calculateGovernmentalSupport()
+                calculateEnovaSupport()
 
-                _dailyDataList = list
-
-                _financeUIState.update { financeUIState ->
-                    financeUIState.copy(
-                        dailyDataList = list,
-                        internationalPointer = false
-                    )
+                _financeUIState.update {
+                    it.copy(finished = true)
                 }
-            } catch (e: IllegalArgumentException) {
-                _financeUIState.update { financeUIState ->
-                    financeUIState.copy(
-                        internationalPointer = true
-                    )
-                }
+            } catch (e: Exception) {
+                Log.e("FinanceViewModel", "Error in calculations: ${e.message}")
             }
         }
     }
 
-    fun calculateGovernmentalSupport() {
+    private suspend fun findDailyCost(year: Int, month: Int, day: Int, area: String) {
+        try {
+
+            val list: List<Double> = _financeRepository.getFinanceDataForDate(
+                year = year,
+                month = month,
+                day = day,
+                area = area
+            )
+
+            _dailyDataList = list
+
+            Log.d("dailyList", "$_dailyDataList")
+
+            _financeUIState.update { financeUIState ->
+                financeUIState.copy(
+                    dailyDataList = list,
+                    internationalPointer = false
+                )
+            }
+        } catch (e: IllegalArgumentException) {
+            _financeUIState.update { financeUIState ->
+                financeUIState.copy(
+                    internationalPointer = true
+                )
+            }
+        }
+    }
+
+    private fun calculateGovernmentalSupport() {
         var economicSavings = 0.0
 
         _dailyDataList.forEach { hour ->
@@ -86,12 +113,12 @@ class FinanceViewModel : ViewModel() {
 
         _financeUIState.update { financeUIState ->
             financeUIState.copy(
-                governmentalSupport = economicSavings
+                governmentalSupport = economicSavings*30
             )
         }
     }
 
-    fun calculateEnovaSupport() {
+    private fun calculateEnovaSupport() {
         val installationSupport = 7500
 
         val hoursOfMaximumEfficiencyPerYear = 1000
@@ -114,7 +141,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
-    fun calculateEstimatedSavingsPerMonth() {
+    private fun calculateEstimatedSavingsPerMonth() {
         val solarkWhPerMonth: Int = _financeUIStateGetter.kWhPerMonth.toInt()
 
         val totalCost: () -> Double = {
@@ -132,10 +159,6 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
-    fun isLoading(): Boolean {
-        return _financeUIState.value.kWhPerMonth == 0.0
-    }
-
     fun resetUIState() {
         _financeUIState.update {
             it.copy(
@@ -147,6 +170,8 @@ class FinanceViewModel : ViewModel() {
                 lon = 0.0,
                 kWhPerMonth = 0.0,
                 area = "NO1",
+                finished = false,
+                internationalPointer = false
             )
         }
     }

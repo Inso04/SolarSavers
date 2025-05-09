@@ -36,7 +36,7 @@ class FinanceDatasource {
         year: String,
         month: String,
         day: String,
-        area: String = "NO1"
+        area: String
     ): List<FinanceInfo>? {
         // needed to split the url with a '+' due to it not being able to handle the undercore at $day_$area
         Log.d("RunningTestBefore", "Dette er før krasj")

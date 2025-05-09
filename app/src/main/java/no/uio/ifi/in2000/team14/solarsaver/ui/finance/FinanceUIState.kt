@@ -10,6 +10,7 @@ data class FinanceUIState(
     val enovaSupport: Int = 0,
     val lat: Double = 0.0,
     val lon: Double = 0.0,
+    val finished: Boolean = false,
 
     // Variables from other parts in the code
     val kWhPerMonth: Double = 0.0,

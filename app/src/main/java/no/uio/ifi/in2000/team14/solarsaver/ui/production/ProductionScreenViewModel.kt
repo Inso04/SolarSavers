@@ -43,20 +43,20 @@ class ProductionScreenViewModel : ViewModel() {
         }
     }
 
-    private fun calculateNumPanels(area: Double){
+    fun calculateNumPanels(area: Double){
         _productionUIState.update {
             it.copy(numPanels = floor(area/1.6).toInt())
         }
     }
 
-    private fun calculatePerPanel(incomingEnergy: Double){
+    fun calculatePerPanel(incomingEnergy: Double){
         _productionUIState.update {
             it.copy(perPanel = (incomingEnergy * 1.6).roundToInt())
         }
     }
 
 
-    private fun setAffectDegree(direction: Name){
+    fun setAffectDegree(direction: Name){
         _productionUIState.update{
             it.copy(affectDegree = when(direction){
                 Direction.NORTH -> AffectDegree.BAD

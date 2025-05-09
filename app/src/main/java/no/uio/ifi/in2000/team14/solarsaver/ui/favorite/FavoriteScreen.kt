@@ -334,10 +334,6 @@ fun FavoriteCard(
                     contentDescription = if (isExpanded) "Skjul detaljer" else "Vis detaljer"
                 )
             }
-            Icon(
-                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (isExpanded) "Skjul detaljer" else "Vis detaljer"
-            )
         }
         // Expanded content
         if (isExpanded) {

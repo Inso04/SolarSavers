@@ -80,8 +80,6 @@ fun FavoriteScreen(
     val showInfoDialog by viewModel.showInfoDialog.collectAsState()
     // For delete confirmation
     val itemToDelete by viewModel.itemToDelete.collectAsState()
-    // For editing — could later show an edit dialog
-    val itemToEdit by viewModel.itemToEdit.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -149,9 +147,7 @@ fun FavoriteScreen(
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
                     ),
-
-                    )
-
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))

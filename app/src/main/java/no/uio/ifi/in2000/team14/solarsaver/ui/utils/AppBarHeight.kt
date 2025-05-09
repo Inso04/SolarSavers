@@ -8,5 +8,5 @@ private val lowScreenAppBarHeight = 75.dp
 private val normalScreenAppBarHeight = 90.dp
 
 @Composable
-fun appBarHeight() = if (LocalConfiguration.current.screenHeightDp < 350) lowScreenAppBarHeight
+fun appBarHeight() = if (LocalConfiguration.current.screenHeightDp < 450) lowScreenAppBarHeight
 else normalScreenAppBarHeight

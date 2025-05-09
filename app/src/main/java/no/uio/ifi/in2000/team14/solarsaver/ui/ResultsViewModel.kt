@@ -27,7 +27,6 @@ class ResultsViewModel(
     private val productionViewModel: ProductionScreenViewModel,
 ) : ViewModel() {
 
-    @RequiresApi(Build.VERSION_CODES.O)
     fun setAllUIStatesAndCallFunctions(
         lat: Double,
         lon: Double,

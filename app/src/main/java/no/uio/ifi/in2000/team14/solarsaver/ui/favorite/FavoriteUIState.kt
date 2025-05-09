@@ -19,4 +19,7 @@ data class FavoriteUIState (
     val showDialog: Boolean = false,
     val showEditDialog: Boolean = false,
     val snackbarMessage: String? = null,
+    val showInfoDialog: Boolean = false,
+    val itemToEdit: Favorite? = null,
+    val itemToDelete: Favorite? = null,
 )

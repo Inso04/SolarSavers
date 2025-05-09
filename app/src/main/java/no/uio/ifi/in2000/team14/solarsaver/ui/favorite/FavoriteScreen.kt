@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,11 +73,6 @@ fun FavoriteScreen(
     viewModel: FavoriteScreenViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val showInfoDialog by viewModel.showInfoDialog.collectAsState()
-    // For delete confirmation
-    val itemToDelete by viewModel.itemToDelete.collectAsState()
-    // For editing — could later show an edit dialog
-    val itemToEdit by viewModel.itemToEdit.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -174,10 +170,10 @@ fun FavoriteScreen(
                         FavoriteCard(
                             viewModel,
                             favourite = fav,
-                            onRemove = { viewModel.setItemToDelete(fav)},
-                            onEdit = { viewModel.setItemToEdit(fav)
-                                viewModel.setEditDialog()},
-                            navController,
+                            onRemove = { viewModel.setFavoriteToDelete(fav) },
+                            onEdit = { viewModel.setFavoriteToEdit(fav)
+                                        viewModel.setEditDialog(true) },
+                            navController = navController
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                     }
@@ -197,9 +193,8 @@ fun FavoriteScreen(
         }
     }
 
-
     // Information dialog
-    if (showInfoDialog) {
+    if (uiState.showInfoDialog) {
         Information(
             onDismiss = { viewModel.setShowInfoDialog(false) },
             infocardList =  InformationCardList.forFavorites()
@@ -207,13 +202,13 @@ fun FavoriteScreen(
     }
 
     // Delete confirmation dialog
-    itemToDelete?.let { fav ->
+    uiState.itemToDelete?.let { fav ->
         AlertDialog(
-            onDismissRequest = { viewModel.setItemToDelete(fav) },
+            onDismissRequest = { viewModel.setFavoriteToDelete(null) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.onDeleteFavorite(fav)
-                    viewModel.setItemToDelete(null)
+                    viewModel.setFavoriteToDelete(null)
                     scope.launch {
                         snackBarHostState.showSnackbar("Favoritt slettet.")
                     }
@@ -222,7 +217,7 @@ fun FavoriteScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.setItemToDelete(null)
+                TextButton(onClick = { viewModel.setFavoriteToDelete(null)
                 }) {
                     Text("Avbryt")
                 }
@@ -232,6 +227,51 @@ fun FavoriteScreen(
         )
     }
 
+    uiState.itemToEdit?.let { fav ->
+        AlertDialog(
+            onDismissRequest = { viewModel.setFavoriteToEdit(null) },
+            title = { Text("Velg nytt kallenavn") },
+            text = {
+                Column(Modifier.padding(10.dp)) {
+                    if (uiState.snackbarMessage != null) {
+                        Text(
+                            text = uiState.snackbarMessage.toString(),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(Modifier.height(5.dp))
+                    TextField(
+                        value = uiState.labelInput,
+                        onValueChange = { viewModel.onInputChange(it) },
+                        label = { Text("navn") }
+                    )
+                }
+
+            },
+            confirmButton = {
+                Button(
+                    modifier = Modifier.height(48.dp),
+                    enabled = uiState.labelInput.isNotBlank(),
+                    onClick = {
+                        viewModel.onChangedLabel(fav.label, uiState.labelInput)
+                    }
+                ) {
+                    Text("Fullfør")
+                }
+            },
+            dismissButton = {
+                Button(
+                    modifier = Modifier.height(48.dp),
+                    onClick = {
+                        viewModel.setFavoriteToEdit(null)
+                        viewModel.onInputChange("")
+                        viewModel.setSnackBarMessage(null)
+                    }) {
+                    Text("Avbryt")
+                }
+            }
+        )
+    }
 }
 @Composable
 fun FavoriteCard(
@@ -242,8 +282,8 @@ fun FavoriteCard(
     navController: NavController,
 )
 {
-    var isExpanded by remember { mutableStateOf(false) }
-    val uiState by viewModel.uiState.collectAsState()
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -251,51 +291,7 @@ fun FavoriteCard(
             .clickable { isExpanded = !isExpanded },
         elevation = if (isExpanded) CardDefaults.cardElevation(8.dp) else CardDefaults.cardElevation(2.dp),
     ) {
-        if (uiState.showEditDialog) {
-            AlertDialog(
-                onDismissRequest = { viewModel.setEditDialog() },
-                title = { Text("Velg nytt kallenavn") },
-                text = {
-                    Column(Modifier.padding(10.dp)) {
-                        if (uiState.snackbarMessage != null) {
-                            Text(
-                                text = uiState.snackbarMessage.toString(),
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                        Spacer(Modifier.height(5.dp))
-                        TextField(
-                            value = uiState.labelInput,
-                            onValueChange = { viewModel.onInputChange(it) },
-                            label = { Text("navn") }
-                        )
-                    }
 
-                },
-                confirmButton = {
-                    Button(
-                        modifier = Modifier.height(48.dp),
-                        enabled = uiState.labelInput.isNotBlank(),
-                        onClick = {
-                            viewModel.onChangedLabel(favourite.label, uiState.labelInput)
-                        }
-                    ) {
-                        Text("Fullfør")
-                    }
-                },
-                dismissButton = {
-                    Button(
-                        modifier = Modifier.height(48.dp),
-                        onClick = {
-                            viewModel.setEditDialog()
-                            viewModel.resetInput()
-
-                        }) {
-                        Text("Avbryt")
-                    }
-                }
-            )
-        }
        // Card content
         Column(
             modifier = Modifier
@@ -328,30 +324,6 @@ fun FavoriteCard(
                 contentDescription = if (isExpanded) "Skjul detaljer" else "Vis detaljer"
             )
           }
-            // When collapsed state
-            if (!isExpanded) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = { onEdit() }) {
-                        Text(
-                            "Rediger Kallenavn",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    TextButton(onClick = { onRemove() }) {
-                        Text(
-                            "Slett favoritt",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
             // Expanded content
             if (isExpanded) {
                 Column(
@@ -446,7 +418,6 @@ fun FavoriteCard(
                 }
                 Spacer(Modifier.height(12.dp))
 
-                // Edit /remove buttons flowing with expanded contents
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

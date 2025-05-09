@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +55,6 @@ import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
@@ -74,12 +74,15 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
-    navController: NavController, viewModel: DataViewModel
+    navController: NavController,
+    viewModel: DataViewModel
 ) {
 
-    var expanded: Boolean by remember { mutableStateOf(false) }
+    var expanded: Boolean by rememberSaveable { mutableStateOf(false) }
 
     val uiState by viewModel.dataUIState.collectAsState()
+    val favState = rememberSaveable { mutableStateOf(uiState.isFavourited) }
+
     val snackBarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
@@ -92,10 +95,6 @@ fun DataScreen(
         derivedStateOf {
             uiState.roofArea.isNotBlank() && uiState.roofDegrees.isNotBlank()
         }
-    }
-
-    LaunchedEffect(Unit) {
-        viewModel.resetUIState()
     }
 
     // Launches the snackBarMessage if it is not null on recomposition
@@ -187,7 +186,10 @@ fun DataScreen(
                     .fillMaxWidth()
                     .height(appBarHeight()),
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigate(LocationScreen(uiState.isFavourited)) }) {
+                    IconButton(onClick = {
+                        navController.navigate(LocationScreen(uiState.isFavourited))
+                        viewModel.resetUIState()
+                    }) {
                         Icon(
                             imageVector = Icons.Outlined.Home,
                             tint = Color.Black,
@@ -210,8 +212,8 @@ fun DataScreen(
                             imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
                         )
                     }
-                    IconButton(onClick = { viewModel.onFavorited() }) {
-                        if (!uiState.isFavourited) {
+                    IconButton(onClick = { favState.value = !favState.value }) {
+                        if (!favState.value) {
                             Icon(
                                 imageVector = Icons.Outlined.FavoriteBorder,
                                 tint = Color.Black,
@@ -239,10 +241,22 @@ fun DataScreen(
 
             ) {
             if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) DataScreenLandscape(
-                viewModel, uiState, expanded, isButtonEnabled, keyboardController, navController
+                viewModel,
+                uiState,
+                expanded,
+                isButtonEnabled,
+                keyboardController,
+                navController,
+                favState.value
             ) { expanded = it }
             else DataScreenPortrait(
-                viewModel, uiState, expanded, isButtonEnabled, keyboardController, navController
+                viewModel,
+                uiState,
+                expanded,
+                isButtonEnabled,
+                keyboardController,
+                navController,
+                favState.value
             ) { expanded = it }
         }
     }
@@ -256,6 +270,7 @@ fun DataScreenPortrait(
     isButtonEnabled: Boolean,
     keyboardController: SoftwareKeyboardController?,
     navController: NavController,
+    favState: Boolean,
     setExpanded: (Boolean) -> Unit
 ) {
 
@@ -348,7 +363,7 @@ fun DataScreenPortrait(
             if (uiState.roofArea.toDouble() <= 0) {
                 viewModel.setSnackBarMessage("Areal må være større enn 0")
             } else {
-                if (!uiState.isFavourited) {
+                if (!favState) {
                     viewModel.onButtonClick()
                     navController.navigate(ProductionScreen)
                 } else {
@@ -379,6 +394,7 @@ fun DataScreenLandscape(
     isButtonEnabled: Boolean,
     keyboardController: SoftwareKeyboardController?,
     navController: NavController,
+    favState: Boolean,
     setExpanded: (Boolean) -> Unit
 ) {
 
@@ -476,7 +492,7 @@ fun DataScreenLandscape(
                     if (uiState.roofArea.toDouble() <= 0) {
                         viewModel.setSnackBarMessage("Areal må være større enn 0")
                     } else {
-                        if (!uiState.isFavourited) {
+                        if (!favState) {
                             viewModel.onButtonClick()
                             navController.navigate(ProductionScreen)
                         } else {
@@ -495,11 +511,4 @@ fun DataScreenLandscape(
             }
         }
     }
-}
-
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun HomeScreenPreview() {
-    //DataScreen(navController = rememberNavController(), viewModel = DataViewModel())
 }

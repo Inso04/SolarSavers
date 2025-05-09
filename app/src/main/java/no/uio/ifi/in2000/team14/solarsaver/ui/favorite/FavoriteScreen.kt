@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +52,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -77,9 +77,6 @@ fun FavoriteScreen(
     viewModel: FavoriteScreenViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val showInfoDialog by viewModel.showInfoDialog.collectAsState()
-    // For delete confirmation
-    val itemToDelete by viewModel.itemToDelete.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -176,10 +173,10 @@ fun FavoriteScreen(
                                 FavoriteCard(
                                     viewModel,
                                     favourite = it,
-                                    onRemove = { viewModel.setItemToDelete(it) },
+                                    onRemove = { viewModel.setFavoriteToDelete(it) },
                                     onEdit = {
-                                        viewModel.setItemToEdit(it)
-                                        viewModel.setEditDialog()
+                                        viewModel.setFavoriteToEdit(it)
+                                        viewModel.setEditDialog(true)
                                     },
                                     navController,
                                 )
@@ -206,9 +203,8 @@ fun FavoriteScreen(
         }
     }
 
-
     // Information dialog
-    if (showInfoDialog) {
+    if (uiState.showInfoDialog) {
         Information(
             onDismiss = { viewModel.setShowInfoDialog(false) },
             infocardList = InformationCardList.forFavorites()
@@ -216,13 +212,13 @@ fun FavoriteScreen(
     }
 
     // Delete confirmation dialog
-    itemToDelete?.let { fav ->
+    uiState.itemToDelete?.let { fav ->
         AlertDialog(
-            onDismissRequest = { viewModel.setItemToDelete(fav) },
+            onDismissRequest = { viewModel.setFavoriteToDelete(null) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.onDeleteFavorite(fav)
-                    viewModel.setItemToDelete(null)
+                    viewModel.setFavoriteToDelete(null)
                     scope.launch {
                         snackBarHostState.showSnackbar("Favoritt slettet.")
                     }
@@ -232,7 +228,7 @@ fun FavoriteScreen(
             },
             dismissButton = {
                 TextButton(onClick = {
-                    viewModel.setItemToDelete(null)
+                    viewModel.setFavoriteToDelete(null)
                 }) {
                     Text("Avbryt")
                 }
@@ -241,6 +237,51 @@ fun FavoriteScreen(
             text = { Text("Er du sikker på at du vil slette denne favoritten?") })
     }
 
+    uiState.itemToEdit?.let { fav ->
+        AlertDialog(
+            onDismissRequest = { viewModel.setFavoriteToEdit(null) },
+            title = { Text("Velg nytt kallenavn") },
+            text = {
+                Column(Modifier.padding(10.dp)) {
+                    if (uiState.snackbarMessage != null) {
+                        Text(
+                            text = uiState.snackbarMessage.toString(),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(Modifier.height(5.dp))
+                    TextField(
+                        value = uiState.labelInput,
+                        onValueChange = { viewModel.onInputChange(it) },
+                        label = { Text("navn") }
+                    )
+                }
+
+            },
+            confirmButton = {
+                Button(
+                    modifier = Modifier.height(48.dp),
+                    enabled = uiState.labelInput.isNotBlank(),
+                    onClick = {
+                        viewModel.onChangedLabel(fav.label, uiState.labelInput)
+                    }
+                ) {
+                    Text("Fullfør")
+                }
+            },
+            dismissButton = {
+                Button(
+                    modifier = Modifier.height(48.dp),
+                    onClick = {
+                        viewModel.setFavoriteToEdit(null)
+                        viewModel.onInputChange("")
+                        viewModel.setSnackBarMessage(null)
+                    }) {
+                    Text("Avbryt")
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -251,8 +292,8 @@ fun FavoriteCard(
     onEdit: () -> Unit,
     navController: NavController,
 ) {
-    var isExpanded by remember { mutableStateOf(false) }
-    val uiState by viewModel.uiState.collectAsState()
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+
     Card(
         modifier = Modifier
             .fillMaxWidth(
@@ -264,48 +305,6 @@ fun FavoriteCard(
             2.dp
         ),
     ) {
-        if (uiState.showEditDialog) {
-            AlertDialog(
-                onDismissRequest = { viewModel.setEditDialog() },
-                title = { Text("Velg nytt kallenavn") },
-                text = {
-                    Column(Modifier.padding(10.dp)) {
-                        if (uiState.snackbarMessage != null) {
-                            Text(
-                                text = uiState.snackbarMessage.toString(),
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                        Spacer(Modifier.height(5.dp))
-                        TextField(
-                            value = uiState.labelInput,
-                            onValueChange = { viewModel.onInputChange(it) },
-                            label = { Text("navn") })
-                    }
-
-                },
-                confirmButton = {
-                    Button(
-                        modifier = Modifier.height(48.dp),
-                        enabled = uiState.labelInput.isNotBlank(),
-                        onClick = {
-                            viewModel.onChangedLabel(favourite.label, uiState.labelInput)
-                        }) {
-                        Text("Fullfør")
-                    }
-                },
-                dismissButton = {
-                    Button(
-                        modifier = Modifier.height(48.dp), onClick = {
-                            viewModel.setEditDialog()
-                            viewModel.resetInput()
-
-                        }) {
-                        Text("Avbryt")
-                    }
-                })
-        }
-        // Card content
         Column(
             modifier = Modifier
                 .padding(12.dp)
@@ -335,158 +334,131 @@ fun FavoriteCard(
                     contentDescription = if (isExpanded) "Skjul detaljer" else "Vis detaljer"
                 )
             }
-            // When collapsed state
-            if (!isExpanded) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = { onEdit() }) {
-                        Text(
-                            "Rediger Kallenavn",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    TextButton(onClick = { onRemove() }) {
-                        Text(
-                            "Slett favoritt",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
-            // Expanded content
-            if (isExpanded) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .padding(top = 15.dp)
-                        .fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Tak-informasjon",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(8.dp))
+            Icon(
+                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = if (isExpanded) "Skjul detaljer" else "Vis detaljer"
+            )
+        }
+        // Expanded content
+        if (isExpanded) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .padding(top = 15.dp)
+                    .fillMaxWidth()
+            ) {
+                Text(
+                    text = "Tak-informasjon",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(8.dp))
 
-                    HorizontalDivider(
-                        thickness = 2.dp, modifier = Modifier.fillMaxWidth(0.8f)
+                HorizontalDivider(
+                    thickness = 2.dp, modifier = Modifier.fillMaxWidth(0.8f)
 
-                    )
+                )
 
-                    Spacer(Modifier.height(12.dp))
-
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        modifier = Modifier.fillMaxWidth(),
-
-                        ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                "Areal", fontWeight = FontWeight.Medium
-                            )
-                            Text("${favourite.roofArea} m² ")
-                        }
-
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Vinkel", fontWeight = FontWeight.Medium)
-                            Text("${favourite.roofDegrees}°")
-                        }
-
-
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Retning", fontWeight = FontWeight.Medium)
-                            Text(favourite.roofDirection.fetchName())
-                        }
-                    }
-                    Spacer(Modifier.height(40.dp))
-                    Text(
-                        text = "Naviger til dine resultater",
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center
-                    )
-                    HorizontalDivider(
-                        thickness = 2.dp,
-                        modifier = Modifier
-                            .fillMaxWidth(0.8f)
-                            .padding(vertical = 8.dp)
-                    )
-                    SplitButton(
-                        listOf(
-                            Triple("", {
-                                Icon(
-                                    painterResource(R.drawable.results),
-                                    "Produksjon",
-                                    modifier = Modifier.height(45.dp)
-                                )
-                            }, {
-                                viewModel.onChosenFavorite(favourite)
-                                navController.navigate(
-                                    ProductionScreen
-                                )
-                            }), Triple("", {
-                                Icon(
-                                    painterResource(R.drawable.finance),
-                                    "Finans",
-                                    modifier = Modifier.height(45.dp)
-                                )
-                            }, {
-                                viewModel.onChosenFavorite(favourite)
-                                navController.navigate(FinanceScreen)
-                            }), Triple("", {
-                                Icon(
-                                    painterResource(R.drawable.weather),
-                                    "Vær",
-                                    modifier = Modifier.height(45.dp)
-                                )
-                            }, {
-                                viewModel.onChosenFavorite(favourite)
-                                navController.navigate(WeatherScreen)
-                            })
-                        ), -1
-                    )
-                }
                 Spacer(Modifier.height(12.dp))
 
-                // Edit /remove buttons flowing with expanded contents
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.End,
-
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    modifier = Modifier.fillMaxWidth(),
 
                     ) {
-                    TextButton(onClick = { onEdit() }) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Text(
-                            "Rediger Kallenavn",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
+                            "Areal", fontWeight = FontWeight.Medium
                         )
+                        Text("${favourite.roofArea} m² ")
                     }
-                    TextButton(onClick = { onRemove() }) {
-                        Text(
-                            "Slett favoritt",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Vinkel", fontWeight = FontWeight.Medium)
+                        Text("${favourite.roofDegrees}°")
                     }
+
+
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Retning", fontWeight = FontWeight.Medium)
+                        Text(favourite.roofDirection.fetchName())
+                    }
+                }
+                Spacer(Modifier.height(40.dp))
+                Text(
+                    text = "Naviger til dine resultater",
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center
+                )
+                HorizontalDivider(
+                    thickness = 2.dp,
+                    modifier = Modifier
+                        .fillMaxWidth(0.8f)
+                        .padding(vertical = 8.dp)
+                )
+                SplitButton(
+                    listOf(
+                        Triple("", {
+                            Icon(
+                                painterResource(R.drawable.results),
+                                "Produksjon",
+                                modifier = Modifier.height(45.dp)
+                            )
+                        }, {
+                            viewModel.onChosenFavorite(favourite)
+                            navController.navigate(
+                                ProductionScreen
+                            )
+                        }), Triple("", {
+                            Icon(
+                                painterResource(R.drawable.finance),
+                                "Finans",
+                                modifier = Modifier.height(45.dp)
+                            )
+                        }, {
+                            viewModel.onChosenFavorite(favourite)
+                            navController.navigate(FinanceScreen)
+                        }), Triple("", {
+                            Icon(
+                                painterResource(R.drawable.weather),
+                                "Vær",
+                                modifier = Modifier.height(45.dp)
+                            )
+                        }, {
+                            viewModel.onChosenFavorite(favourite)
+                            navController.navigate(WeatherScreen)
+                        })
+                    ), -1
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.End,
+
+
+                ) {
+                TextButton(onClick = { onEdit() }) {
+                    Text(
+                        "Rediger Kallenavn",
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                TextButton(onClick = { onRemove() }) {
+                    Text(
+                        "Slett favoritt",
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }
     }
-}
-
-// Preview function showing a few demo favorites
-@Preview(showBackground = true)
-@Composable
-fun FavoriteScreenPreview() {
 }

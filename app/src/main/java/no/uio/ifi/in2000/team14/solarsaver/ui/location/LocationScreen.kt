@@ -29,8 +29,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,6 +46,7 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
+import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
@@ -64,6 +67,8 @@ import org.ramani.compose.UiSettings
 fun LocationScreen(navController: NavController, viewModel: LocationScreenViewModel) {
 
     val state by viewModel.locationUIState.collectAsState()
+    val favState = rememberSaveable { mutableStateOf(state.isFavorited) }
+
     val keyboardController = LocalSoftwareKeyboardController.current
 
     val snackBarHostState = remember { SnackbarHostState() }
@@ -99,8 +104,8 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                             imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
                         )
                     }
-                    IconButton(onClick = { viewModel.onFavorited() }) {
-                        if (!state.isFavorited) {
+                    IconButton(onClick = { favState.value = !favState.value }) {
+                        if (!favState.value) {
                             Icon(
                                 imageVector = Icons.Outlined.FavoriteBorder,
                                 tint = Color.Black,
@@ -126,7 +131,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                                 painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
                             )
                         },
-                        { navController.navigate(no.uio.ifi.in2000.team14.solarsaver.LocationScreen) }),
+                        { navController.navigate(LocationScreen(false)) }),
                     Triple("", {
                         Icon(
                             painterResource(R.drawable.favoritter), "Favoritter", tint = Color.Red
@@ -169,7 +174,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 .fillMaxSize()
         ) {
             LocationScreenMap(
-                state, viewModel, navController, keyboardController
+                state, viewModel, navController, keyboardController, favState.value
             )
         }
     }
@@ -181,6 +186,7 @@ fun LocationScreenMap(
     viewModel: LocationScreenViewModel,
     navController: NavController,
     keyboardController: SoftwareKeyboardController?,
+    isFavorited: Boolean
 ) {
     // Box containing map and the overlaying content
     Box(
@@ -239,7 +245,7 @@ fun LocationScreenMap(
                             state.coordinate!!.latitude,
                             state.coordinate.longitude,
                             state.address,
-                            state.isFavorited
+                            isFavorited
                         )
                     )
                 },

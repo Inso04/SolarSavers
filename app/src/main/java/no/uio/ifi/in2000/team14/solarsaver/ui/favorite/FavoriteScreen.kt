@@ -1,9 +1,12 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.favorite
 
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -45,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -67,7 +70,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.SplitButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FavoriteScreen(
     navController: NavController,
@@ -116,9 +119,7 @@ fun FavoriteScreen(
                     )
                 }, { navController.navigate(LocationScreen(false)) }), Triple("", {
                     Icon(
-                        painterResource(R.drawable.favoritter),
-                        "favoritter",
-                        tint = Color.Red
+                        painterResource(R.drawable.favoritter), "favoritter", tint = Color.Red
                     )
                 }, { navController.navigate(FavoriteScreen) })
             ), 1
@@ -133,7 +134,9 @@ fun FavoriteScreen(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(
+                    if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 5.dp else 16.dp
+                ),
             ) {
                 Icon(
                     imageVector = Icons.Default.Star,
@@ -161,33 +164,48 @@ fun FavoriteScreen(
                     textAlign = TextAlign.Center
                 )
             } else {
-                // Show list of stored favorites
-                LazyColumn {
-                    items(uiState.favorites) { fav ->
-                        FavoriteCard(
-                            viewModel,
-                            favourite = fav,
-                            onRemove = { viewModel.setItemToDelete(fav) },
-                            onEdit = {
-                                viewModel.setItemToEdit(fav)
-                                viewModel.setEditDialog()
-                            },
-                            navController,
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
+                // Show list of stored favorites and button
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    item {
+                        // Make grid with one or two columns, depending on the size of the cards.
+                        // The cards will be a little less than half max width in landscape and a
+                        //  little less than full width in portrait
+                        FlowRow(
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            uiState.favorites.forEach {
+                                FavoriteCard(
+                                    viewModel,
+                                    favourite = it,
+                                    onRemove = { viewModel.setItemToDelete(it) },
+                                    onEdit = {
+                                        viewModel.setItemToEdit(it)
+                                        viewModel.setEditDialog()
+                                    },
+                                    navController,
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                            }
+                        }
+
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Button(
+                            onClick = { navController.navigate(LocationScreen(true)) },
+                            modifier = Modifier
+                                .padding(vertical = 8.dp)
+                                .fillMaxWidth(0.9f)
+                                .height(48.dp),
+                        ) {
+                            Text("+ Legg til favoritter")
+                        }
                     }
                 }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = { navController.navigate(LocationScreen(true)) },
-                modifier = Modifier
-                    .padding(vertical = 8.dp)
-                    .fillMaxWidth(0.9f)
-                    .height(48.dp),
-            ) {
-                Text("+ Legg til favoritter")
             }
         }
     }
@@ -241,7 +259,9 @@ fun FavoriteCard(
     val uiState by viewModel.uiState.collectAsState()
     Card(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(
+                if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.48f else 0.98f
+            )
             .padding(8.dp)
             .clickable { isExpanded = !isExpanded },
         elevation = if (isExpanded) CardDefaults.cardElevation(8.dp) else CardDefaults.cardElevation(
@@ -405,36 +425,36 @@ fun FavoriteCard(
                     )
                     SplitButton(
                         listOf(
-                            Triple(
-                                "",
-                                {
-                                    Icon(
-                                        painterResource(R.drawable.results),
-                                        "Produksjon",
-                                        modifier = Modifier.height(45.dp)
-                                    )
-                                },
-                                { navController.navigate(ProductionScreen) }),
-                            Triple(
-                                "",
-                                {
-                                    Icon(
-                                        painterResource(R.drawable.finance),
-                                        "Finans",
-                                        modifier = Modifier.height(45.dp)
-                                    )
-                                },
-                                { navController.navigate(FinanceScreen) }),
-                            Triple(
-                                "",
-                                {
-                                    Icon(
-                                        painterResource(R.drawable.weather),
-                                        "Vær",
-                                        modifier = Modifier.height(45.dp)
-                                    )
-                                },
-                                { navController.navigate(WeatherScreen) })
+                            Triple("", {
+                                Icon(
+                                    painterResource(R.drawable.results),
+                                    "Produksjon",
+                                    modifier = Modifier.height(45.dp)
+                                )
+                            }, {
+                                viewModel.onChosenFavorite(favourite)
+                                navController.navigate(
+                                    ProductionScreen
+                                )
+                            }), Triple("", {
+                                Icon(
+                                    painterResource(R.drawable.finance),
+                                    "Finans",
+                                    modifier = Modifier.height(45.dp)
+                                )
+                            }, {
+                                viewModel.onChosenFavorite(favourite)
+                                navController.navigate(FinanceScreen)
+                            }), Triple("", {
+                                Icon(
+                                    painterResource(R.drawable.weather),
+                                    "Vær",
+                                    modifier = Modifier.height(45.dp)
+                                )
+                            }, {
+                                viewModel.onChosenFavorite(favourite)
+                                navController.navigate(WeatherScreen)
+                            })
                         ), -1
                     )
                 }

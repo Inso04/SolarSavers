@@ -61,11 +61,16 @@ class FinanceViewModel : ViewModel() {
 
                 _financeUIState.update { financeUIState ->
                     financeUIState.copy(
-                        dailyDataList = list
+                        dailyDataList = list,
+                        internationalPointer = false
                     )
                 }
             } catch (e: IllegalArgumentException) {
-                // TODO: Få opp en error/snackbar-melding som sier at FinanceScreen er utilgjengelig
+                _financeUIState.update { financeUIState ->
+                    financeUIState.copy(
+                        internationalPointer = true
+                    )
+                }
             }
         }
     }
@@ -134,14 +139,14 @@ class FinanceViewModel : ViewModel() {
     fun resetUIState() {
         _financeUIState.update {
             it.copy(
-            dailyDataList = emptyList(),
-            savingsPerMonth = 0.0,
-            governmentalSupport = 0.0,
-            enovaSupport = 0,
-            lat = 0.0,
-            lon = 0.0,
-            kWhPerMonth = 0.0,
-            area = "NO1",
+                dailyDataList = emptyList(),
+                savingsPerMonth = 0.0,
+                governmentalSupport = 0.0,
+                enovaSupport = 0,
+                lat = 0.0,
+                lon = 0.0,
+                kWhPerMonth = 0.0,
+                area = "NO1",
             )
         }
     }

@@ -14,4 +14,7 @@ data class FinanceUIState(
     // Variables from other parts in the code
     val kWhPerMonth: Double = 0.0,
     val area: String = "NO1",
+
+    // If the user tries to check an address outside of Norway
+    val internationalPointer: Boolean = false
 )

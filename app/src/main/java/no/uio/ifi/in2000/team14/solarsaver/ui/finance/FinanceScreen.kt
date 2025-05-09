@@ -155,6 +155,37 @@ fun FinanceScreen(
             if (uiState.kWhPerMonth == 0.0) {
                 LoadingScreen()
 
+            } else if (uiState.internationalPointer) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(innerPadding)
+                        .padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth(.9f),
+                        elevation = CardDefaults.cardElevation(5.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    top = 15.dp,
+                                    bottom = 15.dp
+                                ),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "Denne skjermen er ikke tilgjengelig fordi adressen er utenfor Norge",
+                                textAlign = TextAlign.Center,
+                                fontSize = TextUnit(20F, TextUnitType.Sp)
+                            )
+                        }
+                    }
+                }
             } else {
                 Column(
                     modifier = Modifier

@@ -27,7 +27,7 @@ class FinanceViewModel : ViewModel() {
         lat: Double,
         lon: Double,
         kwh: Double
-    ){
+    ) {
 
         _financeUIState.update {
             it.copy(lat = lat, lon = lon, kWhPerMonth = kwh)
@@ -44,24 +44,28 @@ class FinanceViewModel : ViewModel() {
     private fun findDailyCost(year: Int, month: Int, day: Int) {
         viewModelScope.launch(Dispatchers.IO) {
 
-            val area: String? = coordinateRepository.getRegionFromCoordinates(
-                _financeUIStateGetter.lat,
-                _financeUIStateGetter.lon
-            )
-
-            val list: List<Double> = _financeRepository.getFinanceDataForDate(
-                year = year,
-                month = month,
-                day = day,
-                area = area!!
-            )
-
-            _dailyDataList = list
-
-            _financeUIState.update { financeUIState ->
-                financeUIState.copy(
-                    dailyDataList = list
+            try {
+                val area: String? = coordinateRepository.getRegionFromCoordinates(
+                    _financeUIStateGetter.lat,
+                    _financeUIStateGetter.lon
                 )
+
+                val list: List<Double> = _financeRepository.getFinanceDataForDate(
+                    year = year,
+                    month = month,
+                    day = day,
+                    area = area!!
+                )
+
+                _dailyDataList = list
+
+                _financeUIState.update { financeUIState ->
+                    financeUIState.copy(
+                        dailyDataList = list
+                    )
+                }
+            } catch (e: IllegalArgumentException) {
+                // TODO: Få opp en error/snackbar-melding som sier at FinanceScreen er utilgjengelig
             }
         }
     }
@@ -85,22 +89,28 @@ class FinanceViewModel : ViewModel() {
     fun calculateEnovaSupport() {
         val installationSupport = 7500
 
-        val supportPerkWp = 1250
-        val numberOfkWp: Int = (_financeUIStateGetter.kWhPerMonth * 12).toInt() / 1000
+        val hoursOfMaximumEfficiencyPerYear = 1000
+        val yearlyProduction: Int = (_financeUIStateGetter.kWhPerMonth * 12).toInt()
+        val numberOfkWh: Int = yearlyProduction / hoursOfMaximumEfficiencyPerYear
 
-        val additionalSupport = supportPerkWp * numberOfkWp
+        val supportPerkWp = 1250
+        val additionalSupport = supportPerkWp * numberOfkWh
+
+        val enovaSupport: Int = if (installationSupport + additionalSupport <= 32500) {
+            installationSupport + additionalSupport
+        } else {
+            32500  // Maximum amount of Enova support
+        }
 
         _financeUIState.update { financeUIState ->
             financeUIState.copy(
-                enovaSupport = (installationSupport + additionalSupport)
+                enovaSupport = enovaSupport
             )
         }
     }
 
-    fun calculateEstimatedSavingsPerMonth(estimatedConsumption: Int) {
+    fun calculateEstimatedSavingsPerMonth() {
         val solarkWhPerMonth: Int = _financeUIStateGetter.kWhPerMonth.toInt()
-
-        val actualkWhPerMonth: Int = estimatedConsumption - solarkWhPerMonth
 
         val totalCost: () -> Double = {
             var total = 0.0
@@ -112,7 +122,7 @@ class FinanceViewModel : ViewModel() {
 
         _financeUIState.update { financeUIState ->
             financeUIState.copy(
-                savingsPerMonth = (actualkWhPerMonth * totalCost())
+                savingsPerMonth = (solarkWhPerMonth * (totalCost() / 24))
             )
         }
     }

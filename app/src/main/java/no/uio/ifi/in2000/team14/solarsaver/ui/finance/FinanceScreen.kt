@@ -8,24 +8,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,23 +31,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
-import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
-import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import kotlin.math.roundToInt
 
@@ -63,19 +57,41 @@ fun FinanceScreen(
     viewModel: FinanceViewModel,
     resultsViewModel: ResultsViewModel? = null
 ) {
-
     val uiState by viewModel.financeUIState.collectAsState()
 
-    var power by remember { mutableStateOf(value = "") }
+    var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
 
-    // Check if inputs are empty
-    val isButtonEnabled by remember {
-        derivedStateOf {
-            power.isNotEmpty()
-        }
-    }
+    viewModel.calculateEstimatedSavingsPerMonth()
+    viewModel.calculateGovernmentalSupport()
+    viewModel.calculateEnovaSupport()
 
     val gapIncrement = 10
+
+    if (showDialog) {
+        Information(
+            onDismiss = { showDialog = false },
+            infocardList = InformationCardList(
+                informationList = listOf(
+                    listOf(
+                        "Finans",
+                        R.drawable.solarsaver_lilla_med_tekst_endelig_design,  // FIKS LOGO SENERE
+                        "SolarSaver er en solcellepanel-app med fokus på informasjon til brukeren. Ved bruk av vær- og strømdata vil den estimere strømproduksjon og forventet økonomisk besparrelse."
+                    ),
+                    listOf(
+                        "Hva er strømstøtte?",
+                        null,
+                        "For å bruke SolarSaver, vil du først måtte legge inn adressen til der du ønsker å finne informasjon. Etter dette må du legge inn noe data selv. Deretter, trykk på knappen 'Beregn' for å se all informasjon SolarSaver har å tilby!"
+                    ),
+                    listOf(
+                        "Hva er Enovastøtte?",
+                        R.drawable.hjelp_button_bilde, // LEGG TIL BILDE AV HJELP-IKONET,
+                        "Skulle du på noe som helst tidspunkt sitte fast eller trenge hjelp, trykk på hjelp-ikonet oppe i hjørnet av skjermen for informasjon om hva du kan gjøre på skjermen."
+                    )
+                )
+            )
+        )
+    }
+
 
     Scaffold(
         topBar = {
@@ -99,9 +115,17 @@ fun FinanceScreen(
                     scrolledContainerColor = topBarColor, //uses topBarColor
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
+                    actionIconContentColor = Color.Black,
                     containerColor = topBarColor  //uses topBarColor
                 ),
+                actions = {
+                    IconButton(onClick = { showDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = "Informasjon"
+                        )
+                    }
+                }
             )
         },
         bottomBar = {
@@ -127,7 +151,7 @@ fun FinanceScreen(
         },
         content = { innerPadding ->
 
-            if (uiState.kWhPerMonth == 0.0){
+            if (uiState.kWhPerMonth == 0.0) {
                 LoadingScreen()
 
             } else {
@@ -139,14 +163,6 @@ fun FinanceScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    OutlinedTextField(
-                        value = power,
-                        onValueChange = { if (it.isDigitsOnly()) power = it },
-                        label = { Text(text = "Estimert forbruk/mnd") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.padding(bottom = gapIncrement.dp)
-                    )
                     Card(
                         modifier = Modifier
                             .fillMaxWidth(.9f),
@@ -257,27 +273,6 @@ fun FinanceScreen(
                                 )
                             }
                         }
-                    }
-                    Button(
-                        onClick = {
-                            viewModel.calculateEstimatedSavingsPerMonth(
-                                estimatedConsumption = power.toInt()
-                            )
-                            viewModel.calculateGovernmentalSupport()
-                            viewModel.calculateEnovaSupport()
-                        },
-                        enabled = isButtonEnabled,
-                        colors = ButtonColors(
-                            containerColor = buttonColor, // uses buttonColor
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.White
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 50.dp, end = 50.dp)
-                    ) {
-                        Text(text = "Beregn estimert energi")
                     }
                 }
             }

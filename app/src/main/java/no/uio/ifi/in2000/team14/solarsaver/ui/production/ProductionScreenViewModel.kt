@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.AffectDegree
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
@@ -93,6 +92,23 @@ class ProductionScreenViewModel : ViewModel() {
     fun hideDialog() {
         _productionUIState.update {
             it.copy(showDialog = false)
+        }
+    }
+
+    fun resetUIState(){
+        _productionUIState.update {
+            it.copy(
+            expectedPowerProduction = 0.0,
+            roofDirection = Direction.NORTH,
+            snackBarMessage = null,
+            latitude = 0.0,
+            longitude = 0.0,
+            zoom = 16.0,
+            showDialog = false,
+            affectDegree = AffectDegree.GOOD,
+            numPanels = 0,
+            perPanel = 0,
+            )
         }
     }
 }

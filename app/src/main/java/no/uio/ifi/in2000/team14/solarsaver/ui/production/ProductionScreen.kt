@@ -39,6 +39,7 @@ import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
+import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
@@ -51,7 +52,9 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductionScreen(
-    navController: NavController, viewModel: ProductionScreenViewModel
+    navController: NavController,
+    viewModel: ProductionScreenViewModel,
+    resultsViewModel: ResultsViewModel? = null
 ) {
 
     val uiState by viewModel.productionUIState.collectAsState()
@@ -76,7 +79,10 @@ fun ProductionScreen(
                     .fillMaxWidth()
                     .shadow(8.dp),
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigate(LocationScreen(false)) }) {
+                    IconButton(onClick = {
+                        navController.navigate(LocationScreen(false))
+                        resultsViewModel?.resetUIStates()
+                    }) {
                         Icon(
                             imageVector = Icons.Outlined.Home,
                             tint = Color.Black,
@@ -103,7 +109,6 @@ fun ProductionScreen(
                 }
             )
         },
-        // containerColor = Color(0xFFD0BCFF),
         snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
         bottomBar = {
             CustomBottomAppBar(
@@ -149,9 +154,9 @@ fun ProductionScreen(
                                     null,
                                     "Her kan du se et estimat for hvor mye strøm som kan produseres i løpet av ett år.  Merk at disse kun er estimater basert på gjennomsnitt, som betyr at verdiene kan variere fra år til år."
                                 ), listOf(
-                                    "Netto strøm per panel?",
+                                    "Netto innstråling per panel?",
                                     null,
-                                    "Under ideelle forhold, er dette tallet et estimat på hvor mange kilowattimer hvert av dine installerte paneler vil produsere i løpet av en måned."
+                                    "Under ideelle forhold, er dette tallet et estimat på hvor mange kilowattimer med innstråling hvert panel vil bli truffet med i løpet av en måned.\n\nPanelene har ikke 100% effektivitet, og kan derfor ikke ta imot all denne strømmen.  Ulike paneltyper kan ta imot ulike mengder stråling, men de tar ofte ikke imot mer enn 30-40% av strålingen."
                                 ), listOf(
                                     "Hvor mange paneler kan jeg ha på taket mitt?",
                                     null,
@@ -188,7 +193,7 @@ fun ProductionScreen(
                         )
                     }
                     item {
-                        ProductionCard("Netto strøm per panel", "${uiState.perPanel}", "kWh/p/m")
+                        ProductionCard("Netto innstråling per panel", "${uiState.perPanel}", "kWh/p/m")
                     }
                     item {
                         ProductionCard("Antall paneler", "${uiState.numPanels}", null)

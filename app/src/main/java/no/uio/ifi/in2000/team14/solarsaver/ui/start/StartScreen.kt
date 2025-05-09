@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -90,11 +91,12 @@ fun StartScreen(
             // "Informasjon"-button
             OutlinedButton(
                 modifier = Modifier
-                    .width(buttonWidth.dp),
+                    .width(buttonWidth.dp)
+                    .height(48.dp),
                 onClick = { showDialog = true },
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.Transparent,  // Makes the background transparent
-                    contentColor = themeColor
+                    contentColor = Color.Black
                 ),
                 border = BorderStroke(  // Makes a border around the button with the color set to themeColor
                     1.dp,
@@ -136,7 +138,8 @@ fun StartScreen(
             // "Kom i gang"-button
             Button(
                 modifier = Modifier
-                    .width(buttonWidth.dp),
+                    .width(buttonWidth.dp)
+                    .height(48.dp),
                 onClick = { navController.navigate(LocationScreen(false)) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = themeColor,

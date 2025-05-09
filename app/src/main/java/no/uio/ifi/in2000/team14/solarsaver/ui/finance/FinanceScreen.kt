@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
 fun FinanceScreen(
     navController: NavController,
     viewModel: FinanceViewModel,
-    modifier: Modifier = Modifier
+    resultsViewModel: ResultsViewModel? = null
 ) {
     val uiState by viewModel.financeUIState.collectAsState()
 
@@ -98,7 +98,11 @@ fun FinanceScreen(
             CenterAlignedTopAppBar(
                 modifier = Modifier.fillMaxWidth(),
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigate(LocationScreen(false)) }) {
+                    IconButton(onClick = {
+                        navController.navigate(LocationScreen(false))
+                        resultsViewModel?.resetUIStates()
+
+                    }) {
                         Icon(
                             imageVector = Icons.Outlined.Home,
                             tint = Color.Black,

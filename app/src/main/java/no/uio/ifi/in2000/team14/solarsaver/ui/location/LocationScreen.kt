@@ -86,7 +86,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                     scrolledContainerColor = topBarColor, //uses topBarColor
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
+                    actionIconContentColor = Color.Black,
                     containerColor = topBarColor  //uses topBarColor
                 ),
                 // puts icon button on right side
@@ -100,7 +100,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                         if (!state.isFavorited) {
                             Icon(
                                 imageVector = Icons.Outlined.FavoriteBorder,
-                                tint = Color.White,
+                                tint = Color.Black,
                                 contentDescription = "Favorisering"
                             )
                         } else {
@@ -243,7 +243,7 @@ fun LocationScreenMap(
                 modifier = Modifier
                     .padding(bottom = 5.dp)
                     .fillMaxWidth(0.5f)
-                    .height(45.dp),
+                    .height(48.dp),
                 colors = ButtonColors(
                     containerColor = buttonColor,
                     contentColor = Color.White,

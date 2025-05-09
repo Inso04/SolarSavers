@@ -35,17 +35,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
-import kotlin.math.roundToInt
 
 
 @SuppressLint("DefaultLocale")
@@ -53,7 +54,8 @@ import kotlin.math.roundToInt
 @Composable
 fun WeatherScreen(
     navController: NavController,
-    viewModel: WeatherViewModel
+    viewModel: WeatherViewModel,
+    resultsViewModel: ResultsViewModel? = null
 ){
 
     val state by viewModel.weatherUIState.collectAsState()
@@ -63,7 +65,10 @@ fun WeatherScreen(
             CenterAlignedTopAppBar(
                 modifier = Modifier.fillMaxWidth(),
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigate(LocationScreen(false)) }) {
+                    IconButton(onClick = {
+                        navController.navigate(LocationScreen(false))
+                        resultsViewModel?.resetUIStates()
+                    }) {
                         Icon(
                             imageVector = Icons.Outlined.Home,
                             tint = Color.Black,
@@ -76,7 +81,7 @@ fun WeatherScreen(
                     scrolledContainerColor = topBarColor,
                     navigationIconContentColor = Color.Black,
                     titleContentColor = Color.Black,
-                    actionIconContentColor = Color.White,
+                    actionIconContentColor = Color.Black,
                     containerColor = topBarColor
                 ),
                 actions = {
@@ -292,4 +297,5 @@ fun WeatherCard(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun WeatherScreenPreview() {
+    WeatherScreen(navController = rememberNavController(), viewModel = WeatherViewModel())
 }

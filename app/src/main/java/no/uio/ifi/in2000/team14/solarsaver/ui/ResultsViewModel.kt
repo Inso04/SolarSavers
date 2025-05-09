@@ -22,14 +22,10 @@ import java.util.Calendar
 */
 
 class ResultsViewModel(
-    weatherVM: WeatherViewModel,
-    financeVM: FinanceViewModel,
-    productionVM: ProductionScreenViewModel,
+    private val weatherViewModel: WeatherViewModel,
+    private val financeViewModel: FinanceViewModel,
+    private val productionViewModel: ProductionScreenViewModel,
 ) : ViewModel() {
-
-    private val weatherViewModel: WeatherViewModel = weatherVM
-    private val financeViewModel: FinanceViewModel = financeVM
-    private val productionViewModel: ProductionScreenViewModel = productionVM
 
     @RequiresApi(Build.VERSION_CODES.O)
     fun setAllUIStatesAndCallFunctions(

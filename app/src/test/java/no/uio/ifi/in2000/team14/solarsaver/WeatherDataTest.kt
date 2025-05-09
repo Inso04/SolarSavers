@@ -48,5 +48,4 @@ class WeatherDataTest {
         assertTrue(resultsHistoricalAverage[0] > 0 && resultsHistoricalAverage[0] < 10)
 
     }
-    // TODO: Add more specific tests
 }

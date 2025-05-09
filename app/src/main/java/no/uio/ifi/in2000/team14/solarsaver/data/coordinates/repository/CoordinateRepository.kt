@@ -3,7 +3,7 @@ package no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.datasource.GeoNorgeDatasource
 import org.maplibre.android.geometry.LatLng
 
-class CoordinateRepository {
+open class CoordinateRepository {
 
     private val datasource = GeoNorgeDatasource()
 
@@ -20,7 +20,7 @@ class CoordinateRepository {
         }
     }
 
-    suspend fun convertCoordinatesToAddress(lat: Double, lon: Double): String?{
+    open suspend fun convertCoordinatesToAddress(lat: Double, lon: Double): String?{
 
         return try {
             val result = datasource.convertCoordinatesIntoAddress(lat, lon)

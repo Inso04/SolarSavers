@@ -14,7 +14,7 @@ import java.util.Locale
 import kotlin.math.max
 
 class LocationScreenViewModel : ViewModel() {
-    private val _coordinateRepository: CoordinateRepository = CoordinateRepository()
+    var _coordinateRepository: CoordinateRepository = CoordinateRepository()
     private val _locationUIState = MutableStateFlow(LocationUIState())
     val locationUIState = _locationUIState.asStateFlow()
 

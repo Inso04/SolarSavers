@@ -230,13 +230,16 @@ direction LR
         +locationUIState: LocationUIState
         +onAddressChange(newString: String)
         +onAddressCommitted()
-        +onCoordinateChange(coordinate: LatLng, onTap: Boolean)
+        +onCoordinateChange(coordinate: LatLng)
         +zoomIn()
         +zoomOut()
         -setCameraPosition(target: LatLng?, zoom: Double?)
         -isValidAddress(address: String): Boolean
         -setSnackBarMessage(msg: String?)
+        +setFav(bool: Boolean)
         +clearSnackBarMessage()
+        +showDialog()
+        +hideDialog()
     }
 
     %% UI Layer - States

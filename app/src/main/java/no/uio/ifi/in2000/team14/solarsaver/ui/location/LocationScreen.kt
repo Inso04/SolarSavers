@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.location
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -124,15 +126,11 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
         bottomBar = {
             CustomBottomAppBar(
                 listOf(
-                    Triple(
-                        "",
-                        {
-                            Icon(
-                                painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
-                            )
-                        },
-                        { navController.navigate(LocationScreen(false)) }),
                     Triple("", {
+                        Icon(
+                            painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
+                        )
+                    }, { navController.navigate(LocationScreen(false)) }), Triple("", {
                         Icon(
                             painterResource(R.drawable.favoritter), "Favoritter", tint = Color.Red
                         )
@@ -150,19 +148,19 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                         listOf(
                             "Hva er denne skjermen til?",
                             null,
-                            "På denne skjermen kan du finne en lokasjon som du ønsker å legge til i favoritter eller å direkte undersøke resultatene solcellepaneler kan produsere her.\n\nTrykk deg videre gjennom kortene for å lese en forklaring av hva som kan gjøres på skjermen."
+                            "Her velger du stedet du ønsker å undersøke solceller."
                         ), listOf(
-                            "Hvordan søke opp en addresse?",
+                            "Hvordan søke opp en adresse?",
                             null,
-                            "Dersom du har en spesifikk addresse du vil undersøke, er det bare å skrive inn gatenavn og nummer i tekst-feltet merket med 'Addresse' øverst på skjermen. Det vil da komme opp en markør.\n\nDet går også an å trykke på kartet for å velge en lokasjon. Da vil markøren flyttes til eller dukke opp der du trykket. Markøren kan også dras på for å flytte den nøyaktig der sollcellene skal være."
+                            "Skriv inn adresse i feltet øverst på skjermen eller finn stedet på kartet og trykk der. Dra på markøren for å finjustere."
                         ), listOf(
                             "Hvordan navigere herfra?",
                             null,
-                            "Hvis du har lagt inn stedet du vil undersøke, trykk på 'Ferdig' nederst på skjermen. Om du vil legge det markerte stedet til i favoritter, trykk på hjertet øverst til høyre på skjermen så det er rødt.\n\nHvis du vil se en oversikt over eksisterende favoritter og undersøke disse, trykk på hjertet nederst til høyre på skjermen."
+                            "Trykk på hjertet nederst til høyre for å se favoritter eller trykk på ferdig nederst på skjermen for å gå videre med valgt lokasjon."
                         ), listOf(
                             "Hvordan interagere med kartet?",
                             null,
-                            "Du kan bevege kartet ved å dra på det. Pass på at om du drar på lokasjonsmarkøren beveger du den og ikke kartet.\nDu kan zoome ved knappene nederst til høyre eller ved å knipe på kartet."
+                            "Dra på kartet for å bevege det, zoom ved å knipe eller knappene nederst til høyre."
                         )
                     )
                 )
@@ -216,15 +214,18 @@ fun LocationScreenMap(
                 )
             }
         }
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.TopEnd else Alignment.TopCenter
+        ) {
             TextField(
                 value = state.address,
                 onValueChange = { viewModel.onAddressChange(it) },
                 label = { Text(text = "Adresse") },
                 singleLine = true,
                 modifier = Modifier
-                    .fillMaxWidth(0.9f)
-                    .padding(top = 10.dp),
+                    .fillMaxWidth(if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.4f else 0.9f)
+                    .padding(top = 10.dp, end = 5.dp),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { keyboardController?.hide(); viewModel.onAddressCommitted() }),
                 shape = RoundedCornerShape(10.dp),
@@ -236,7 +237,8 @@ fun LocationScreenMap(
         }
 
         Box(
-            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.BottomEnd else Alignment.BottomCenter
         ) {
             Button(
                 onClick = {
@@ -248,18 +250,18 @@ fun LocationScreenMap(
                             isFavorited
                         )
                     )
-                },
-                modifier = Modifier
-                    .padding(bottom = 5.dp)
-                    .fillMaxWidth(0.5f)
-                    .height(48.dp),
-                colors = ButtonColors(
+                }, modifier = Modifier
+                    .padding(
+                        bottom = 5.dp,
+                        end = if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 70.dp else 0.dp
+                    )
+                    .fillMaxWidth(if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.2f else 0.5f)
+                    .height(48.dp), colors = ButtonColors(
                     containerColor = buttonColor,
                     contentColor = Color.White,
                     disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
                     disabledContentColor = Color.Black.copy(alpha = 0.5f),
-                ),
-                enabled = state.hasLocation
+                ), enabled = state.hasLocation
             ) {
                 Text("Ferdig")
             }

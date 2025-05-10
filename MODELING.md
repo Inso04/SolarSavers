@@ -209,6 +209,21 @@ direction LR
         +setSnackBarMessage(value: String?)
         +setShowInfoDialog(value: Boolean)
     }
+    class FinanceViewModel {
+        -_financeRepository: FinanceRepository
+        -coordinateRepository: CoordinateRepository
+        -_financeUIState: MutableStateFlow<DataUIState>
+        +financeUIState: StateFlow<DataUIState>
+        -_financeUIStateGetter: FinanceUIState
+        -_dailyDataList: List<Double>
+        +setUIState(lat: Double, lon: Double, kwh: Double)
+        -findDailyCost(year: Int, month: Int, day: Int)
+        +calculateGovernmentalSupport()
+        +calculateEnovaSupport()
+        +calculateEstimatedSavingsPerMonth(estimatedConsumption: Int)
+        +isLoading(): Boolean
+        +resetUIState()
+    }
     class LocationScreenViewModel {
         -_coordinateRepository: CoordinateRepository
         -_locationUIState: MutableStateFlow<LocationUIState>

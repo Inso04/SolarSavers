@@ -145,52 +145,54 @@ flowchart TB
 ```
 
 # Klassediagram
-Klassediagrammet er her for at utviklere skal ha oversikt over hvilke klasser vi har i appen og sammenhengene mellom dem.
+Klassediagrammene er her for at utviklere skal ha oversikt over hvilke klasser vi har i appen og sammenhengene mellom dem.
+## Activities
+```mermaid
+classDiagram
+direction LR
+    %% UI Layer - Activities
+    class MainActivity {
+        +onCreate(savedInstanceState: Bundle)
+    }
+```
+
+## Data
 ```mermaid
 classDiagram
 direction LR
 %% Class definitions
-    %% UI Layer
-    class MainActivity {
-        +onCreate(savedInstanceState: Bundle)
-    }
-    class DataScreen {
-        +DataScreen(navController: NavController, viewModel: DataViewModel, modifier: Modifier)
-    }
+
+    %% UI Layer -  ViewModels
     class DataViewModel {
+
         -_weatherRepository: WeatherRepository
         -_radiationRepository: RadiationRepository
-        -_dataUIState: MutableStateFlow<DataUIState>
         -solarPowerJob: Job?
+        -favouriteDao: FavouriteDao
+        -resViewModel: ResultViewModel
+        -_dataUIState: MutableStateFlow<DataUIState>
         +dataUIState: StateFlow<DataUIState>
         +setPosition(latitude: Double, longitude: Double)
+        +updateStatesFromFavorites(area: String, degrees: String, direction: Name)
         +onButtonClick()
-        +calculateSolarPower()
+        +setAddressAndFav(address: String, fav: Boolean)
+        -calculateSolarPower()
         -getOneYearTimeFrame(): String
         -setSnackBarMessage(msg: String)
+        +onChangedNickName(): Boolean
+        +clearErrorMessage()
+        +updateNicknameDialog()
+        +updateNickame(name: String)
         +clearSnackBarMessage()
         +updateArea(value: String)
         +updateDegrees(value: String)
         +updateDirection(value: Name)
         +zoomIn()
         +zoomOut()
+        +showDialog()
+        +hideDialog()
+        +resetUIState()
     }
-    class DataUIState {
-        +expectedPowerProduction: Double
-        +incomingSolarEnergy: Double
-        +temperature: Double
-        +roofArea: String
-        +roofDegrees: String
-        +roofDirection: Name
-        +snackBarMessage: String?
-        +latitude: Double
-        +longitude: Double
-        +zoom: Double
-    }
-
-    class LocationScreen {
-            +LocationScreen(navController: NavController, viewModel: LocationScreenViewModel)
-        }
     class LocationScreenViewModel {
         -_coordinateRepository: CoordinateRepository
         -_locationUIState: MutableStateFlow<LocationUIState>
@@ -204,6 +206,20 @@ direction LR
         -isValidAddress(address: String): Boolean
         -setSnackBarMessage(msg: String?)
         +clearSnackBarMessage()
+    }
+
+    %% UI Layer - States
+    class DataUIState {
+        +expectedPowerProduction: Double
+        +incomingSolarEnergy: Double
+        +temperature: Double
+        +roofArea: String
+        +roofDegrees: String
+        +roofDirection: Name
+        +snackBarMessage: String?
+        +latitude: Double
+        +longitude: Double
+        +zoom: Double
     }
     class LocationUIState {
             +address: String
@@ -307,17 +323,12 @@ direction LR
 
    %% Class Relations
     %% UI Layer
-    MainActivity "1" --* "1" DataScreen : Launches
-    MainActivity "1" --* "1" LocationScreen : Launches
-
-    DataScreen "1" --* "1" DataViewModel : Uses
     DataViewModel "1" --* "1" DataUIState : Manages
     DataViewModel "1" --* "1" RadiationRepository : Depends on
     DataViewModel "1" --* "1" WeatherRepository : Depends on
     DataViewModel "1" --* "1" Calculations : Calls
     DataUIState "1" --* "1" Name : Holds
 
-    LocationScreen "1" --* "1" LocationScreenViewModel : Uses
     LocationScreenViewModel "1" --* "1" LocationUIState : Manages
     LocationScreenViewModel "1" --* "1" CoordinateRepository: Depends on
 

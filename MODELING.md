@@ -256,6 +256,13 @@ direction LR
         +hideDialog()
         +resetUIState()
     }
+    class ResultsViewModel {
+        -weatherViewModel: WeatherViewModel
+        -financeViewModel: FinanceViewModel
+        -productionViewModel: ProductionScreenViewModel
+        +setAllUIStatesAndCallFunctions(lat: Double, lon: Double, cluod: Double, Snow: Double, Radiation: Double, powerProd: Double, roofArea: Double, roofDirection: Name)
+        +resetUIStates()
+    }
     class WeatherViewModel {
         -_weatherUIState: MutableStateFlow<WeatherUIState>
         +weatherUIState: StateFlow<WeatherUIState>

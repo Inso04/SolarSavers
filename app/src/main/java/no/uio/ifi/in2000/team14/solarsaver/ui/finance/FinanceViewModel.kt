@@ -67,7 +67,7 @@ class FinanceViewModel : ViewModel() {
                 )
 
                 calculateEstimatedSavingsPerMonth()
-                calculateGovernmentalSupport()
+                //calculateGovernmentalSupport()
                 calculateEnovaSupport()
 
                 _financeUIState.update {
@@ -115,18 +115,45 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
-    private fun calculateGovernmentalSupport() {
-        var economicSavings = 0.0
-
-        _dailyDataList.forEach { hour ->
-            if (hour > 0.75) {
-                economicSavings += 0.75 + ((hour - 0.75) * 0.1)
+    fun calculateGovernmentalSupport(estimatedPowerConsumption: Int) {
+        val findTotalPrice: () -> Double = {
+            var total = 0.0
+            _dailyDataList.forEach { hour ->
+                total += hour
             }
+            total
         }
+
+        val findSupport: () -> Double = {
+            var economicSavings = 0.0
+            _dailyDataList.forEach { hour ->
+                if (hour > 0.75) {
+                    economicSavings += ((hour - 0.75) * 0.9)
+                }
+            }
+            economicSavings
+        }
+
+        val findSupportCounter: () -> Int = {
+            var counter = 0
+            _dailyDataList.forEach { hour ->
+                if (hour > 0.75) {
+                    counter++
+                }
+            }
+            counter
+        }
+
+        val totalPrice: Double = (findTotalPrice() / 24) * estimatedPowerConsumption
+        val energyPriceAfterSupport: Double =
+            (findTotalPrice() / 24) - (findSupport() / findSupportCounter())
+        val priceAfterSupport: Double = energyPriceAfterSupport * estimatedPowerConsumption
+
+        val economicSavings: Double = totalPrice - priceAfterSupport
 
         _financeUIState.update { financeUIState ->
             financeUIState.copy(
-                governmentalSupport = economicSavings * 30
+                governmentalSupport = economicSavings
             )
         }
     }

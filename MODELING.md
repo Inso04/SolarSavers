@@ -195,8 +195,8 @@ direction LR
     }
     class FavoriteScreenViewModel {
         -dataViewModel: DataViewModel
-        -_uiState: MutableStateFlow<DataUIState>
-        +uiState: StateFlow<DataUIState>
+        -_uiState: MutableStateFlow<FavoriteUIState>
+        +uiState: StateFlow<FavoriteUIState>
         -favouriteDao: FavouriteDao
         +setFavoriteToEdit(favorite: Favorite?)
         +setFavoriteToDelete(favorite: Favorite?)
@@ -212,8 +212,8 @@ direction LR
     class FinanceViewModel {
         -_financeRepository: FinanceRepository
         -coordinateRepository: CoordinateRepository
-        -_financeUIState: MutableStateFlow<DataUIState>
-        +financeUIState: StateFlow<DataUIState>
+        -_financeUIState: MutableStateFlow<FinanceUIState>
+        +financeUIState: StateFlow<FinanceUIState>
         -_financeUIStateGetter: FinanceUIState
         -_dailyDataList: List<Double>
         +setUIState(lat: Double, lon: Double, kwh: Double)
@@ -227,7 +227,7 @@ direction LR
     class LocationScreenViewModel {
         -_coordinateRepository: CoordinateRepository
         -_locationUIState: MutableStateFlow<LocationUIState>
-        +locationUIState: LocationUIState
+        +locationUIState: StateFlow<LocationUIState>
         +onAddressChange(newString: String)
         +onAddressCommitted()
         +onCoordinateChange(coordinate: LatLng)
@@ -242,8 +242,8 @@ direction LR
         +hideDialog()
     }
     class ProductionScreenViewModel {
-        -_productionUIState: MutableStateFlow<LocationUIState>
-        +productionUIState: LocationUIState
+        -_productionUIState: MutableStateFlow<ProductionUIState>
+        +productionUIState: StateFlow<ProductionUIState>
         +setUIState(lat: Double, lon: Double, powerProd: Double, roofArea: Double, direction: Name, radiation: Double)
         -setSnackBarMessage(msg: String?)
         +calculateNumPanels(area: Double)
@@ -254,6 +254,17 @@ direction LR
         +clearSnackBarMessage()
         +showDialog()
         +hideDialog()
+        +resetUIState()
+    }
+    class WeatherViewModel {
+        -_weatherUIState: MutableStateFlow<WeatherUIState>
+        +weatherUIState: StateFlow<WeatherUIState>
+        +setUIState(cloud: Double, snow: Double, temperature: Double, radiation: Double)
+        +showDialog()
+        +hideDialog()
+        +calculateSnowLevel(): String
+        +calculateCloudLevel(): String
+        +calculateRadiationLevel(): String
         +resetUIState()
     }
 

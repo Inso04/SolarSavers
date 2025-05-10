@@ -5,30 +5,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AttachMoney
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,11 +36,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
+import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
@@ -50,6 +50,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
@@ -67,7 +68,15 @@ fun FinanceScreen(
 ) {
     val uiState by viewModel.financeUIState.collectAsState()
 
+    var power by remember { mutableStateOf(value = "") }
     var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
+
+    // Check if inputs are empty
+    val isButtonEnabled by remember {
+        derivedStateOf {
+            power.isNotEmpty()
+        }
+    }
 
     val gapIncrement = 10
 
@@ -199,6 +208,14 @@ fun FinanceScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
+                    OutlinedTextField(
+                        value = power,
+                        onValueChange = { if (it.isDigitsOnly()) power = it },
+                        label = { Text(text = "Estimert forbruk/mnd") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.padding(bottom = gapIncrement.dp)
+                    )
                     Card(
                         modifier = Modifier
                             .fillMaxWidth(.9f),
@@ -259,7 +276,7 @@ fun FinanceScreen(
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = uiState.governmentalSupport.roundToInt().toString(),
+                                    text = (uiState.governmentalSupport.roundToInt()).toString(),
                                     textAlign = TextAlign.Center,
                                     //fontWeight = FontWeight.Bold,
                                     fontSize = TextUnit(36F, TextUnitType.Sp)
@@ -309,6 +326,25 @@ fun FinanceScreen(
                                 )
                             }
                         }
+                    }
+                    Button(
+                        onClick = {
+                            viewModel.calculateGovernmentalSupport(
+                                estimatedPowerConsumption = power.toInt()
+                            )
+                        },
+                        enabled = isButtonEnabled,
+                        colors = ButtonColors(
+                            containerColor = buttonColor, // uses buttonColor
+                            contentColor = Color.White,
+                            disabledContainerColor = Color.Gray,
+                            disabledContentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 50.dp, end = 50.dp)
+                    ) {
+                        Text(text = "Beregn estimert energi")
                     }
                 }
             }

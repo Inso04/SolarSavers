@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
@@ -67,6 +69,7 @@ fun FinanceScreen(
     resultsViewModel: ResultsViewModel? = null
 ) {
     val uiState by viewModel.financeUIState.collectAsState()
+    val scrollState = rememberScrollState()
 
     var power by remember { mutableStateOf(value = "") }
     var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
@@ -211,7 +214,8 @@ fun FinanceScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(innerPadding)
-                        .padding(8.dp),
+                        .padding(8.dp)
+                        .verticalScroll(scrollState),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {

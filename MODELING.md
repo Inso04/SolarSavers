@@ -241,6 +241,21 @@ direction LR
         +showDialog()
         +hideDialog()
     }
+    class ProductionScreenViewModel {
+        -_productionUIState: MutableStateFlow<LocationUIState>
+        +productionUIState: LocationUIState
+        +setUIState(lat: Double, lon: Double, powerProd: Double, roofArea: Double, direction: Name, radiation: Double)
+        -setSnackBarMessage(msg: String?)
+        +calculateNumPanels(area: Double)
+        +calculatePerPanel(incomingEnergy: Double)
+        +setAffectDegree(direction: Name)
+        +zoomIn()
+        +zoomOut()
+        +clearSnackBarMessage()
+        +showDialog()
+        +hideDialog()
+        +resetUIState()
+    }
 
     %% UI Layer - States
     class DataUIState {

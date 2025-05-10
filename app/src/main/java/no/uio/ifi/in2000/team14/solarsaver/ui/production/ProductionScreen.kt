@@ -1,10 +1,13 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.production
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -32,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -75,6 +79,33 @@ fun ProductionScreen(
                 viewModel.clearSnackBarMessage()
             }
         }
+    }
+
+    // logic for info/help button
+    if (uiState.showDialog) {
+        Information(
+            onDismiss = { viewModel.hideDialog() }, InformationCardList(
+                informationList = listOf(
+                    listOf(
+                        "Hva er denne skjermen til?",
+                        null,
+                        "Her kan du se et estimat for hvor mye strøm som kan produseres i løpet av ett år.  Merk at disse kun er estimater basert på gjennomsnitt, som betyr at verdiene kan variere fra år til år."
+                    ), listOf(
+                        "Netto innstråling per panel?",
+                        null,
+                        "Under ideelle forhold, er dette tallet et estimat på hvor mange kilowattimer med innstråling hvert panel vil bli truffet med i løpet av en måned.\n\nPanelene har ikke 100% effektivitet, og kan derfor ikke ta imot all denne strømmen.  Ulike paneltyper kan ta imot ulike mengder stråling, men de tar ofte ikke imot mer enn 30-40% av strålingen."
+                    ), listOf(
+                        "Hvor mange paneler kan jeg ha på taket mitt?",
+                        null,
+                        "Hvert standard panel er på ca. 1,6 kvadratmeter, og tallet du ser er maks antall paneler du kan ha plass til på ditt tak, gitt takarealet ditt og optimale forhold.  Avhengig av takets fasong kan det reelle tallet være lavere.\n\nTa kontakt med en lokal installatør av solceller eller bruk solkart.no for nærmere informasjon om installasjon av paneler og assosierte kostnader."
+                    ), listOf(
+                        "Hva betyr 'Virkningsgrad'?",
+                        null,
+                        "Virkningsgrad er basert på retningen på taket du valgte da du la inn informasjonen, sammen med arealet og vinkelen på taket.  Generelt anbefales det å ha solceller på et tak vendt mot sør, men dersom du har et hus med øst/vest-vinklet tak, er vest et bedre alternativ."
+                    )
+                )
+            )
+        )
     }
 
     Scaffold(topBar = {
@@ -129,84 +160,116 @@ fun ProductionScreen(
         )
     }) { innerPadding ->
 
-        if (uiState.expectedPowerProduction == 0.0) {
+        if (uiState.expectedPowerProduction == 0.0)
             LoadingScreen()
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(innerPadding)
-                    .padding(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                // logic for info/help button
-                if (uiState.showDialog) {
-                    Information(
-                        onDismiss = { viewModel.hideDialog() }, InformationCardList(
-                            informationList = listOf(
-                                listOf(
-                                    "Hva er denne skjermen til?",
-                                    null,
-                                    "Her kan du se et estimat for hvor mye strøm som kan produseres i løpet av ett år.  Merk at disse kun er estimater basert på gjennomsnitt, som betyr at verdiene kan variere fra år til år."
-                                ), listOf(
-                                    "Netto innstråling per panel?",
-                                    null,
-                                    "Under ideelle forhold, er dette tallet et estimat på hvor mange kilowattimer med innstråling hvert panel vil bli truffet med i løpet av en måned.\n\nPanelene har ikke 100% effektivitet, og kan derfor ikke ta imot all denne strømmen.  Ulike paneltyper kan ta imot ulike mengder stråling, men de tar ofte ikke imot mer enn 30-40% av strålingen."
-                                ), listOf(
-                                    "Hvor mange paneler kan jeg ha på taket mitt?",
-                                    null,
-                                    "Hvert standard panel er på ca. 1,6 kvadratmeter, og tallet du ser er maks antall paneler du kan ha plass til på ditt tak, gitt takarealet ditt og optimale forhold.  Avhengig av takets fasong kan det reelle tallet være lavere.\n\nTa kontakt med en lokal installatør av solceller eller bruk solkart.no for nærmere informasjon om installasjon av paneler og assosierte kostnader."
-                                ), listOf(
-                                    "Hva betyr 'Virkningsgrad'?",
-                                    null,
-                                    "Virkningsgrad er basert på retningen på taket du valgte da du la inn informasjonen, sammen med arealet og vinkelen på taket.  Generelt anbefales det å ha solceller på et tak vendt mot sør, men dersom du har et hus med øst/vest-vinklet tak, er vest et bedre alternativ."
-                                )
-                            )
-                        )
-                    )
-                }
+        else if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+            ProductionScreenLandscape(viewModel, uiState, innerPadding)
+        else
+            ProductionScreenPortrait(viewModel, uiState, innerPadding)
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .fillMaxHeight(0.3f)
-                        .clip(RoundedCornerShape(percent = 2))
-                ) {
+    }
+}
 
-                    MiniMapComposable(
-                        lat = uiState.latitude,
-                        lon = uiState.longitude,
-                        zoom = uiState.zoom,
-                        zoomIn = { viewModel.zoomIn() },
-                        zoomOut = { viewModel.zoomOut() })
-                }
+@Composable
+fun ProductionScreenLandscape(
+    viewModel: ProductionScreenViewModel, uiState: ProductionUIState, innerPadding: PaddingValues
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .padding(8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
 
-                Spacer(modifier = Modifier.padding(10.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.45f)
+                .fillMaxHeight(0.95f)
+                .clip(RoundedCornerShape(percent = 2))
+        ) {
 
-                LazyVerticalGrid(
-                    modifier = Modifier.fillMaxWidth(),
-                    columns = GridCells.Fixed(2),
-                ) {
-                    item {
-                        ProductionCard(
-                            "Årlig produksjon",
-                            "${uiState.expectedPowerProduction.roundToInt()}",
-                            "kWh"
-                        )
-                    }
-                    item {
-                        ProductionCard(
-                            "Netto innstråling per panel", "${uiState.perPanel}", "kWh/p/m"
-                        )
-                    }
-                    item {
-                        ProductionCard("Antall paneler", "${uiState.numPanels}", null)
-                    }
-                    item {
-                        ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
-                    }
-                }
+            MiniMapComposable(
+                lat = uiState.latitude,
+                lon = uiState.longitude,
+                zoom = uiState.zoom,
+                zoomIn = { viewModel.zoomIn() },
+                zoomOut = { viewModel.zoomOut() })
+        }
+
+        LazyVerticalGrid(
+            modifier = Modifier.fillMaxWidth(0.9f),
+            columns = GridCells.Fixed(2),
+        ) {
+            item {
+                ProductionCard(
+                    "Årlig produksjon", "${uiState.expectedPowerProduction.roundToInt()}", "kWh"
+                )
+            }
+            item {
+                ProductionCard(
+                    "Netto innstråling per panel", "${uiState.perPanel}", "kWh/panel/måned"
+                )
+            }
+            item {
+                ProductionCard("Antall paneler", "${uiState.numPanels}", null)
+            }
+            item {
+                ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+            }
+        }
+    }
+}
+
+
+@Composable
+fun ProductionScreenPortrait(
+    viewModel: ProductionScreenViewModel, uiState: ProductionUIState, innerPadding: PaddingValues
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.9f)
+                .fillMaxHeight(0.3f)
+                .clip(RoundedCornerShape(percent = 2))
+        ) {
+
+            MiniMapComposable(
+                lat = uiState.latitude,
+                lon = uiState.longitude,
+                zoom = uiState.zoom,
+                zoomIn = { viewModel.zoomIn() },
+                zoomOut = { viewModel.zoomOut() })
+        }
+
+        LazyVerticalGrid(
+            modifier = Modifier.fillMaxWidth(),
+            columns = GridCells.Fixed(2),
+        ) {
+            item {
+                ProductionCard(
+                    "Årlig produksjon", "${uiState.expectedPowerProduction.roundToInt()}", "kWh"
+                )
+            }
+            item {
+                ProductionCard(
+                    "Netto innstråling per panel", "${uiState.perPanel}", "kWh/panel/måned"
+                )
+            }
+            item {
+                ProductionCard("Antall paneler", "${uiState.numPanels}", null)
+            }
+            item {
+                ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
             }
         }
     }

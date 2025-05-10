@@ -277,16 +277,25 @@ direction LR
 
     %% UI Layer - States
     class DataUIState {
-        +expectedPowerProduction: Double
-        +incomingSolarEnergy: Double
-        +temperature: Double
-        +roofArea: String
-        +roofDegrees: String
-        +roofDirection: Name
-        +snackBarMessage: String?
-        +latitude: Double
-        +longitude: Double
-        +zoom: Double
+        +address: String 
+        +expectedPowerProduction: Double 
+        +incomingSolarEnergy: Double 
+        +temperature: Double 
+        +roofArea: String 
+        +roofDegrees: String 
+        +roofDirection: Name 
+        +snackBarMessage: String? 
+        +latitude: Double 
+        +longitude: Double 
+        +cloud: Double 
+        +snow: Double 
+        +zoom: Double 
+        +showDialog: Boolean 
+        +errorMessage: String? 
+        +nickname: String 
+        +isFavourited: Boolean 
+        +jobFinished: Boolean 
+        +showNicknameDialog: Boolean 
     }
     class LocationUIState {
             +address: String

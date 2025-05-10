@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -13,7 +12,6 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import no.uio.ifi.in2000.team14.solarsaver.data.finance.repository.FinanceRepository
 import java.time.LocalDate
-import java.util.Calendar
 
 class FinanceViewModel : ViewModel() {
 
@@ -34,7 +32,13 @@ class FinanceViewModel : ViewModel() {
     ) {
 
         _financeUIState.update {
-            it.copy(lat = lat, lon = lon, kWhPerMonth = kwh, finished = false, internationalPointer = false)
+            it.copy(
+                lat = lat,
+                lon = lon,
+                kWhPerMonth = kwh,
+                finished = false,
+                internationalPointer = false
+            )
         }
 
     }
@@ -45,20 +49,22 @@ class FinanceViewModel : ViewModel() {
 
             val currentDate = LocalDate.now()
 
-
-            val area: String? = coordinateRepository.getRegionFromCoordinates(
-                _financeUIStateGetter.lat,
-                _financeUIStateGetter.lon
-            )
-
             try {
+                val area: String? = coordinateRepository.getRegionFromCoordinates(
+                    _financeUIStateGetter.lat,
+                    _financeUIStateGetter.lon
+                )
+
                 findDailyCost(
                     year = currentDate.year,
                     month = currentDate.monthValue,
                     day = currentDate.dayOfMonth,
                     area = area ?: "NO1"
                 )
-                Log.d("Date", "${currentDate.year}, ${currentDate.monthValue}, ${currentDate.dayOfMonth}")
+                Log.d(
+                    "Date",
+                    "${currentDate.year}, ${currentDate.monthValue}, ${currentDate.dayOfMonth}"
+                )
 
                 calculateEstimatedSavingsPerMonth()
                 calculateGovernmentalSupport()
@@ -66,6 +72,13 @@ class FinanceViewModel : ViewModel() {
 
                 _financeUIState.update {
                     it.copy(finished = true)
+                }
+            } catch (e: IllegalArgumentException) {
+                _financeUIState.update { financeUIState ->
+                    financeUIState.copy(
+                        internationalPointer = true,
+                        finished = true
+                    )
                 }
             } catch (e: Exception) {
                 Log.e("FinanceViewModel", "Error in calculations: ${e.message}")
@@ -113,7 +126,7 @@ class FinanceViewModel : ViewModel() {
 
         _financeUIState.update { financeUIState ->
             financeUIState.copy(
-                governmentalSupport = economicSavings*30
+                governmentalSupport = economicSavings * 30
             )
         }
     }

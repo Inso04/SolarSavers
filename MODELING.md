@@ -193,6 +193,22 @@ direction LR
         +hideDialog()
         +resetUIState()
     }
+    class FavoriteScreenViewModel {
+        -dataViewModel: DataViewModel
+        -_uiState: MutableStateFlow<DataUIState>
+        +uiState: StateFlow<DataUIState>
+        -favouriteDao: FavouriteDao
+        +setFavoriteToEdit(favorite: Favorite?)
+        +setFavoriteToDelete(favorite: Favorite?)
+        +updateFavorites()
+        +onChosenFavorite(fav: Favorite)
+        +setEditDialog(value: Boolean)
+        +onChangedLabel(oldLabel: String, newLabel: String)
+        +onDeleteFavorite(fav: Favorite)
+        +onInputChange(nickname: String)
+        +setSnackBarMessage(value: String?)
+        +setShowInfoDialog(value: Boolean)
+    }
     class LocationScreenViewModel {
         -_coordinateRepository: CoordinateRepository
         -_locationUIState: MutableStateFlow<LocationUIState>

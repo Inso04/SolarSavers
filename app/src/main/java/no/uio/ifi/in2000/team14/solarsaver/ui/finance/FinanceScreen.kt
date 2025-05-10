@@ -87,18 +87,25 @@ fun FinanceScreen(
                 informationList = listOf(
                     listOf(
                         "Finans",
-                        R.drawable.solarsaver_lilla_med_tekst_endelig_design,  // FIKS LOGO SENERE
-                        "SolarSaver er en solcellepanel-app med fokus på informasjon til brukeren. Ved bruk av vær- og strømdata vil den estimere strømproduksjon og forventet økonomisk besparrelse."
+                        R.drawable.finance,  // FIKS LOGO SENERE
+                        "Denne skjermen tar for seg finans og estimert besparelse. SolarSaver regner ut estimert besparelse per mnd og Enovastøtte automatisk, men du må selv legge inn estimert forbruk for å se strømstøtte."
+                    ),
+                    listOf(
+                        "Hva er estimert besparelse?",
+                        null,
+                        "Estimert besparlse tar den estimerte produksjonen og ganger dette med dagens strømpris. Merk at det antas at alt av egenprodusert strøm brukes opp for at dette tallet skal være realistisk. Besparelse kan også variere fra dag til dag, ettersom det baseres på dagens strømpris."
                     ),
                     listOf(
                         "Hva er strømstøtte?",
-                        null,
-                        "For å bruke SolarSaver, vil du først måtte legge inn adressen til der du ønsker å finne informasjon. Etter dette må du legge inn noe data selv. Deretter, trykk på knappen 'Beregn' for å se all informasjon SolarSaver har å tilby!"
+                        R.drawable.logo_regjeringen,
+                        "Ved å skrive inn estimert forbruk per måned, vil SolarSaver kunne regne ut hvor mye du får i strømstøtte per måned, fra staten. Dette tallet er uavhengig av produksjonen og må derfor tastes inn manuelt.\n\nDu kan lese mer på: https://www.regjeringen.no/no/tema/energi/regjeringens-stromtiltak/id2900232/?expand=factbox2900261"
                     ),
                     listOf(
                         "Hva er Enovastøtte?",
-                        R.drawable.hjelp_button_bilde, // LEGG TIL BILDE AV HJELP-IKONET,
-                        "Skulle du på noe som helst tidspunkt sitte fast eller trenge hjelp, trykk på hjelp-ikonet oppe i hjørnet av skjermen for informasjon om hva du kan gjøre på skjermen."
+                        R.drawable.logo_enova, // LEGG TIL BILDE AV HJELP-IKONET,
+                        "Enovastøtte er noe som gis til folk som ønsker å være mer miljøvennlig. Støtte for solpanel kan aldri overstige kr 32 500. Man får dekket inntil kr 7 500 for installasjon av panelene. Etter dette avhenger videre støtte av hvor mye kapasitet anlegget har.\n" +
+                                "\n" +
+                                "Du kan lese mer på: https://www.enova.no/privat/alle-energitiltak/solenergi/solcelleanlegg/"
                     )
                 )
             )

@@ -69,12 +69,12 @@ fun FinanceScreen(
             onDismiss = { viewModel.hideDialog() }, infocardList = InformationCardList(
                 informationList = listOf(
                     listOf(
-                        "Finans", R.drawable.finance,  // FIKS LOGO SENERE
+                        "Finans", R.drawable.finance,
                         "Denne skjermen tar for seg finans og estimert besparelse. SolarSaver regner ut estimert besparelse per mnd og Enovastøtte automatisk, men du må selv legge inn estimert forbruk for å se strømstøtte."
                     ), listOf(
                         "Hva er estimert besparelse?",
                         null,
-                        "Estimert besparlse tar den estimerte produksjonen av solcellenes kWh, og ganger dette med dagens strømpris. Merk at det antas at alt av egenprodusert strøm brukes opp for at dette tallet skal være realistisk. Besparelse kan også variere fra dag til dag, ettersom det baseres på dagens strømpris."
+                        "Estimert besparelse tar den estimerte produksjonen av solcellenes kWh, og ganger dette med dagens strømpris. Merk at det antas at alt av egenprodusert strøm brukes opp for at dette tallet skal være realistisk. Besparelse kan også variere fra dag til dag, ettersom det baseres på dagens strømpris."
                     ), listOf(
                         "Hva er strømstøtte?",
                         R.drawable.logo_regjeringen,

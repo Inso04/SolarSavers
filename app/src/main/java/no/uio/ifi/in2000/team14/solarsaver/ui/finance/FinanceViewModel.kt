@@ -73,7 +73,7 @@ class FinanceViewModel : ViewModel() {
                 _financeUIState.update {
                     it.copy(finished = true)
                 }
-            } catch (e: IllegalArgumentException) {
+            } catch (_: IllegalArgumentException) {
                 _financeUIState.update { financeUIState ->
                     financeUIState.copy(
                         internationalPointer = true,
@@ -106,7 +106,7 @@ class FinanceViewModel : ViewModel() {
                     internationalPointer = false
                 )
             }
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             _financeUIState.update { financeUIState ->
                 financeUIState.copy(
                     internationalPointer = true
@@ -115,7 +115,12 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
-    fun calculateGovernmentalSupport(estimatedPowerConsumption: Int) {
+    fun calculateGovernmentalSupport() {
+        val estimatedPowerConsumption = try {
+            _financeUIStateGetter.power.toInt()
+        } catch (_: NumberFormatException) {
+            return
+        }
         val findTotalPrice: () -> Double = {
             var total = 0.0
             _dailyDataList.forEach { hour ->
@@ -215,6 +220,25 @@ class FinanceViewModel : ViewModel() {
                 finished = false,
                 internationalPointer = false
             )
+        }
+    }
+
+    fun setPower(power: String) {
+        _financeUIState.update {
+            it.copy(power = power)
+        }
+
+    }
+
+    fun showDialog() {
+        _financeUIState.update {
+            it.copy(showDialog = true)
+        }
+    }
+
+    fun hideDialog() {
+        _financeUIState.update {
+            it.copy(showDialog = false)
         }
     }
 }

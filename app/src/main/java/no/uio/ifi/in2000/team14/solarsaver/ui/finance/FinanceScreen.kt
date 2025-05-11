@@ -8,31 +8,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,7 +44,6 @@ import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
-import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
@@ -70,23 +61,12 @@ fun FinanceScreen(
     resultsViewModel: ResultsViewModel? = null
 ) {
     val uiState by viewModel.financeUIState.collectAsState()
-    val scrollState = rememberScrollState()
-
-    var power by remember { mutableStateOf(value = "") }
-    var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
-
-    // Check if inputs are empty
-    val isButtonEnabled by remember {
-        derivedStateOf {
-            power.isNotEmpty()
-        }
-    }
 
     val gapIncrement = 15
 
-    if (showDialog) {
+    if (uiState.showDialog) {
         Information(
-            onDismiss = { showDialog = false }, infocardList = InformationCardList(
+            onDismiss = { viewModel.hideDialog() }, infocardList = InformationCardList(
                 informationList = listOf(
                     listOf(
                         "Finans", R.drawable.finance,  // FIKS LOGO SENERE
@@ -137,7 +117,7 @@ fun FinanceScreen(
                 containerColor = topBarColor  //uses topBarColor
             ),
             actions = {
-                IconButton(onClick = { showDialog = true }) {
+                IconButton(onClick = { viewModel.showDialog() }) {
                     Icon(
                         imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
                     )
@@ -206,8 +186,13 @@ fun FinanceScreen(
             ) {
                 item {
                     OutlinedTextField(
-                        value = power,
-                        onValueChange = { if (it.isDigitsOnly()) power = it },
+                        value = uiState.power,
+                        onValueChange = {
+                            if (it.isDigitsOnly()) {
+                                viewModel.setPower(it)
+                                viewModel.calculateGovernmentalSupport()
+                            }
+                        },
                         label = { Text(text = "Estimert forbruk/mnd") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
@@ -215,121 +200,48 @@ fun FinanceScreen(
                     )
                 }
                 item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(.9f),
-                        elevation = CardDefaults.cardElevation(5.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    top = 15.dp, bottom = 15.dp
-                                ), horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "Estimert besparelse per mnd", textAlign = TextAlign.Center,
-                                //fontWeight = FontWeight.Bold,
-                                fontSize = TextUnit(20F, TextUnitType.Sp)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = uiState.savingsPerMonth.roundToInt().toString(),
-                                textAlign = TextAlign.Center,
-                                //fontWeight = FontWeight.Bold,
-                                fontSize = TextUnit(46F, TextUnitType.Sp)
-                            )
-                            Text(
-                                text = "kr", textAlign = TextAlign.Center,
-                                //fontWeight = FontWeight.Bold,
-                                fontSize = TextUnit(32F, TextUnitType.Sp)
-                            )
-                        }
-                    }
+                    FinanceCard("Estimert besparelse per mnd", uiState.savingsPerMonth.roundToInt())
                 }
                 item {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth(.9f)
-                            .padding(10.dp),
-                        elevation = CardDefaults.cardElevation(5.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    top = 15.dp, bottom = 15.dp
-                                ), horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "Månedlig strømstøtte",
-                                textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontSize = TextUnit(20F, TextUnitType.Sp)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = uiState.governmentalSupport.roundToInt().toString(),
-                                textAlign = TextAlign.Center,
-                                fontSize = TextUnit(36F, TextUnitType.Sp)
-                            )
-                            Text(
-                                text = "kr",
-                                textAlign = TextAlign.Center,
-                                fontSize = TextUnit(28F, TextUnitType.Sp)
-                            )
-                        }
-                    }
+                    FinanceCard("Månedlig strømstøtte", uiState.governmentalSupport.roundToInt())
                 }
                 item {
-                    Card(
-                        modifier = Modifier.padding(
-                            top = gapIncrement.dp, bottom = gapIncrement.dp
-                        ), elevation = CardDefaults.cardElevation(5.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    top = 15.dp, bottom = 15.dp
-                                ), horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "Enovastøtte",
-                                textAlign = TextAlign.Center,
-                                fontSize = TextUnit(20F, TextUnitType.Sp)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = uiState.enovaSupport.toString(),
-                                textAlign = TextAlign.Center,
-                                fontSize = TextUnit(36F, TextUnitType.Sp)
-                            )
-                            Text(
-                                text = "kr", textAlign = TextAlign.Center,
-                                fontSize = TextUnit(28F, TextUnitType.Sp)
-                            )
-                        }
-                    }
-                }
-                item {
-                    Button(
-                        onClick = {
-                            viewModel.calculateGovernmentalSupport(
-                                estimatedPowerConsumption = power.toInt()
-                            )
-                        }, enabled = isButtonEnabled, colors = ButtonColors(
-                            containerColor = buttonColor, // uses buttonColor
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.White
-                        ), modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 50.dp, end = 50.dp)
-                    ) {
-                        Text(text = "Beregn estimert strømstøtte")
-                    }
+                    FinanceCard("Enovastøtte", uiState.enovaSupport)
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun FinanceCard(description: String, amount: Int) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth(0.8f)
+            .padding(10.dp),
+        elevation = CardDefaults.cardElevation(5.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    top = 15.dp, bottom = 15.dp
+                ), horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = description,
+                textAlign = TextAlign.Center,
+                fontSize = TextUnit(20F, TextUnitType.Sp)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = amount.toString(),
+                textAlign = TextAlign.Center,
+                fontSize = TextUnit(36F, TextUnitType.Sp)
+            )
+            Text(
+                text = "kr", textAlign = TextAlign.Center, fontSize = TextUnit(28F, TextUnitType.Sp)
+            )
         }
     }
 }

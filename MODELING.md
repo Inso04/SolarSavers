@@ -316,13 +316,37 @@ direction LR
         +roofDegrees: Double,
         +roofDirection: Name
     }
+    class FinanceUIState {
+        +dailyDataList: List<Double>
+        +savingsPerMonth: Double
+        +governmentalSupport: Double
+        +enovaSupport: Int
+        +lat: Double
+        +lon: Double
+        +kWhPerMonth: Double
+        +area: String
+    }
     class LocationUIState {
-            +address: String
-            +coordinate: LatLng?
-            +cameraPosition: CameraPosition
-            +hasLocation: Boolean
-            +snackBarMessage: String?
-        }
+        +address: String
+        +coordinate: LatLng?
+        +cameraPosition: CameraPosition
+        +hasLocation: Boolean
+        +snackBarMessage: String?
+        +showDialog: Boolean
+        +isFavorited: Boolean = false
+    }
+    class ProductionUIState {
+        +expectedPowerProduction: Double
+        +roofDirection: Name
+        +snackBarMessage: String?
+        +latitude: Double
+        +longitude: Double
+        +zoom: Double
+        +showDialog: Boolean
+        +affectDegree: AffectDegree
+        +numPanels: Int
+        +perPanel: Int
+    }
 
     %% Data Layer - Repositories
     class CoordinateRepository {

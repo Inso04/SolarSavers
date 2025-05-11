@@ -297,6 +297,25 @@ direction LR
         +jobFinished: Boolean 
         +showNicknameDialog: Boolean 
     }
+    class FavoriteUIState {
+        +favorites: List<Favorite>
+        +labelInput: String
+        +showDialog: Boolean
+        +showEditDialog: Boolean
+        +snackbarMessage: String?
+        +showInfoDialog: Boolean
+        +itemToEdit: Favorite?
+        +itemToDelete: Favorite?
+    }
+    class Favorite {
+        +label: String,
+        +lat: Double,
+        +lon: Double,
+        +address: String,
+        +roofArea: Double,
+        +roofDegrees: Double,
+        +roofDirection: Name
+    }
     class LocationUIState {
             +address: String
             +coordinate: LatLng?

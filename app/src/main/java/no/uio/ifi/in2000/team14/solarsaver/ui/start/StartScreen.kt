@@ -37,6 +37,7 @@ import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 
 @Composable
 fun StartScreen(
@@ -55,7 +56,28 @@ fun StartScreen(
     var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
 
     if (showDialog) {
-        Information(onDismiss = { showDialog = false })
+        Information(
+            onDismiss = { showDialog = false },
+            infocardList = InformationCardList(
+                informationList = listOf(
+                    listOf(
+                        "Hva er SolarSaver?",
+                        R.drawable.solarsaver_lilla_med_tekst_endelig_design,  // FIKS LOGO SENERE
+                        "SolarSaver er en solcellepanel-app med fokus på informasjon til brukeren. Ved bruk av vær- og strømdata vil den estimere strømproduksjon og forventet økonomisk besparrelse."
+                    ),
+                    listOf(
+                        "Hvordan bruke SolarSaver",
+                        null,
+                        "For å bruke SolarSaver, vil du først måtte legge inn adressen til der du ønsker å finne informasjon. Etter dette må du legge inn noe data selv. Deretter, trykk på knappen 'Beregn' for å se all informasjon SolarSaver har å tilby!"
+                    ),
+                    listOf(
+                        "Hjelp underveis",
+                        R.drawable.hjelp_button_bilde, // LEGG TIL BILDE AV HJELP-IKONET,
+                        "Skulle du på noe som helst tidspunkt sitte fast eller trenge hjelp, trykk på hjelp-ikonet oppe i hjørnet av skjermen for informasjon om hva du kan gjøre på skjermen."
+                    )
+                )
+            )
+        )
     }
     // Draw background-gradient
     Box(
@@ -81,7 +103,7 @@ fun StartScreen(
             .fillMaxWidth(if (isPortrait) 1f else 0.8f), contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = painterResource(id = R.drawable.solarsaver_lilla_med_tekst_outlined),
+            painter = painterResource(id = R.drawable.solarsaver_lilla_med_tekst_endelig_design),
             contentDescription = "SolarSaver sin logo med tekst under",
             modifier = Modifier.fillMaxSize(0.9f)
         )

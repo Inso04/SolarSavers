@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui
 
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.favorite.Favorite
@@ -41,6 +43,8 @@ class ResultsViewModel(
             weatherViewModel.setUIState(cloud, snow, temp, radiation)
             financeViewModel.setUIState(lat, lon, powerProd)
             productionViewModel.setUIState(lat, lon, powerProd, roofArea, roofDirection, radiation)
+
+            financeViewModel.runCalculations()
 
             Log.d("All states are set to:",
                    "lat: $lat" +

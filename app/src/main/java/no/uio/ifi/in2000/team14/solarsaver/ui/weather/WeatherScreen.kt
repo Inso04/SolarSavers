@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.weather
 
 import android.annotation.SuppressLint
 import android.content.res.Configuration
+import androidx.annotation.FractionRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -186,7 +187,8 @@ fun WeatherScreen(
                             R.drawable.clouds,
                             "Skydekke",
                             viewModel.calculateCloudLevel(),
-                            weatherCardHeight
+                            weatherCardHeight,
+                            1f
                         )
                     }
                     item {
@@ -197,7 +199,8 @@ fun WeatherScreen(
                             R.drawable.radiation,
                             "Solstråling",
                             viewModel.calculateRadiationLevel(),
-                            weatherCardHeight
+                            weatherCardHeight,
+                            1f
                         )
                     }
                     item {
@@ -208,7 +211,8 @@ fun WeatherScreen(
                             R.drawable.snow,
                             "Snø",
                             viewModel.calculateSnowLevel(),
-                            weatherCardHeight
+                            weatherCardHeight,
+                            1f
                         )
                     }
                     item {
@@ -219,7 +223,8 @@ fun WeatherScreen(
                             R.drawable.temperature,
                             "Temperatur",
                             "${String.format("%.1f", state.temperature)} °C",
-                            weatherCardHeight
+                            weatherCardHeight,
+                            0.7f
                         )
                     }
                 }
@@ -230,7 +235,7 @@ fun WeatherScreen(
 
 @Composable
 fun WeatherCard(
-    painter: Int, headline: String, value: String, hgt: Int
+    painter: Int, headline: String, value: String, hgt: Int, wdt: Float
 ) {
     Row(
         modifier = Modifier
@@ -249,7 +254,7 @@ fun WeatherCard(
             )
             Image(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth(wdt)
                     .padding(horizontal = 8.dp)
                     .height(hgt.dp),
                 painter = painterResource(painter),

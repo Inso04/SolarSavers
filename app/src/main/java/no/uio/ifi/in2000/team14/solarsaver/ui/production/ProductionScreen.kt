@@ -241,6 +241,7 @@ fun ProductionScreenPortrait(
                 .fillMaxWidth(0.9f)
                 .fillMaxHeight(0.3f)
                 .clip(RoundedCornerShape(percent = 2))
+                .padding(top = 20.dp)
         ) {
 
             MiniMapComposable(
@@ -252,7 +253,7 @@ fun ProductionScreenPortrait(
         }
 
         LazyVerticalGrid(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 50.dp),
             columns = GridCells.Fixed(2),
         ) {
             item {

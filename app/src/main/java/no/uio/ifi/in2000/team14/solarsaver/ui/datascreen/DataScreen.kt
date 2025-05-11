@@ -362,6 +362,8 @@ fun DataScreenPortrait(
         onClick = {
             if (uiState.roofArea.toDouble() <= 0) {
                 viewModel.setSnackBarMessage("Areal må være større enn 0")
+            } else if (uiState.roofDegrees.toDouble() > 90) {
+                viewModel.setSnackBarMessage("Gradene må være mellom 0 og 90")
             } else {
                 if (!favState) {
                     viewModel.onButtonClick()

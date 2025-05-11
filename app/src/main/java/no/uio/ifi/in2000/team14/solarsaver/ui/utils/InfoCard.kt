@@ -1,12 +1,11 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.utils
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -36,49 +35,63 @@ fun Information(onDismiss: () -> Unit, infocardList: InformationCardList = Infor
     if (showDialog) {
         Dialog(onDismissRequest = onDismiss) {
             Card {
-                Column(
+                LazyColumn(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.padding(15.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(
-                            modifier = Modifier,
-                            onClick = { index -= 1 },
-                            enabled = index != 0  // Will be disabled if index is at the first page
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                contentDescription = ""
+                            IconButton(
+                                modifier = Modifier,
+                                onClick = { index -= 1 },
+                                enabled = index != 0  // Will be disabled if index is at the first page
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                    contentDescription = ""
+                                )
+                            }
+                            InformationCard(
+                                title = infocardList.informationList[index][0].toString(),
+                                image = infocardList.informationList[index][1] as Int?,
+                                information = infocardList.informationList[index][2].toString(),
+                                modifier = Modifier.weight(1f)
                             )
-                        }
-                        InformationCard(
-                            title = infocardList.informationList[index][0].toString(),
-                            image = infocardList.informationList[index][1] as Int?,
-                            information = infocardList.informationList[index][2].toString(),
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(
-                            modifier = Modifier,
-                            onClick = { index += 1 },
-                            enabled = index != (indexMax - 1)  // Will be disabled if index is at the last page
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = ""
-                            )
+                            IconButton(
+                                modifier = Modifier,
+                                onClick = { index += 1 },
+                                enabled = index != (indexMax - 1)  // Will be disabled if index is at the last page
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = ""
+                                )
+                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.size(15.dp))
-                    HorizontalDivider(thickness = 2.dp)
-                    Spacer(modifier = Modifier.size(5.dp))
-                    Text(text = "${index + 1}/$indexMax")
-                    Spacer(modifier = Modifier.size(5.dp))
-                    TextButton(onClick = onDismiss) {  // Closes the dialog/card
-                        Text("Lukk")
+                    item {
+                        Spacer(modifier = Modifier.size(15.dp))
+                    }
+                    item {
+                        HorizontalDivider(thickness = 2.dp)
+                    }
+                    item {
+                        Spacer(modifier = Modifier.size(5.dp))
+                    }
+                    item {
+                        Text(text = "${index + 1}/$indexMax")
+                    }
+                    item {
+                        Spacer(modifier = Modifier.size(5.dp))
+                    }
+                    item {
+                        TextButton(onClick = onDismiss) {  // Closes the dialog/card
+                            Text("Lukk")
+                        }
                     }
                 }
             }

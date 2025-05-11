@@ -26,9 +26,7 @@ class FinanceViewModel : ViewModel() {
     private var _dailyDataList = emptyList<Double>()
 
     fun setUIState(
-        lat: Double,
-        lon: Double,
-        kwh: Double
+        lat: Double, lon: Double, kwh: Double
     ) {
 
         _financeUIState.update {
@@ -51,8 +49,7 @@ class FinanceViewModel : ViewModel() {
 
             try {
                 val area: String? = coordinateRepository.getRegionFromCoordinates(
-                    _financeUIStateGetter.lat,
-                    _financeUIStateGetter.lon
+                    _financeUIStateGetter.lat, _financeUIStateGetter.lon
                 )
 
                 findDailyCost(
@@ -73,11 +70,10 @@ class FinanceViewModel : ViewModel() {
                 _financeUIState.update {
                     it.copy(finished = true)
                 }
-            } catch (e: IllegalArgumentException) {
+            } catch (_: IllegalArgumentException) {
                 _financeUIState.update { financeUIState ->
                     financeUIState.copy(
-                        internationalPointer = true,
-                        finished = true
+                        internationalPointer = true, finished = true
                     )
                 }
             } catch (e: Exception) {
@@ -90,10 +86,7 @@ class FinanceViewModel : ViewModel() {
         try {
 
             val list: List<Double> = _financeRepository.getFinanceDataForDate(
-                year = year,
-                month = month,
-                day = day,
-                area = area
+                year = year, month = month, day = day, area = area
             )
 
             _dailyDataList = list
@@ -102,11 +95,10 @@ class FinanceViewModel : ViewModel() {
 
             _financeUIState.update { financeUIState ->
                 financeUIState.copy(
-                    dailyDataList = list,
-                    internationalPointer = false
+                    dailyDataList = list, internationalPointer = false
                 )
             }
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             _financeUIState.update { financeUIState ->
                 financeUIState.copy(
                     internationalPointer = true
@@ -115,7 +107,12 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
-    fun calculateGovernmentalSupport(estimatedPowerConsumption: Int) {
+    fun calculateGovernmentalSupport() {
+        val estimatedPowerConsumption = try {
+            _financeUIStateGetter.power.toInt()
+        } catch (_: NumberFormatException) {
+            return
+        }
         val findTotalPrice: () -> Double = {
             var total = 0.0
             _dailyDataList.forEach { hour ->
@@ -152,6 +149,15 @@ class FinanceViewModel : ViewModel() {
         var economicSavings: Double = totalPrice - priceAfterSupport
 
         economicSavings = if (economicSavings <= 0) 0.01 else economicSavings
+
+        Log.i(
+            "FinanveViewModel.calculateGovernmentalSupport",
+            "Governmental support is: $economicSavings, totalPrice is: $totalPrice, priceAfterSupport is: $priceAfterSupport, energyPriceAfterSupport: $energyPriceAfterSupport, estimatedPowerConsumption: $estimatedPowerConsumption, _dailyDataList is: $_dailyDataList"
+                    + "\nfindTotalPrice(): ${findTotalPrice()}, findSupport(): ${findSupport()}, findSupportCounter(): ${findSupportCounter()}"
+        )
+
+        if (economicSavings.isNaN())
+            economicSavings = 0.0
 
         _financeUIState.update { financeUIState ->
             financeUIState.copy(
@@ -215,6 +221,25 @@ class FinanceViewModel : ViewModel() {
                 finished = false,
                 internationalPointer = false
             )
+        }
+    }
+
+    fun setPower(power: String) {
+        _financeUIState.update {
+            it.copy(power = power)
+        }
+
+    }
+
+    fun showDialog() {
+        _financeUIState.update {
+            it.copy(showDialog = true)
+        }
+    }
+
+    fun hideDialog() {
+        _financeUIState.update {
+            it.copy(showDialog = false)
         }
     }
 }

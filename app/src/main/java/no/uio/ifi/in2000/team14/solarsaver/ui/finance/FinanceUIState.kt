@@ -6,11 +6,14 @@ import kotlinx.serialization.Serializable
 data class FinanceUIState(
     val dailyDataList: List<Double> = emptyList(),
     val savingsPerMonth: Double = 0.0,
-    val governmentalSupport: Double = 0.0,
+    val governmentalSupport: Double = -1.0,
     val enovaSupport: Int = 0,
     val lat: Double = 0.0,
     val lon: Double = 0.0,
     val finished: Boolean = false,
+    val power: String = "",
+    val showDialog: Boolean = false,
+    val snackBarMessage: String? = null,
 
     // Variables from other parts in the code
     val kWhPerMonth: Double = 0.0,

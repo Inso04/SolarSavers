@@ -1,9 +1,12 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.favorite
 
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -46,27 +48,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
 import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
-import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.SplitButton
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FavoriteScreen(
     navController: NavController,
@@ -82,77 +86,66 @@ fun FavoriteScreen(
         viewModel.updateFavorites()
     }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                modifier = Modifier.fillMaxWidth(),
-                title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarColors (
-                    scrolledContainerColor = topBarColor,
-                    navigationIconContentColor = Color.Black,
-                    titleContentColor = Color.Black,
-                    actionIconContentColor = Color.Black,
-                    containerColor = topBarColor
+    Scaffold(topBar = {
+        CenterAlignedTopAppBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(appBarHeight()),
+            title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
+            colors = TopAppBarColors(
+                scrolledContainerColor = topBarColor,
+                navigationIconContentColor = Color.Black,
+                titleContentColor = Color.Black,
+                actionIconContentColor = Color.Black,
+                containerColor = topBarColor
 
-                ),
-                actions = {
-                    IconButton(onClick = { viewModel.setShowInfoDialog(true) }) {
-                        Icon(Icons.Outlined.Info, contentDescription = "Informasjon")
-                    }
+            ),
+            actions = {
+                IconButton(onClick = { viewModel.setShowInfoDialog(true) }) {
+                    Icon(Icons.Outlined.Info, contentDescription = "Informasjon")
                 }
-            )
-        },
-        snackbarHost = { CustomSnackbar(snackBarHostState) },
-        bottomBar = {
-            CustomBottomAppBar(
-                listOf(
-                    Triple(
-                        "Kart",
-                        { Icon(painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified ) },
-                        { navController.navigate(LocationScreen(false)) }
-                    ),
-                    Triple(
-                        "FavoriteScreen",
-                        {
-                            Icon(
-                                painterResource(R.drawable.favoritter),
-                                "favoritter", tint = Color.Red
-                            )
-                        },
-                        { navController.navigate(FavoriteScreen) }
+            })
+    }, snackbarHost = { CustomSnackbar(snackBarHostState) }, bottomBar = {
+        CustomBottomAppBar(
+            listOf(
+                Triple("", {
+                    Icon(
+                        painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
                     )
-                ), 1
-            )
-        }
-    ) { innerPadding ->
+                }, { navController.navigate(LocationScreen(false)) }), Triple("", {
+                    Icon(
+                        painterResource(R.drawable.favoritter), "favoritter", tint = Color.Red
+                    )
+                }, { navController.navigate(FavoriteScreen) })
+            ), 1
+        )
+    }) { innerPadding ->
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
-        )
-        {
-            Row (
+        ) {
+            Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(16.dp),
-            ){
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        "Favoritter",
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        ),
-
-                    )
-
-                }
+                modifier = Modifier.padding(
+                    if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 5.dp else 16.dp
+                ),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Star,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    "Favoritter",
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
+                    ),
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -164,31 +157,48 @@ fun FavoriteScreen(
                     textAlign = TextAlign.Center
                 )
             } else {
-                // Show list of stored favorites
-                LazyColumn {
-                    items(uiState.favorites) { fav ->
-                        FavoriteCard(
-                            viewModel,
-                            favourite = fav,
-                            onRemove = { viewModel.setFavoriteToDelete(fav) },
-                            onEdit = { viewModel.setFavoriteToEdit(fav)
-                                        viewModel.setEditDialog(true) },
-                            navController = navController
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
+                // Show list of stored favorites and button
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    item {
+                        // Make grid with one or two columns, depending on the size of the cards.
+                        // The cards will be a little less than half max width in landscape and a
+                        //  little less than full width in portrait
+                        FlowRow(
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            uiState.favorites.forEach {
+                                FavoriteCard(
+                                    viewModel,
+                                    favourite = it,
+                                    onRemove = { viewModel.setFavoriteToDelete(it) },
+                                    onEdit = {
+                                        viewModel.setFavoriteToEdit(it)
+                                        viewModel.setEditDialog(true)
+                                    },
+                                    navController,
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                            }
+                        }
+
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Button(
+                            onClick = { navController.navigate(LocationScreen(true)) },
+                            modifier = Modifier
+                                .padding(vertical = 8.dp)
+                                .fillMaxWidth(0.9f)
+                                .height(48.dp),
+                        ) {
+                            Text("+ Legg til favoritter")
+                        }
                     }
                 }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = { navController.navigate(LocationScreen(true)) },
-                modifier = Modifier
-                    .padding(vertical = 8.dp)
-                    .fillMaxWidth(0.9f)
-                    .height(48.dp),
-            ) {
-                Text("+ Legg til favoritter")
             }
         }
     }
@@ -197,7 +207,7 @@ fun FavoriteScreen(
     if (uiState.showInfoDialog) {
         Information(
             onDismiss = { viewModel.setShowInfoDialog(false) },
-            infocardList =  InformationCardList.forFavorites()
+            infocardList = InformationCardList.forFavorites()
         )
     }
 
@@ -217,14 +227,14 @@ fun FavoriteScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.setFavoriteToDelete(null)
+                TextButton(onClick = {
+                    viewModel.setFavoriteToDelete(null)
                 }) {
                     Text("Avbryt")
                 }
             },
             title = { Text("Bekreft sletting") },
-            text = { Text("Er du sikker på at du vil slette denne favoritten?" )}
-        )
+            text = { Text("Er du sikker på at du vil slette denne favoritten?") })
     }
 
     uiState.itemToEdit?.let { fav ->
@@ -273,6 +283,7 @@ fun FavoriteScreen(
         )
     }
 }
+
 @Composable
 fun FavoriteCard(
     viewModel: FavoriteScreenViewModel,
@@ -280,173 +291,170 @@ fun FavoriteCard(
     onRemove: () -> Unit,
     onEdit: () -> Unit,
     navController: NavController,
-)
-{
+) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     Card(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(
+                if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.48f else 0.98f
+            )
             .padding(8.dp)
             .clickable { isExpanded = !isExpanded },
-        elevation = if (isExpanded) CardDefaults.cardElevation(8.dp) else CardDefaults.cardElevation(2.dp),
+        elevation = if (isExpanded) CardDefaults.cardElevation(8.dp) else CardDefaults.cardElevation(
+            2.dp
+        ),
     ) {
-
-       // Card content
         Column(
             modifier = Modifier
                 .padding(12.dp)
                 .fillMaxWidth()
         ) {
             // Header -> Title, Address, Arrow
-        Row(
-            modifier = Modifier
-                .padding(12.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier.weight(1f)
+            Row(
+                modifier = Modifier
+                    .padding(12.dp)
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = favourite.label,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = favourite.address,
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = favourite.label, fontSize = 18.sp, fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = favourite.address,
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                }
+                Icon(
+                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = if (isExpanded) "Skjul detaljer" else "Vis detaljer"
                 )
             }
-            Icon(
-                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (isExpanded) "Skjul detaljer" else "Vis detaljer"
-            )
-          }
-            // Expanded content
-            if (isExpanded) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .padding(top = 15.dp)
-                        .fillMaxWidth()
-                ){
-                    Text(
-                        text = "Tak-informasjon",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(8.dp))
+        }
+        // Expanded content
+        if (isExpanded) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .padding(top = 15.dp)
+                    .fillMaxWidth()
+            ) {
+                Text(
+                    text = "Tak-informasjon",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(8.dp))
 
-                    HorizontalDivider(
-                        thickness = 2.dp,
-                        modifier = Modifier
-                            .fillMaxWidth(0.8f)
+                HorizontalDivider(
+                    thickness = 2.dp, modifier = Modifier.fillMaxWidth(0.8f)
 
-                    )
+                )
 
-                    Spacer(Modifier.height(12.dp))
-
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        modifier = Modifier.fillMaxWidth(),
-
-                    ){
-                        Column( horizontalAlignment =
-                            Alignment.CenterHorizontally) {
-                            Text("Areal",
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text("${favourite.roofArea} m² ")
-                        }
-
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Vinkel", fontWeight = FontWeight.Medium)
-                            Text("${favourite.roofDegrees}°")
-                        }
-
-
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Retning", fontWeight = FontWeight.Medium)
-                            Text(favourite.roofDirection.fetchName())
-                        }
-                    }
-                    Spacer(Modifier.height(40.dp))
-                    Text(
-                        text = "Naviger til dine resultater",
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center
-                    )
-                    HorizontalDivider(
-                        thickness = 2.dp,
-                        modifier = Modifier
-                            .fillMaxWidth(0.8f)
-                            .padding(vertical = 8.dp)
-                    )
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        modifier = Modifier
-                            .padding(top = 8.dp)
-                            .fillMaxWidth()){
-                        Button(
-                            onClick = {
-                                viewModel.onChosenFavorite(favourite)
-                                navController.navigate(ProductionScreen) },
-                            modifier = Modifier.padding(3.dp).height(48.dp)
-                        ){
-                            Text(text = "Produksjon")
-                        }
-                        Button(
-                            onClick = {
-                                viewModel.onChosenFavorite(favourite)
-                                navController.navigate(FinanceScreen) },
-                            modifier = Modifier.padding(3.dp).height(48.dp)
-                        ){
-                            Text(text = "Finans")
-                        }
-                        Button(
-                            onClick = {
-                                viewModel.onChosenFavorite(favourite)
-                                navController.navigate(WeatherScreen) },
-                            modifier = Modifier.padding(3.dp).height(48.dp)
-                        ){
-                            Text(text = "Værvariabler")
-                        }
-                    }
-                }
                 Spacer(Modifier.height(12.dp))
 
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.End,
-
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    modifier = Modifier.fillMaxWidth(),
 
                     ) {
-                    TextButton(onClick = { onEdit() }) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Text(
-                            "Rediger Kallenavn",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
+                            "Areal", fontWeight = FontWeight.Medium
                         )
+                        Text("${favourite.roofArea} m² ")
                     }
-                    TextButton(onClick = { onRemove() }) {
-                        Text(
-                            "Slett favoritt",
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Vinkel", fontWeight = FontWeight.Medium)
+                        Text("${favourite.roofDegrees}°")
                     }
+
+
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Retning", fontWeight = FontWeight.Medium)
+                        Text(favourite.roofDirection.fetchName())
+                    }
+                }
+                Spacer(Modifier.height(40.dp))
+                Text(
+                    text = "Naviger til dine resultater",
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center
+                )
+                HorizontalDivider(
+                    thickness = 2.dp,
+                    modifier = Modifier
+                        .fillMaxWidth(0.8f)
+                        .padding(vertical = 8.dp)
+                )
+                SplitButton(
+                    listOf(
+                        Triple("", {
+                            Icon(
+                                painterResource(R.drawable.results),
+                                "Produksjon",
+                                modifier = Modifier.height(45.dp)
+                            )
+                        }, {
+                            viewModel.onChosenFavorite(favourite)
+                            navController.navigate(
+                                ProductionScreen
+                            )
+                        }), Triple("", {
+                            Icon(
+                                painterResource(R.drawable.finance),
+                                "Finans",
+                                modifier = Modifier.height(45.dp)
+                            )
+                        }, {
+                            viewModel.onChosenFavorite(favourite)
+                            navController.navigate(FinanceScreen)
+                        }), Triple("", {
+                            Icon(
+                                painterResource(R.drawable.weather),
+                                "Vær",
+                                modifier = Modifier.height(45.dp)
+                            )
+                        }, {
+                            viewModel.onChosenFavorite(favourite)
+                            navController.navigate(WeatherScreen)
+                        })
+                    ), -1
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.End,
+
+
+                ) {
+                TextButton(onClick = { onEdit() }) {
+                    Text(
+                        "Rediger Kallenavn",
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                TextButton(onClick = { onRemove() }) {
+                    Text(
+                        "Slett favoritt",
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }
     }
-}
-// Preview function showing a few demo favorites
-@Preview(showBackground = true)
-@Composable
-fun FavoriteScreenPreview() {
 }

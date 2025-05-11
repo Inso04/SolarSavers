@@ -18,17 +18,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ProductionCard (header: String, data: String, footer: String?){
+fun ProductionCard(header: String, data: String, footer: String?) {
     Card(
         modifier = Modifier
             .aspectRatio(1f)
             .padding(8.dp),
         elevation = CardDefaults.cardElevation(5.dp)
-    ){
-        Box(modifier = Modifier
-            .fillMaxSize(),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize(),
             contentAlignment = Alignment.Center
-        ){
+        ) {
             Column(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -36,7 +37,8 @@ fun ProductionCard (header: String, data: String, footer: String?){
                 Text(
                     text = header,
                     style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(4.dp)
                 )
                 Text(
                     text = data,

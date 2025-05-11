@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.finance
 
 import android.annotation.SuppressLint
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
@@ -28,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -63,13 +67,16 @@ fun FinanceScreen(
     val uiState by viewModel.financeUIState.collectAsState()
 
     val gapIncrement = 15
+    val isLandscape =
+        LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     if (uiState.showDialog) {
         Information(
             onDismiss = { viewModel.hideDialog() }, infocardList = InformationCardList(
                 informationList = listOf(
                     listOf(
-                        "Finans", R.drawable.finance,
+                        "Finans",
+                        R.drawable.finance,
                         "Denne skjermen tar for seg finans og estimert besparelse. SolarSaver regner ut estimert besparelse per mnd og Enovastøtte automatisk, men du må selv legge inn estimert forbruk for å se strømstøtte."
                     ), listOf(
                         "Hva er estimert besparelse?",
@@ -199,14 +206,45 @@ fun FinanceScreen(
                         modifier = Modifier.padding(bottom = gapIncrement.dp)
                     )
                 }
-                item {
-                    FinanceCard("Estimert besparelse per mnd", uiState.savingsPerMonth.roundToInt())
-                }
-                item {
-                    FinanceCard("Månedlig strømstøtte", uiState.governmentalSupport.roundToInt())
-                }
-                item {
-                    FinanceCard("Enovastøtte", uiState.enovaSupport)
+                if (isLandscape) {
+                    item {
+                        LazyRow {
+                            item {
+                                FinanceCard(
+                                    "Estimert besparelse per mnd",
+                                    uiState.savingsPerMonth.roundToInt(),
+                                    true
+                                )
+                            }
+                            item {
+                                FinanceCard(
+                                    "Månedlig strømstøtte",
+                                    uiState.governmentalSupport.roundToInt(),
+                                    true
+                                )
+                            }
+                            item {
+                                FinanceCard("Enovastøtte", uiState.enovaSupport, true)
+                            }
+                        }
+
+                    }
+                } else {
+                    item {
+                        FinanceCard(
+                            "Estimert besparelse per mnd",
+                            uiState.savingsPerMonth.roundToInt(),
+                            false
+                        )
+                    }
+                    item {
+                        FinanceCard(
+                            "Månedlig strømstøtte", uiState.governmentalSupport.roundToInt(), false
+                        )
+                    }
+                    item {
+                        FinanceCard("Enovastøtte", uiState.enovaSupport, false)
+                    }
                 }
             }
         }
@@ -214,33 +252,31 @@ fun FinanceScreen(
 }
 
 @Composable
-fun FinanceCard(description: String, amount: Int) {
+fun FinanceCard(description: String, amount: Int, isLandscape: Boolean) {
     Card(
-        modifier = Modifier
+        modifier = if (isLandscape) Modifier.padding(8.dp)
+        else Modifier
             .fillMaxWidth(0.8f)
             .padding(10.dp),
         elevation = CardDefaults.cardElevation(5.dp)
     ) {
         Column(
-            modifier = Modifier
+            modifier = if (isLandscape) Modifier.padding(vertical = 8.dp) else Modifier
                 .fillMaxWidth()
-                .padding(
-                    top = 15.dp, bottom = 15.dp
-                ), horizontalAlignment = Alignment.CenterHorizontally
+                .padding(vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = description,
                 textAlign = TextAlign.Center,
-                fontSize = TextUnit(20F, TextUnitType.Sp)
+                fontSize = 20.sp,
+                modifier = Modifier.padding(horizontal = 8.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = amount.toString(),
-                textAlign = TextAlign.Center,
-                fontSize = TextUnit(36F, TextUnitType.Sp)
+                text = amount.toString(), textAlign = TextAlign.Center, fontSize = 36.sp
             )
             Text(
-                text = "kr", textAlign = TextAlign.Center, fontSize = TextUnit(28F, TextUnitType.Sp)
+                text = "kr", textAlign = TextAlign.Center, fontSize = 28.sp
             )
         }
     }

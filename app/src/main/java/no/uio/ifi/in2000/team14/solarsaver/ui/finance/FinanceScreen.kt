@@ -273,7 +273,9 @@ fun FinanceCard(description: String, amount: Int, isLandscape: Boolean) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = amount.toString(), textAlign = TextAlign.Center, fontSize = 36.sp
+                text = if (amount >= 0) amount.toString() else "-",
+                textAlign = TextAlign.Center,
+                fontSize = 36.sp
             )
             Text(
                 text = "kr", textAlign = TextAlign.Center, fontSize = 28.sp

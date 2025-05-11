@@ -149,7 +149,9 @@ class FinanceViewModel : ViewModel() {
             (findTotalPrice() / 24) - (findSupport() / findSupportCounter())
         val priceAfterSupport: Double = energyPriceAfterSupport * estimatedPowerConsumption
 
-        val economicSavings: Double = totalPrice - priceAfterSupport
+        var economicSavings: Double = totalPrice - priceAfterSupport
+
+        economicSavings = if (economicSavings <= 0) 0.01 else economicSavings
 
         _financeUIState.update { financeUIState ->
             financeUIState.copy(

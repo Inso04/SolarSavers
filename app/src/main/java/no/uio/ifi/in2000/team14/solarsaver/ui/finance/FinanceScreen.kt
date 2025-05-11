@@ -22,6 +22,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -81,7 +84,7 @@ fun FinanceScreen(
         }
     }
 
-    val gapIncrement = 10
+    val gapIncrement = 15
 
     if (showDialog) {
         Information(
@@ -96,7 +99,7 @@ fun FinanceScreen(
                     listOf(
                         "Hva er estimert besparelse?",
                         null,
-                        "Estimert besparlse tar den estimerte produksjonen og ganger dette med dagens strømpris. Merk at det antas at alt av egenprodusert strøm brukes opp for at dette tallet skal være realistisk. Besparelse kan også variere fra dag til dag, ettersom det baseres på dagens strømpris."
+                        "Estimert besparlse tar den estimerte produksjonen av solcellenes kWh, og ganger dette med dagens strømpris. Merk at det antas at alt av egenprodusert strøm brukes opp for at dette tallet skal være realistisk. Besparelse kan også variere fra dag til dag, ettersom det baseres på dagens strømpris."
                     ),
                     listOf(
                         "Hva er strømstøtte?",
@@ -219,6 +222,7 @@ fun FinanceScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
+                    Spacer(modifier = Modifier.height(15.dp))
                     OutlinedTextField(
                         value = power,
                         onValueChange = { if (it.isDigitsOnly()) power = it },
@@ -229,7 +233,8 @@ fun FinanceScreen(
                     )
                     Card(
                         modifier = Modifier
-                            .fillMaxWidth(.9f),
+                            .fillMaxWidth(.9f)
+                            .padding(10.dp),
                         elevation = CardDefaults.cardElevation(5.dp)
                     ) {
                         Column(
@@ -241,103 +246,88 @@ fun FinanceScreen(
                                 ),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            Spacer(modifier = Modifier.height(20.dp))
                             Text(
-                                text = "Estimert besparelse per mnd",
+                                text = "Månedlig besparing fra solceller",
                                 textAlign = TextAlign.Center,
-                                //fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleLarge,
                                 fontSize = TextUnit(20F, TextUnitType.Sp)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = uiState.savingsPerMonth.roundToInt().toString(),
+                                text = uiState.savingsPerMonth.roundToInt().toString() + " kr",
+                                fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
-                                //fontWeight = FontWeight.Bold,
-                                fontSize = TextUnit(46F, TextUnitType.Sp)
+                                fontSize = TextUnit(36f, TextUnitType.Sp)
                             )
+                            Spacer(modifier = Modifier.height(20.dp))
+                        }
+                    }
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth(.9f)
+                            .padding(10.dp),
+                        elevation = CardDefaults.cardElevation(5.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    top = 15.dp,
+                                    bottom = 15.dp
+                                ),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Spacer(modifier = Modifier.height(20.dp))
                             Text(
-                                text = "kr",
+                                text = "Månedlig strømstøtte",
                                 textAlign = TextAlign.Center,
-                                //fontWeight = FontWeight.Bold,
-                                fontSize = TextUnit(32F, TextUnitType.Sp)
+                                style = MaterialTheme.typography.titleLarge,
+                                fontSize = TextUnit(20F, TextUnitType.Sp)
                             )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = (uiState.governmentalSupport.roundToInt()).toString() + " kr",
+                                textAlign = TextAlign.Center,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = TextUnit(36F, TextUnitType.Sp)
+                            )
+                            Spacer(modifier = Modifier.height(20.dp))
                         }
                     }
-                    Row(modifier = Modifier.fillMaxWidth(.9f)) {
-                        Card(
-                            modifier = Modifier.padding(
-                                top = gapIncrement.dp,
-                                end = gapIncrement.dp
-                            ),
-                            elevation = CardDefaults.cardElevation(5.dp)
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth(.9f)
+                            .padding(10.dp),
+                        elevation = CardDefaults.cardElevation(5.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    top = 15.dp,
+                                    bottom = 15.dp
+                                ),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth(.5f)
-                                    .padding(
-                                        top = 15.dp,
-                                        bottom = 15.dp
-                                    ),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = "Strømstøtte",
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(20F, TextUnitType.Sp)
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = (uiState.governmentalSupport.roundToInt()).toString(),
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(36F, TextUnitType.Sp)
-                                )
-                                Text(
-                                    text = "kr",
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(28F, TextUnitType.Sp)
-                                )
-                            }
-                        }
-                        Card(
-                            modifier = Modifier.padding(
-                                top = gapIncrement.dp,
-                                bottom = gapIncrement.dp
-                            ),
-                            elevation = CardDefaults.cardElevation(5.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(
-                                        top = 15.dp,
-                                        bottom = 15.dp
-                                    ),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = "Enovastøtte",
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(20F, TextUnitType.Sp)
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = uiState.enovaSupport.toString(),
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(36F, TextUnitType.Sp)
-                                )
-                                Text(
-                                    text = "kr",
-                                    textAlign = TextAlign.Center,
-                                    //fontWeight = FontWeight.Bold,
-                                    fontSize = TextUnit(28F, TextUnitType.Sp)
-                                )
-                            }
+                            Spacer(modifier = Modifier.height(20.dp))
+                            Text(
+                                text = "Enovastøtte",
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontSize = TextUnit(20F, TextUnitType.Sp)
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = uiState.enovaSupport.toString() + " kr",
+                                textAlign = TextAlign.Center,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = TextUnit(36F, TextUnitType.Sp)
+                            )
+                            Spacer(modifier = Modifier.height(20.dp))
                         }
                     }
+                    Spacer(modifier = Modifier.height(15.dp))
                     Button(
                         onClick = {
                             viewModel.calculateGovernmentalSupport(
@@ -346,7 +336,7 @@ fun FinanceScreen(
                         },
                         enabled = isButtonEnabled,
                         colors = ButtonColors(
-                            containerColor = buttonColor, // uses buttonColor
+                            containerColor = buttonColor,
                             contentColor = Color.White,
                             disabledContainerColor = Color.Gray,
                             disabledContentColor = Color.White
@@ -355,7 +345,7 @@ fun FinanceScreen(
                             .fillMaxWidth()
                             .padding(start = 50.dp, end = 50.dp)
                     ) {
-                        Text(text = "Beregn estimert energi")
+                        Text(text = "Beregn estimert strømstøtte")
                     }
                 }
             }

@@ -425,42 +425,33 @@ direction LR
     }
 
     %% DataLayer - Model (data classes)
-    class AddressInfo {
-        +lat: Double
-        +lon: Double
-    }
     class AddressOutput {
         +addresses: List<AddressMeta>
     }
+
     class AddressMeta {
         +representation: AddressInfo
     }
-    class MonthlyRadiation {
-        +year: Int
-        +month: Int
-        +radiation: Double
+
+    class AddressInfo {
+        +lat: Double,
+        +lon: Double
     }
-    class RadiationOutputs {
-        +outputs: Outputs
+
+    class CoordinateOutput {
+        +addresses: List<CoordinateInfo>
     }
-    class Outputs {
-        +monthly: List<MonthlyRadiation>
+
+    class CoordinateInfo {
+        +addressText: String
     }
-    class LocationInfo {
-        +id: String
+
+    class RegionOutput {
+        +addresses: List<RegionInfo>
     }
-    class MetaDataLocation {
-        +data: List<LocationInfo>
-    }
-    class ObservationInfo {
-        +elementId: String
-        +value: Double
-    }
-    class OutputObservation {
-        +data: List<ObservationMetaData>
-    }
-    class ObservationMetaData {
-        +observations: List<ObservationInfo>
+
+    class RegionInfo {
+        +municipality: String
     }
 
     %% Enums and Interfaces

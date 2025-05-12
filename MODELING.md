@@ -462,6 +462,16 @@ direction LR
         +degrees: String,
         +direction: String,
     }
+    class FinanceInfo {
+        +NOK_per_kWh: Double,
+        +EUR_per_kWh: Double,
+        +EXR: Double,
+        +time_start: String,
+        +time_end: String
+    }
+    class FinanceInfoList {
+        +financeInfoList: List<FinanceInfo>
+    }
 
     %% Enums and Interfaces
     class Direction {

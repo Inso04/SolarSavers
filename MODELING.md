@@ -453,6 +453,15 @@ direction LR
     class RegionInfo {
         +municipality: String
     }
+    class Favourite {
+        +nickname: String,
+        +address: String,
+        +lat: Double,
+        +lon: Double,
+        +area: String,
+        +degrees: String,
+        +direction: String,
+    }
 
     %% Enums and Interfaces
     class Direction {

@@ -75,7 +75,7 @@ class GeoNorgeDatasource {
                 throw IllegalArgumentException("Ingen region funnet")
             }
         } catch (e: Exception){
-            throw e
+            throw IllegalArgumentException("Ingen region funnet")
         }
     }
 }

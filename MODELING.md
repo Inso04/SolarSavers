@@ -368,8 +368,23 @@ direction LR
     %% Data Layer - Repositories
     class CoordinateRepository {
         -datasource: GeoNorgeDatasource
-        +convertAddressToCoordinates(address: String,): List<Double>
+        +convertAddressToCoordinates(address: String,): LatLng?
+        +convertCoordinatesToAddress(lat: Double, lon: Double): String?
+        +getRegionFromCoordinates(lat: Double, lon: Double): String?
     }
+    class FavouriteDao {
+        <<interface>>
+        +getAll(): List<Favourite>
+        +findByName(nickname: String): Favourite?
+        +insertAll(vararg favourites: Favourite)
+        +delete(favourite: Favourite)
+        +updateNickname(oldNickName: String, newNickName: String)
+    }
+    class FinanceRepository {
+            -_datasource: FinanceDataSource
+            +getFinanceDataForDate(year: Int, month: Int, day: Int, area: String): List<Double>
+            +getAverageFinanceDataForDate(year: Int, month: Int, day: Int, area: String): List<Double>
+        }
     class RadiationRepository {
         -datasource: RadiationDatasource
         +getRadiationData(latitude: Double, longitude: Double): List<Double>

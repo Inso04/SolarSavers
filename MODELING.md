@@ -424,7 +424,7 @@ direction LR
         +getObservations(ids: List<String>, timeframe: String): List<ObservationInfo>
     }
 
-    %% Model Layer - Data Classes
+    %% DataLayer - Model (data classes)
     class AddressInfo {
         +lat: Double
         +lon: Double
@@ -461,12 +461,6 @@ direction LR
     }
     class ObservationMetaData {
         +observations: List<ObservationInfo>
-    }
-
-    %% Utility Functions (as standalone)
-    class Calculations {
-        +calculatePowerProduction(radiation: Double, roofArea: Double, roofDegrees: Double, roofDirection: String): Double
-        +calculateNetRadiation(radiation: Double, temperature: Double, cloudiness: Double, snowLevel: Double): Double
     }
 
     %% Enums and Interfaces

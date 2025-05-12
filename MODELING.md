@@ -217,12 +217,15 @@ direction LR
         -_financeUIStateGetter: FinanceUIState
         -_dailyDataList: List<Double>
         +setUIState(lat: Double, lon: Double, kwh: Double)
-        -findDailyCost(year: Int, month: Int, day: Int)
+        +runCalculations()
+        -findDailyCost(year: Int, month: Int, day: Int, area: String)
         +calculateGovernmentalSupport()
         +calculateEnovaSupport()
-        +calculateEstimatedSavingsPerMonth(estimatedConsumption: Int)
-        +isLoading(): Boolean
+        +calculateEstimatedSavingsPerMonth()
         +resetUIState()
+        +setPower(power: String)
+        +showDialog()
+        +hideDialog()
     }
     class LocationScreenViewModel {
         -_coordinateRepository: CoordinateRepository
@@ -323,8 +326,13 @@ direction LR
         +enovaSupport: Int
         +lat: Double
         +lon: Double
+        +finished: Boolean
+        +power: String
+        +showDialog: Boolean
+        +snachBarMessage: String?
         +kWhPerMonth: Double
         +area: String
+        +internationalPointer: Boolean
     }
     class LocationUIState {
         +address: String

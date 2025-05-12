@@ -355,6 +355,15 @@ direction LR
         +numPanels: Int
         +perPanel: Int
     }
+    class WeatherUIState {
+        +cloud: Double
+        +temperature: Double
+        +snow: Double
+        +radiation: Double
+        +radiationSummer: Double
+        +radiationWinter: Double
+        +showDialog: Boolean
+    }
 
     %% Data Layer - Repositories
     class CoordinateRepository {

@@ -15,5 +15,6 @@ data class ProductionUIState (
     val affectDegree: AffectDegree = AffectDegree.GOOD,
     val numPanels: Int = 0,
     val perPanel: Int = 0,
+    val isOnline: Boolean = true
 
 )

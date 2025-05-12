@@ -25,4 +25,5 @@ data class DataUIState(
     val isFavourited: Boolean = false,
     val jobFinished: Boolean = false,
     val showNicknameDialog: Boolean = false,
+    val hasInternet: Boolean = true
 )

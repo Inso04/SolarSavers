@@ -22,11 +22,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,10 +47,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
@@ -54,6 +61,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 import kotlin.math.roundToInt
 
 @SuppressLint("DefaultLocale")
@@ -65,6 +73,25 @@ fun FinanceScreen(
     resultsViewModel: ResultsViewModel? = null
 ) {
     val uiState by viewModel.financeUIState.collectAsState()
+    val snackBarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit){
+        if (!isOnline(context)){
+            viewModel.setOnline(false)
+            viewModel.setSnackbarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
+        }
+    }
+
+    LaunchedEffect(uiState.snackBarMessage) {
+        uiState.snackBarMessage?.let {
+            scope.launch {
+                snackBarHostState.showSnackbar(it)
+                viewModel.setSnackbarMessage(null)
+            }
+        }
+    }
 
     val gapIncrement = 15
     val isLandscape =
@@ -130,7 +157,8 @@ fun FinanceScreen(
                     )
                 }
             })
-    }, bottomBar = {
+    }, snackbarHost = { CustomSnackbar(snackBarHostState) },
+        bottomBar = {
         CustomBottomAppBar(
             listOf(
                 Triple(
@@ -149,7 +177,7 @@ fun FinanceScreen(
         )
     }) { innerPadding ->
 
-        if (!uiState.finished) {
+        if (!uiState.finished || !uiState.hasInternet) {
             LoadingScreen()
 
         } else if (uiState.internationalPointer) {

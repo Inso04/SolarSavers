@@ -37,7 +37,7 @@ class ProductionScreenViewModel : ViewModel() {
         calculatePerPanel(radiation)
     }
 
-    private fun setSnackBarMessage(msg: String?) {
+    fun setSnackBarMessage(msg: String?) {
         _productionUIState.update {
             it.copy(snackBarMessage = msg)
         }
@@ -92,6 +92,12 @@ class ProductionScreenViewModel : ViewModel() {
     fun hideDialog() {
         _productionUIState.update {
             it.copy(showDialog = false)
+        }
+    }
+
+    fun setOnline(value: Boolean){
+        _productionUIState.update {
+            it.copy(isOnline = value)
         }
     }
 

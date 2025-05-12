@@ -472,6 +472,17 @@ direction LR
     class FinanceInfoList {
         +financeInfoList: List<FinanceInfo>
     }
+    class RadiationOutputs {
+        +outputs: Outputs
+    }
+    class Outputs {
+        +monthly: List<MonthlyRadiation>
+    }
+    class MonthlyRadiation {
+        +year: Int,
+        +Month: Int,
+        +radiation: Double,
+    }
 
     %% Enums and Interfaces
     class Direction {

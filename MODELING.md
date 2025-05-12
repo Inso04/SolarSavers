@@ -401,7 +401,17 @@ direction LR
     class GeoNorgeDatasource {
         -ktorHttpClient: HttpClient
         +convertAddressIntoCoordinates(address: String): AddressInfo
+        +updateNickname(oldNickName: String, newNickName: String)
+        +fun getRegionFromCoordinates(lat: Double, lon: Double): RegionInfo
     }
+    class AppDatabase {
+            <<Abstract>>
+            +favouriteDao(): FavouriteDao*
+        }
+    class FinanceDataSource {
+            -ktorHttpClient: HttpClient
+            +getFinanceDataForDate(year: String, month: String, day: String, area: String): List<FinanceInfo>
+        }
     class RadiationDatasource {
         -ktorHttpClient: HttpClient
         +getRadiationForLocation(latitude: Double, longitude: Double): List<MonthlyRadiation>
@@ -468,7 +478,7 @@ direction LR
         +fetchName(): String
     }
     class Name {
-        <<interface>>
+        <<Interface>>
         +fetchName(): String
     }
 

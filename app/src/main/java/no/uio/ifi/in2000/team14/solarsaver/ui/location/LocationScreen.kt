@@ -65,6 +65,7 @@ import org.ramani.compose.MapProperties
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
 
+// Composable for the Map / LocationScreen where users can choose their location
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocationScreen(navController: NavController, viewModel: LocationScreenViewModel) {
@@ -78,6 +79,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    // Display snackbar-message
     LaunchedEffect(state.snackBarMessage) {
         state.snackBarMessage?.let {
             coroutineScope.launch {
@@ -87,6 +89,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
         }
     }
 
+    // Check for internet-connection
     LaunchedEffect(Unit) {
         if (!isOnline(context)) {
             viewModel.setOnline(false)
@@ -187,6 +190,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
     }
 }
 
+// Composable for the actual map, using MapLibre
 @Composable
 fun LocationScreenMap(
     state: LocationUIState,

@@ -8,6 +8,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 
+// Button used in the MapLibre-composables.
 @Composable
 fun MapIconButton(
     onClick: () -> Unit, content: @Composable () -> Unit,

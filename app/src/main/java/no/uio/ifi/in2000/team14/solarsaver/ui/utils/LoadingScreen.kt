@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
+// Loading-screen composable presented to the user while the data is being processed in the result-screens
 @Composable
 fun LoadingScreen() {
     Box(

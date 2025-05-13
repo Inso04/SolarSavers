@@ -64,6 +64,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 import kotlin.math.roundToInt
 
+// Composable for the finance-screen within the result-screens
 @SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,6 +78,7 @@ fun FinanceScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    // Check internet-connection
     LaunchedEffect(Unit){
         if (!isOnline(context)){
             viewModel.setOnline(false)
@@ -84,6 +86,7 @@ fun FinanceScreen(
         }
     }
 
+    // Display snackbar-message
     LaunchedEffect(uiState.snackBarMessage) {
         uiState.snackBarMessage?.let {
             scope.launch {
@@ -94,6 +97,7 @@ fun FinanceScreen(
     }
 
     val gapIncrement = 15
+    // Screen-size-value
     val isLandscape =
         LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 

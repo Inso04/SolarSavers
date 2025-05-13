@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+// Dropdownmenu used in Datascreen, to display directions to choose from
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DropDownMenu(nameList: List<Name>, chosenOption: Name, onOptionChange: (Name) -> Unit, expanded: Boolean, setExpanded: (Boolean)-> Unit, label: String) {

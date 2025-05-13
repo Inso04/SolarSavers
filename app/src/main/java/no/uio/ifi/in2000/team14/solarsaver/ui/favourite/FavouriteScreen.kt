@@ -72,6 +72,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.SplitButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 
+// Composable for the favorites-screen
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FavouriteScreen(
@@ -89,13 +90,15 @@ fun FavouriteScreen(
         viewModel.updateFavourites()
     }
 
+    // Check internet-connection
     LaunchedEffect(Unit) {
-        if (!isOnline(context)) {
+        if (!isOnline(context)){
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
     }
 
+    // Display snackbar
     LaunchedEffect(uiState.snackbarMessage) {
         uiState.snackbarMessage?.let {
             scope.launch {
@@ -258,6 +261,7 @@ fun FavouriteScreen(
             text = { Text("Er du sikker på at du vil slette denne favoritten?") })
     }
 
+    // Delete-dialog
     uiState.itemToEdit?.let { fav ->
         AlertDialog(
             onDismissRequest = { viewModel.setFavouriteToEdit(null) },
@@ -305,6 +309,7 @@ fun FavouriteScreen(
     }
 }
 
+// Cards for each of the favorites displayed
 @Composable
 fun FavouriteCard(
     viewModel: FavouriteScreenViewModel,
@@ -313,6 +318,7 @@ fun FavouriteCard(
     onEdit: () -> Unit,
     navController: NavController,
 ) {
+    // RememberSavable to save during config-changes
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     Card(

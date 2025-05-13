@@ -12,6 +12,7 @@ class FinanceRepository {
         day: Int,
         area: String = "NO1"
     ): List<Double> {
+
         // Inputs under 10 will be be formated as 01 - 09, number 10 will skip that and just become string
         val formattedMonth: String = "%02d".format(month)
         val formattedDay: String = "%02d".format(day)
@@ -30,21 +31,5 @@ class FinanceRepository {
         }
 
         return financeList
-    }
-
-    suspend fun getAverageFinanceDataForDate(
-        year: Int,
-        month: Int,
-        day: Int,
-        area: String = "NO1"
-    ): Double {
-        val financeDayResults: List<Double> = getFinanceDataForDate(year, month, day, area)
-
-        var average = 0.0
-        financeDayResults.forEach { hour ->
-            average += hour
-        }
-
-        return average / financeDayResults.size
     }
 }

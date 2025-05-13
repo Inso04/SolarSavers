@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
+// The outer informative card which are presented when the info-icon is clicked on every screen
+// Consists of one or more informationcards in a list.
 @Composable
 fun Information(onDismiss: () -> Unit, infocardList: InformationCardList = InformationCardList()) {
     var index: Int by remember { mutableIntStateOf(value = 0) }

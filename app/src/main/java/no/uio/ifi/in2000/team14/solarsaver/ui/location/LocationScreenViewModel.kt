@@ -22,6 +22,9 @@ class LocationScreenViewModel : ViewModel() {
         _locationUIState.update { it.copy(address = newString) }
     }
 
+    // Checks if the users address-input is on correct format, and if the address
+    // Exists, using the GeoNorge-datasource through coordinate-repository. If failed, show snackbar,
+    // else call onCoordinateChange()
     fun onAddressCommitted() {
 
         if (isValidAddress(_locationUIState.value.address)) {
@@ -45,6 +48,7 @@ class LocationScreenViewModel : ViewModel() {
         }
     }
 
+    // Shows the provided address on the map
     fun onCoordinateChange(coordinate: LatLng) {
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -83,6 +87,7 @@ class LocationScreenViewModel : ViewModel() {
         setCameraPosition(zoom = _locationUIState.value.cameraPosition.zoom!! * 0.95)
     }
 
+    // Sets the camera of the map
     private fun setCameraPosition(target: LatLng? = null, zoom: Double? = null) {
         _locationUIState.update {
             val oldTarget = it.cameraPosition.target
@@ -96,6 +101,7 @@ class LocationScreenViewModel : ViewModel() {
         }
     }
 
+    // Uses a regex to check if the address provided from the user is in the correct format
     private fun isValidAddress(address: String): Boolean {
         val regex = Regex("^[\\p{L}\\p{M} \\-.']+\\s\\d+[a-zA-Z]?$")
         return regex.matches(address.trim())

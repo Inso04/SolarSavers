@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
+// Function to calculate the kWh-production based on radiation, temperature, area, degrees and direction.
 fun calculatePowerProduction(
     radiation: Double,
     temperature: Double,
@@ -8,6 +9,7 @@ fun calculatePowerProduction(
     roofDirection: String
 ): Double {
 
+    // Optimal-values based on sources within the project-websites
     val optimalTempMin = -10.0
     val optimalTempMax = 25.0
     val temperatureAdjustment = when {

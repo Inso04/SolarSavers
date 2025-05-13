@@ -57,7 +57,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 
-
+// Composable for weather-screen within the result-screens
 @SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,13 +75,14 @@ fun WeatherScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    // Check internet-connection
     LaunchedEffect(Unit){
         if (!isOnline(context)){
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
     }
-
+    // Display snackbarMessage
     LaunchedEffect(state.snackBarMessage) {
         state.snackBarMessage?.let {
             scope.launch {
@@ -90,7 +91,6 @@ fun WeatherScreen(
             }
         }
     }
-
 
     if (state.showDialog) {
         Information(

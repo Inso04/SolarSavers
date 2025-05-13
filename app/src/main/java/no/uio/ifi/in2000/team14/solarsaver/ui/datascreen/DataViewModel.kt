@@ -27,6 +27,7 @@ import org.maplibre.android.geometry.LatLng
 import java.text.SimpleDateFormat
 import java.util.Calendar
 
+// Viewmodel for datascreen
 class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewModel() {
     private val _weatherRepository: WeatherRepository = WeatherRepository()
     private val _radiationRepository: RadiationRepository = RadiationRepository()
@@ -37,12 +38,15 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
     private val _dataUIState = MutableStateFlow(DataUIState())
     val dataUIState = _dataUIState.asStateFlow()
 
+    // Sets the position from the map as the current coordinate, and starts the process of data-retrieval from the api's
     fun setPosition(latitude: Double, longitude: Double) {
         _dataUIState.update { it.copy(latitude = latitude, longitude = longitude) }
 
         calculateSolarPower()
     }
 
+    // Used from favorite-screen before navigation to results.
+    // Since these values are stored in the DB, we can reuse these instead of needing manual inputs
     fun updateStatesFromFavorites(
         area: String,
         degrees: String,
@@ -57,10 +61,14 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
+    // Waits for the data-retrieval process to finish, before starting calculations.
+    // This will be called once the user has provided area, degrees and direction-inputs and clicked the "calculate" button.
     fun onButtonClick() {
         viewModelScope.launch(Dispatchers.IO) {
             clearSnackBarMessage()
+            // Waits for current job to be finished before continuing
             solarPowerJob!!.join()
+            // Local calculations from the collected data
             val expectedPower: Double = calculatePowerProduction(
                 _dataUIState.value.incomingSolarEnergy,
                 _dataUIState.value.temperature,
@@ -75,6 +83,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
                 )
             }
 
+            // Sets the states for all the result-screens
             resViewModel.setAllUIStatesAndCallFunctions(
                 lat = _dataUIState.value.latitude,
                 lon = _dataUIState.value.longitude,
@@ -91,6 +100,8 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
                 it.copy(jobFinished = true)
             }
 
+            // Inserts the location-data into favorites if favorited and if nickname does not already exist
+            // Used as a double-check in case the favorites wasn't added during OnChangedNickname
             if (_dataUIState.value.isFavourited) {
                 if (favouriteDao.findByName(_dataUIState.value.nickname) == null) {
                     favouriteDao.insertAll(
@@ -106,7 +117,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
                     )
                 }
             }
-
+            // Resets dataUIState, ensuring that the screen is fresh if navigated back to through home-button or back-navigation
             resetUIState()
         }
     }
@@ -117,7 +128,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
-
+    // Main function, which utilizes the Weather- and Radiation repositories to retrieve data from Frost and PVGIS
     private fun calculateSolarPower() {
         solarPowerJob = viewModelScope.launch(Dispatchers.IO) {
             val radiationList: List<Double> = try {
@@ -153,6 +164,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
             val cloudiness: Double = weatherList[1]
             val snowLevel: Double = weatherList[2]
 
+            // Calculates net-radiation-values based on the weather-variables
             val incomingEnergy = calculateNetRadiation(
                 radiationList[0], cloudiness, snowLevel
             )
@@ -168,6 +180,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
+    // Used to retrieve a 1-year time period based on current date
     @SuppressLint("SimpleDateFormat")
     private fun getOneYearTimeFrame(): String {
 
@@ -193,6 +206,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
+    // Used to check if the favorite already exists - if yes, show snackbar, if not, add to favorites and proceed
     suspend fun onChangedNickname(): Boolean {
         val exists = withContext(Dispatchers.IO) {
             favouriteDao.findByName(_dataUIState.value.nickname)

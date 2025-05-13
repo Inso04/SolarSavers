@@ -178,6 +178,15 @@ fun FavoriteScreen(
                     modifier = Modifier.padding(16.dp),
                     textAlign = TextAlign.Center
                 )
+                Button(
+                    onClick = { navController.navigate(LocationScreen(true)) },
+                    modifier = Modifier
+                        .padding(vertical = 8.dp)
+                        .fillMaxWidth(0.9f)
+                        .height(48.dp),
+                ) {
+                    Text("+ Legg til favoritter")
+                }
             } else {
                 // Show list of stored favorites and button
                 LazyColumn(

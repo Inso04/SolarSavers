@@ -73,6 +73,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 import kotlin.reflect.jvm.internal.impl.descriptors.Visibilities.Local
 
+// Composable for the datascreen, shown after a location on the map is chosen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
@@ -100,6 +101,7 @@ fun DataScreen(
         }
     }
 
+    // Checks if the device has internet-connection and shows snackbar if not
     LaunchedEffect(Unit){
         if (!isOnline(context)){
             viewModel.setOnline(false)
@@ -118,6 +120,7 @@ fun DataScreen(
         }
     }
 
+    // Dialog for creating nickname for the favorite
     if (uiState.showNicknameDialog) {
         AlertDialog(
             onDismissRequest = { viewModel.updateNicknameDialog() },
@@ -135,6 +138,7 @@ fun DataScreen(
                 }
             },
 
+            // If the new nickname is unique, add favorite and navigate
             confirmButton = {
                 Button(
                     modifier = Modifier.height(48.dp), onClick = {
@@ -188,7 +192,6 @@ fun DataScreen(
             )
         )
     }
-
 
     Scaffold(
         topBar = {
@@ -251,6 +254,7 @@ fun DataScreen(
             verticalArrangement = Arrangement.Center,
 
             ) {
+            // Display different UI's for different screen-sizes/configrations
             if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) DataScreenLandscape(
                 viewModel,
                 uiState,
@@ -273,6 +277,7 @@ fun DataScreen(
     }
 }
 
+// Smaller screens
 @Composable
 fun DataScreenPortrait(
     viewModel: DataViewModel,
@@ -398,7 +403,7 @@ fun DataScreenPortrait(
     }
 }
 
-
+// Larger screens
 @Composable
 fun DataScreenLandscape(
     viewModel: DataViewModel,

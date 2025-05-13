@@ -33,6 +33,7 @@ class FavoriteScreenViewModel(
         _uiState.update { it.copy(itemToDelete = favorite) }
     }
 
+    // Updates the UI to show all favorites from database
     fun updateFavorites() {
         viewModelScope.launch(Dispatchers.IO) {
             val favs = favouriteDao.getAll().map { fav ->
@@ -58,6 +59,8 @@ class FavoriteScreenViewModel(
         }
     }
 
+    // On navigation to result-screens, set states in dataUIState, and call onButtonClick()
+    // Reuses the datascreen-functions for retrieving data from the api's, which further updates ui-states in result-screens.
     fun onChosenFavorite(fav: Favorite){
         viewModelScope.launch(Dispatchers.IO){
             dataViewModel.updateStatesFromFavorites(
@@ -74,7 +77,7 @@ class FavoriteScreenViewModel(
         _uiState.update { it.copy(showEditDialog = value)}
     }
 
-    // Updates label input
+    // Updates nicknames on favorites in database
     fun onChangedLabel(oldLabel: String, newLabel: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val fav = favouriteDao.findByName(oldLabel)
@@ -97,7 +100,7 @@ class FavoriteScreenViewModel(
         }
     }
 
-    // Deletes a favorite by ID
+    // Deletes a favorite
     fun onDeleteFavorite(fav: Favorite) {
         viewModelScope.launch(Dispatchers.IO){
             favouriteDao.delete(

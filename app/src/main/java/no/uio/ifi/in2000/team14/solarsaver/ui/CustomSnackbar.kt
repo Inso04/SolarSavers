@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+// Snackbar-composable used to display information to the user in all of the screens
 @Composable
 fun CustomSnackbar(
     snackbarHostState: SnackbarHostState,

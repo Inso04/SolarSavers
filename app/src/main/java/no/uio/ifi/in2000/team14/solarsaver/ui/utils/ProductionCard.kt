@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+// Composable used in productionscreen
 @Composable
 fun ProductionCard(header: String, data: String, footer: String?) {
     Card(

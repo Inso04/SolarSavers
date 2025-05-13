@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 import org.maplibre.android.geometry.LatLng
 
-
+// The table used in the Room-database. Includes the column for the information that is being stored.
 @Entity
 data class Favourite(
     @PrimaryKey val nickname: String,

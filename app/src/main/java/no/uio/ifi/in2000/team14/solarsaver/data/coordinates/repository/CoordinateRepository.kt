@@ -34,8 +34,7 @@ open class CoordinateRepository {
 
     suspend fun getRegionFromCoordinates(lat: Double, lon: Double): String?{
 
-        // Ranges for which region the coordinate belongs to
-
+        // Ranges for which region the coordinate belongs to (manually written)
         val regions = listOf(
             Pair(0..1299, 3000..3999),   // Oslo / Øst-Norge
             Pair(4000..4999, 0..0),      // Kristiansand / Sør-Norge
@@ -44,6 +43,7 @@ open class CoordinateRepository {
             Pair(4600..4699, 4600..4699)  // Bergen / Vest-Norge
         )
 
+        // The different regions used in HvaKosterStrommen
         val regionValue = listOf(
             "NO1", "NO2", "NO3", "NO4", "NO5"
         )
@@ -56,6 +56,7 @@ open class CoordinateRepository {
 
         var indexFound = 0
 
+        // Check what region the response outputs, if none it defaults to 0 ("NO1")
         regions.forEachIndexed { count, pair ->
             if (result.toInt() in pair.first || result.toInt() in pair.second){
                 indexFound = count

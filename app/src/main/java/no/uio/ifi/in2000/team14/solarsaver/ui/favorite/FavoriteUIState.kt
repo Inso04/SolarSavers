@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.favorite
 
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 
+// Data class to represent the actual favorite-objects used in the screens
 data class Favorite(
     val label: String,
     val lat: Double,
@@ -13,6 +14,7 @@ data class Favorite(
     val roofDirection: Name
 )
 
+// UIState
 data class FavoriteUIState (
     val favorites: List<Favorite> = emptyList(),
     val labelInput: String = "",

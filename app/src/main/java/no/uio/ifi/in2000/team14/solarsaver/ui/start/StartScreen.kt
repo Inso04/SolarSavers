@@ -39,6 +39,7 @@ import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 
+// Composable for the start-screen, shown on app-startup
 @Composable
 fun StartScreen(
     navController: NavController

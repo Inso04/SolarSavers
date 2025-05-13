@@ -69,28 +69,31 @@ data class DataScreen(val lat: Double, val lon: Double, val address: String, val
 @Composable
 fun MainApp(context: Context) {
 
+    // Initializes the favourite-database
     val db = Room.databaseBuilder(
         context,
         AppDatabase::class.java, "FavouriteDatabase"
     ).build()
 
+    // For navigation
     val navController = rememberNavController()
 
-
+    // Initialize all viewmodels without dependencies as viewModel() to ensure correct lifecycle-handling
     val locationViewModel: LocationScreenViewModel = viewModel()
     val productionScreenViewModel: ProductionScreenViewModel = viewModel()
     val weatherViewModel: WeatherViewModel = viewModel()
     val financeViewModel: FinanceViewModel = viewModel()
 
+    // Use viewmodel-factories for viewmodels with dependencies/parameters
     val resultViewModel: ResultsViewModel = viewModel(factory = ResultsViewModelFactory(weatherViewModel, financeViewModel, productionScreenViewModel))
     val dataViewModel: DataViewModel = viewModel(factory = DataViewModelFactory(db, resultViewModel))
     val favoriteScreenViewModel: FavoriteScreenViewModel = viewModel(factory = FavoriteScreenViewModelFactory(db, dataViewModel))
-
 
     NavHost(navController = navController, startDestination = StartScreen)
     {
         composable<StartScreen> { StartScreen(navController = navController) }
 
+        // Ensures that the favorite-icon is active if navigated to from favorites using "add favorite"
         composable<LocationScreen> { backStackEntry ->
             val locationScreen: LocationScreen = backStackEntry.toRoute()
             locationViewModel.setFav(locationScreen.fav)
@@ -101,6 +104,8 @@ fun MainApp(context: Context) {
         composable<WeatherScreen> { WeatherScreen(navController, weatherViewModel, resultViewModel)}
         composable<FavoriteScreen> { FavoriteScreen(navController, favoriteScreenViewModel)}
 
+        // Navigates to the datascreen with the coordinate-info from locationScreen
+        // Also sets the position, address and favorite-icon (false or true)
         composable<DataScreen> { backStackEntry ->
             val dataScreen: DataScreen = backStackEntry.toRoute()
             Log.i(
@@ -114,6 +119,20 @@ fun MainApp(context: Context) {
         }
     }
 }
+
+/**
+   Factories for the viewmodels that has dependencies/depend on each other. This was needed because
+   When we were working on the app's ability to survive and save states during configuration-changes,
+   We noticed that the viewmodels werent properly initialized to the standard ViewModel(). When we then converted these
+   Into the standard viewmodel-object, we couldn't pass parameters to the ones that had dependencies. Therefore
+   We had two options: Hilt DI or ViewModel-factories.
+
+   This is most likely not the optimal way to solve this problem, however once the configuration-issue was discovered,
+   Hilt-dependency-injection was already too late to implement - it would have resulted in too many changes in the overall structure.
+
+   The code for these factories is not entirely self-written.
+   External sources (documentation, stackoverflow, chatgpt) were used to help with the logic/syntax behind the code below.
+*/
 
 @Suppress("UNCHECKED_CAST")
 class ResultsViewModelFactory(

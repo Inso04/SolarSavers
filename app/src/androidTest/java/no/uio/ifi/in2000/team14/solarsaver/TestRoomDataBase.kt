@@ -14,12 +14,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.IOException
 
+// Instrumental test for the database
 @RunWith(AndroidJUnit4::class)
 class FavouriteDaoTest {
 
     private lateinit var db: AppDatabase
     private lateinit var favouriteDao: FavouriteDao
 
+    // First we build a mock-database
     @Before
     fun setUp() {
         db = Room.inMemoryDatabaseBuilder(
@@ -29,12 +31,14 @@ class FavouriteDaoTest {
         favouriteDao = db.favouriteDao()
     }
 
+    // And shut it down after the test is finished
     @After
     @Throws(IOException::class)
     fun tearDown() {
         db.close()
     }
 
+    // Tests insert() and get()
     @Test
     fun test_Insert_And_Get_Favourite() = runTest {
         val favourite = Favourite(
@@ -53,6 +57,7 @@ class FavouriteDaoTest {
         assertEquals(favourite, favourites[0])
     }
 
+    // Tests findByName()
     @Test
     fun test_FindByName() = runTest {
         val favourite = Favourite(
@@ -70,6 +75,7 @@ class FavouriteDaoTest {
         assertEquals(favourite, foundFavourite)
     }
 
+    // Tests delete()
     @Test
     fun test_DeleteFavourite() = runTest {
         val favourite = Favourite(

@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 
+// The interface which the FavouriteDao utilizes to query the database for information/changes
 @Dao
 interface FavouriteDao {
     @Query("SELECT * FROM favourite")

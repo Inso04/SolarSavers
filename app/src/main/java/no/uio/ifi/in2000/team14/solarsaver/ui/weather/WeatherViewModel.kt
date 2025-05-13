@@ -40,6 +40,8 @@ class WeatherViewModel: ViewModel() {
         }
     }
 
+    // Values produced be these calculations are based on information read within the project-related webpages
+    // Also partly based on values that matches real-life example-data.
     fun calculateSnowLevel(): String{
         val snow = _weatherUIState.value.snow
         return if (snow < 1) "Lav" else if (snow > 2) "Høy" else "Middels"

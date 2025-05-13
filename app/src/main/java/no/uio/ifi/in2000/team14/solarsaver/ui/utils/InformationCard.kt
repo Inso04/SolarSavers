@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team14.solarsaver.R
 
+// A single "page" of information shown on the InfoCards
 @Composable
 fun InformationCard(
     modifier: Modifier = Modifier,

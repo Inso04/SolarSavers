@@ -10,6 +10,7 @@ class WeatherViewModelTest {
 
     private lateinit var weatherViewModel: WeatherViewModel
 
+    // Setup mock-viewmodel
     @BeforeEach
     fun setup() {
         weatherViewModel = WeatherViewModel()

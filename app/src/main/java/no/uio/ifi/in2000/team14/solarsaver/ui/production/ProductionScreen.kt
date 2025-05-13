@@ -59,6 +59,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 import kotlin.math.roundToInt
 
+// Composable for the production screen within the result-screens
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductionScreen(
@@ -72,6 +73,7 @@ fun ProductionScreen(
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    // Check internet-connection
     LaunchedEffect(Unit){
         if (!isOnline(context)){
             viewModel.setOnline(false)
@@ -178,6 +180,7 @@ fun ProductionScreen(
     }
 }
 
+// For larger devices/screens
 @Composable
 fun ProductionScreenLandscape(
     viewModel: ProductionScreenViewModel, uiState: ProductionUIState, innerPadding: PaddingValues
@@ -230,7 +233,7 @@ fun ProductionScreenLandscape(
     }
 }
 
-
+// For smaller devices/screens
 @Composable
 fun ProductionScreenPortrait(
     viewModel: ProductionScreenViewModel, uiState: ProductionUIState, innerPadding: PaddingValues

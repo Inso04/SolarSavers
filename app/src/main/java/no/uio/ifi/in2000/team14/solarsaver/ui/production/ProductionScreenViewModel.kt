@@ -15,6 +15,7 @@ class ProductionScreenViewModel : ViewModel() {
     private val _productionUIState = MutableStateFlow(ProductionUIState())
     val productionUIState = _productionUIState.asStateFlow()
 
+    // Sets all states, and starts the local calculations
     fun setUIState(
         lat: Double,
         lon: Double,

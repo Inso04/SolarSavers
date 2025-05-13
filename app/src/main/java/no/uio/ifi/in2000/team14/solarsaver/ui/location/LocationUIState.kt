@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.location
 import org.maplibre.android.geometry.LatLng
 import org.ramani.compose.CameraPosition
 
+// UI-states
 data class LocationUIState(
     val address: String = "",
     val coordinate: LatLng? = null,

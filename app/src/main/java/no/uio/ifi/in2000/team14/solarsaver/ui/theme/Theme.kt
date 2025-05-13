@@ -33,6 +33,7 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+// Theme for Solar Saver
 @Composable
 fun SolarSaverTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

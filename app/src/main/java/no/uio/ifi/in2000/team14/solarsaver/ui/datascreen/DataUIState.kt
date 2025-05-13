@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 
+// UI-state for the datascreen
 @Serializable
 data class DataUIState(
     val address: String = "",

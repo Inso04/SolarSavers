@@ -41,6 +41,8 @@ class FinanceViewModel : ViewModel() {
 
     }
 
+    // First retrieves region from CoordinateRepository through GeoNorgeDatasource,
+    // Then retrieves the electricity-costs from HvaKosterStrommen, followed by calculations
     @RequiresApi(Build.VERSION_CODES.O)
     fun runCalculations() {
         viewModelScope.launch {
@@ -81,6 +83,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Retrieves the HvaKosterStrommen-data
     private suspend fun findDailyCost(year: Int, month: Int, day: Int, area: String) {
         try {
 
@@ -106,6 +109,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Calculations for governmental support based on electricity-costs and power-consumption (from user)
     fun calculateGovernmentalSupport() {
         val estimatedPowerConsumption = try {
             _financeUIStateGetter.power.toInt()
@@ -165,6 +169,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Calculations for Enova-support (installation included)
     private fun calculateEnovaSupport() {
         val installationSupport = 7500
 
@@ -188,6 +193,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Calculates monthly savings based on power-production and electricity costs
     private fun calculateEstimatedSavingsPerMonth() {
         val solarkWhPerMonth: Int = _financeUIStateGetter.kWhPerMonth.toInt()
 
@@ -206,6 +212,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Resets all of the UI-states when navigating to home-screen
     fun resetUIState() {
         _financeUIState.update {
             it.copy(

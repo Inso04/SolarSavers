@@ -15,6 +15,7 @@ class ProductionScreenViewModelTest {
 
     private lateinit var viewModel: ProductionScreenViewModel
 
+    // Setup mock-viewmodel
     @BeforeEach
     fun setUp() {
         viewModel = ProductionScreenViewModel()

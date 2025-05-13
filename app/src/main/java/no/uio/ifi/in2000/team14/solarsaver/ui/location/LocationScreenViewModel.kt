@@ -99,7 +99,7 @@ class LocationScreenViewModel : ViewModel() {
         return regex.matches(address.trim())
     }
 
-    private fun setSnackBarMessage(msg: String?) {
+    fun setSnackBarMessage(msg: String?) {
         _locationUIState.update {
             it.copy(snackBarMessage = msg)
         }
@@ -120,6 +120,12 @@ class LocationScreenViewModel : ViewModel() {
     fun showDialog() {
         _locationUIState.update {
             it.copy(showDialog = true)
+        }
+    }
+
+    fun setOnline(value: Boolean) {
+        _locationUIState.update {
+            it.copy(hasInternet = value)
         }
     }
 

@@ -64,7 +64,6 @@ class FinanceViewModel : ViewModel() {
                 )
 
                 calculateEstimatedSavingsPerMonth()
-                //calculateGovernmentalSupport()
                 calculateEnovaSupport()
 
                 _financeUIState.update {
@@ -234,6 +233,18 @@ class FinanceViewModel : ViewModel() {
     fun showDialog() {
         _financeUIState.update {
             it.copy(showDialog = true)
+        }
+    }
+
+    fun setSnackbarMessage(msg: String?){
+        _financeUIState.update {
+            it.copy(snackBarMessage = msg)
+        }
+    }
+
+    fun setOnline(value: Boolean){
+        _financeUIState.update {
+            it.copy(hasInternet = value)
         }
     }
 

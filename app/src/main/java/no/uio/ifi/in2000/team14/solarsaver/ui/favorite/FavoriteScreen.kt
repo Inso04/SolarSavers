@@ -69,6 +69,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.SplitButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -79,11 +80,28 @@ fun FavoriteScreen(
     val uiState by viewModel.uiState.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
 
     // When navigated to update favorites from database
     LaunchedEffect(Unit) {
         viewModel.updateFavorites()
+    }
+
+    LaunchedEffect(Unit){
+        if (!isOnline(context)){
+            viewModel.setOnline(false)
+            viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
+        }
+    }
+
+    LaunchedEffect(uiState.snackbarMessage) {
+        uiState.snackbarMessage?.let {
+            scope.launch {
+                snackBarHostState.showSnackbar(it)
+                viewModel.setSnackBarMessage(null)
+            }
+        }
     }
 
     Scaffold(topBar = {
@@ -105,7 +123,8 @@ fun FavoriteScreen(
                     Icon(Icons.Outlined.Info, contentDescription = "Informasjon")
                 }
             })
-    }, snackbarHost = { CustomSnackbar(snackBarHostState) }, bottomBar = {
+    }, snackbarHost = { CustomSnackbar(snackBarHostState) },
+        bottomBar = {
         CustomBottomAppBar(
             listOf(
                 Triple("", {

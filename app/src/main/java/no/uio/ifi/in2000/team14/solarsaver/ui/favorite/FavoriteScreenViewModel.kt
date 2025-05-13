@@ -120,7 +120,12 @@ class FavoriteScreenViewModel(
         _uiState.update {
             it.copy(labelInput = nickname)
         }
+    }
 
+    fun setOnline(value: Boolean) {
+        _uiState.update {
+            it.copy(hasInternet = value)
+        }
     }
 
     fun setSnackBarMessage(value: String?){

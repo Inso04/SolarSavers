@@ -56,6 +56,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ProductionCard
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,7 +70,14 @@ fun ProductionScreen(
     val uiState by viewModel.productionUIState.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
+    LaunchedEffect(Unit){
+        if (!isOnline(context)){
+            viewModel.setOnline(false)
+            viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
+        }
+    }
 
     // Launches the snackBarMessage if it is not null on recomposition
     LaunchedEffect(uiState.snackBarMessage) {

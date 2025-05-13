@@ -74,38 +74,54 @@ App->>Bruker: Shows todays cloud-, radiation-, snowlevel and temp
 ```
 
 # Aktivitetsdiagram
+Requirements: 
+- The user has a working phone with internet/wifi
+- The address written during the diagram exists in Norway
+- The app is "fresh", meaning no favorites added
+- The user knows the area and degree for the roof, and estimated power usage
 ```mermaid
 flowchart TB
     Start((Start))
+
     Address([Fill in address])
     Roof([Fill in area, angle & direction for roof])
+    Finance([Fill inn estimated power usage])
     AddrToCoord([Convert address to coordinates])
 
     getRad([Get radiation data])
     getWeather([Get historical weather data])
     calculate([Calculate power production])
 
-    Info([Show expected power production])
+    PowerInfo([Show expected power production])
+    FinanceInfo([Show expected saving and support])
+    WeatherInfo([Show expected weather today])
 
     Snack1([Show Snackbar with 'Invalid Address'])
     Snack2([Show Snackbar with 'Error fetching radiation data'])
     Snack3([Show Snackbar with 'Error fetching weather data'])
 
-    Button{Click on 'Beregn estimert energi' button}
+    Startbutton{Click on 'Kom i gang' button}
+    Donebutton{Click on keyboard's done button}
+    RadButton{Click on 'Beregn estimert energi' button}
+    FinanceButton{Click on finance button on bottombar}
+    WeatherButton{Click on weather button on bottombar}
+
     ConSuccess{Is conversion successful?}
     RadSuccess{Is radiation data successful?} 
     WeatherSuccess{Is weather data successful?} 
 
     End((End))
 
-    Start-->Address
-    Address-->Roof
-    Roof-->Button
-    Button-->AddrToCoord
-
+    Start-->Startbutton
+    Startbutton-->Address
+    Address-->Donebutton
+    Donebutton-->AddrToCoord
     AddrToCoord-->ConSuccess
-    ConSuccess-- YES -->getRad
+    
+    ConSuccess-- YES -->Roof
     ConSuccess-- NO -->Snack1
+    Roof-->RadButton
+    RadButton-->getRad
 
     getRad-->RadSuccess
     RadSuccess-- YES -->getWeather
@@ -115,12 +131,18 @@ flowchart TB
     WeatherSuccess-- YES -->calculate
     WeatherSuccess-- NO -->Snack3
 
-    calculate-->Info
+    calculate-->PowerInfo
+    PowerInfo-->FinanceButton
+    FinanceButton-->Finance
+    Finance-->FinanceInfo
+
+    FinanceInfo-->WeatherButton
+    WeatherButton-->WeatherInfo
 
     Snack1-->End
     Snack2-->End
     Snack3-->End
-    Info-->End
+    WeatherInfo-->End
 ```
 
 # Klassediagram

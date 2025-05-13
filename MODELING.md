@@ -5,6 +5,12 @@ valgt og hva dere ønsker å med det.
 
 
 # Sekvensdiagram
+Requirements: 
+- The user has a working phone with internet/wifi
+- The address written during the diagram exists in Norway
+- The app is "fresh", meaning no favorites added
+- The user knows the area and degree for the roof, and estimated power usage
+
 ```mermaid
 sequenceDiagram
     actor Bruker
@@ -13,85 +19,58 @@ sequenceDiagram
     participant DataSource
     participant Api
 
-    Bruker->>App: Fill in address
-    Bruker->>App: Fill in area, angle & direction for roof
-    Bruker ->>App: Click on "next" button
+## Start screen
+    Bruker->>App: Click "Kom i gang" button
 
+## Location screen
+    Bruker->>App: Fill in address
+    Bruker->>App: Click on keyboard done button
     App->>Repository: convertAddressToCoordinates()
     Repository->>DataSource: convertAddressIntoCoordinates()
     DataSource->>Api: Calls on geonorge.no with given address
     Api->>DataSource: Returns address coordinates
+    DataSource->>Repository: Returns address coordinates
+    Repository->>App: Returns a list of latitude & longitude coordinates
+    Bruker->>App: Click "Ferdig" button
 
-    alt Success
-        DataSource->>Repository: Returns address coordinates
-        Repository->>App: Returns a list of latitude & longitude coordinates
+## Radiation repo
+    App->>Repository: getRadiationData()
+    Repository->>DataSource: getRadiationForLocation()
+    DataSource->>Api: Calls on re.jrc.ec.europa.eu with given coordinates
+    Api->>DataSource: Returns radiation from coordinates
+    DataSource->>Repository: Returns a list of monthly radiation
+    DataSource->>Repository: Returns a list of monthly radiation
+    Repository->>Repository: calculateAverage()
+    Repository->>App: Returns a list of average radiation for overall, summer & winter
 
-        App->>Repository: getRadiationData()
-        Repository->>DataSource: getRadiationForLocation()
-        DataSource->>Api: Calls on re.jrc.ec.europa.eu with given coordinates
-        Api->>DataSource: Returns radiation from coordinates
+## Weather repo
+    App->>Repository: getHistoricalAverageWeatherData()
+    Repository->>DataSource: getLocationInfo()
+    DataSource->>Api: Calls on frost.met.no with given coordinates, timeframe & elements
+    Api->>DataSource: Returns a list of location info
+    DataSource->>Repository: Returns "data" value (includes "source" values)
+    Repository->>DataSource: getObservations()
+    DataSource->>Api: Calls on frost.met.no with given ids, timeframe & elements
+    Api->>DataSource: Returns a two-dimensional list with observation info
+    DataSource->>Repository: Return a list of observationInfo-items
+    Repository->>App: Returns a list of average temp, cloud & snow data
 
-        alt Success
-            DataSource->>Repository: Returns a list of monthly radiation
-            Repository->>Repository: calculateAverage()
-            Repository->>App: Returns a list of average radiation for overall, summer & winter
+## Data screen
+    Bruker->>App: Fill in area, angle & direction for roof
+    Bruker ->>App: Click on "next" button
 
-            App->>Repository: getHistoricalAverageWeatherData()
-            Repository->>DataSource: getLocationInfo()
-            DataSource->>Api: Calls on frost.met.no with given coordinates, timeframe & elements
-            Api->>DataSource: Returns a list of location info
-            
-            alt Success
-                DataSource->>Repository: Returns "data" value (includes "source" values)
-                Repository->>DataSource: getObservations()
-                DataSource->>Api: Calls on frost.met.no with given ids, timeframe & elements
-                Api->>DataSource: Returns a two-dimensional list with observation info
+## Production screen
+    App->>App: Calculates power production based on radiation & weather data 
+    App->>Bruker: Shows expected power production
 
-                alt Success
-                    DataSource->>Repository: Return a list of observationInfo-items
-                    Repository->>App: Returns a list of average temp, cloud & snow data
-                    App->>App: Calculates power production based on radiation & weather data 
-                    App->>Bruker: Shows expected power production
-                    
-                else IllegalArgumentException
-                    DataSource->>Repository: Throws an IllegalArgumentException
-                    Repository->>App: Throws an IllegalArgumentException
-                    App->>Bruker: Snackbar pop-up with error message
-                else Exception
-                    DataSource->>Repository: Throws an exception
-                    Repository->>App: Throws an exception
-                    App->>Bruker: Snackbar pop-up with error message
-                end
+## Finance screen
+    Bruker->>App: Clicks on finance screen button on bottombar
+    Bruker->>App: Writes estimated energy consumption
+    App->>Bruker: Shows estimated saving, energy- and enova support
 
-            else IllegalArgumentException
-                DataSource->>Repository: Throws an IllegalArgumentException
-                Repository->>App: Throws an IllegalArgumentException
-                App->>Bruker: Snackbar pop-up with error message
-            else Exception
-                DataSource->>Repository: Throws an exception
-                Repository->>App: Throws an exception
-                App->>Bruker: Snackbar pop-up with error message
-            end
-
-        else IllegalArgumentException
-            DataSource->>Repository: Throws an IllegalArgumentException
-            Repository->>App: Throws an IllegalArgumentException
-            App->>Bruker: Snackbar pop-up with error message
-        else Exception
-            DataSource->>Repository: Throws an exception
-            Repository->>App: Throws an exception
-            App->>Bruker: Snackbar pop-up with error message
-        end
-
-    else IllegalArgumentException
-        DataSource->>Repository: Throws an IllegalArgumentException
-        Repository->>App: Throws an IllegalArgumentException
-        App->>Bruker: Snackbar pop-up with error message
-    else Exception
-        DataSource->>Repository: Throws an exception
-        Repository->>App: Throws an exception
-        App->>Bruker: Snackbar pop-up with error message
-    end
+## Weather screen
+Bruker->>App: Clicks on weather screen button on bottombar
+App->>Bruker: Shows todays cloud-, radiation-, snowlevel and temp
 ```
 
 # Aktivitetsdiagram

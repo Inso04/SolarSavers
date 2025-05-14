@@ -164,7 +164,6 @@ direction LR
 %% Class definitions
 
     %% UI Layer -  ViewModels
-    %% TODO: Update viewmodels and states, changes due to network handling
     class DataViewModel {
         -_weatherRepository: WeatherRepository
         -_radiationRepository: RadiationRepository
@@ -266,7 +265,7 @@ direction LR
         +setOnline(value: Boolean)
         +resetUIState()
     }
-    class ResultsViewModel {
+    class ResultViewModel {
         -weatherViewModel: WeatherViewModel
         -financeViewModel: FinanceViewModel
         -productionViewModel: ProductionScreenViewModel
@@ -353,7 +352,7 @@ direction LR
         +hasLocation: Boolean
         +snackBarMessage: String?
         +showDialog: Boolean
-        +isFavorited: Boolean = false
+        +isFavorited: Boolean
         +hasInternet: Boolean
     }
     class ProductionUIState {
@@ -390,7 +389,6 @@ direction LR
     }
     class PriceArea {
         <<enumeration>>
-        %% TODO: Implements Name
         +NO1
         +NO2
         +NO3
@@ -535,45 +533,70 @@ direction LR
     }
 
    %% Class Relations
-    %% UI Layer
-    DataViewModel "1" --* "1" DataUIState : Manages
-    DataViewModel "1" --* "1" RadiationRepository : Depends on
-    DataViewModel "1" --* "1" WeatherRepository : Depends on
-    DataViewModel "1" --* "1" Calculations : Calls
-    DataUIState "1" --* "1" Name : Holds
+    %% UI Layer - ViewModels to the left
+    ResultViewModel "1" --> "1" FinanceViewModel
+    ResultViewModel "1" --> "1" ProductionScreenViewModel
+    ResultViewModel "1" --> "1" WeatherViewModel
 
-    LocationScreenViewModel "1" --* "1" LocationUIState : Manages
-    LocationScreenViewModel "1" --* "1" CoordinateRepository: Depends on
+    DataViewModel "1" --* "1" WeatherRepository
+    DataViewModel "1" --* "1" RadiationRepository
+    DataViewModel "1" --> "1" FavouriteDao
+    DataViewModel "1" --> "1" ResultViewModel
+    DataViewModel "1" --* "1" DataUIState
 
-    %% Data Layer - Repositories and Datasources
-    CoordinateRepository "1" --* "1" GeoNorgeDatasource : Uses
-    RadiationRepository "1" --* "1" RadiationDatasource : Uses
-    WeatherRepository "1" --* "1" FrostDatasource : Uses
+    FavoriteScreenViewModel "1" --> "1" DataViewModel
+    FavoriteScreenViewModel "1" --* "1" FavoriteUIState
+    FavoriteScreenViewModel "1" --> "1" FavouriteDao
+
+    FinanceViewModel "1" --* "1" FinanceRepository
+    FinanceViewModel "1" --* "1" CoordinateRepository
+    FinanceViewModel "1" --* "1" FinanceUIState
+
+    LocationScreenViewModel "1" --* "1" CoordinateRepository
+    LocationScreenViewModel "1" --* "1" LocationUIState
+
+    ProductionScreenViewModel "1" --* "1" ProductionUIState
+
+    WeatherViewModel "1" --* "1" WeatherUIState
+
+    %% UI Layer - States to the left
+    DataUIState "1" --> "1" Name
+
+    FavoriteUIState "1" --* "*" Favorite
+    Favorite "1" --> "1" Name
+
+    ProductionUIState "1" --> "1" Name
+    ProductionUIState "1" --> "1" AffectDegree
+
+    %% Data Layer - Repositories to the left
+    CoordinateRepository "1" --* "1" GeoNorgeDatasource
+
+    FinanceRepository "1" --* "1" FinanceDataSource
+
+    RadiationRepository "1" --* "1" RadiationDatasource
+
+    WeatherRepository "1" --* "1" FrostDatasource
 
     %% Data Layer - Model Classes (GeoNorge)
-    GeoNorgeDatasource "1" --* "1" AddressInfo : Returns
-    AddressOutput "1" --* "*" AddressMeta : Contains
-    AddressMeta "1" --* "1" AddressInfo : Contains
+    GeoNorgeDatasource "1" --* "1" AddressInfo
+    AddressOutput "1" --* "*" AddressMeta
+    AddressMeta "1" --* "1" AddressInfo
 
     %% Data Layer - Model Classes (PVGIS)
-    RadiationDatasource "1" --* "*" MonthlyRadiation : Returns
-    RadiationOutputs "1" --* "1" Outputs : Contains
-    Outputs "1" --* "*" MonthlyRadiation : Contains
+    RadiationDatasource "1" --* "*" MonthlyRadiation
+    RadiationOutputs "1" --* "1" Outputs
+    Outputs "1" --* "*" MonthlyRadiation
 
     %% Data Layer - Model Classes (Frost)
-    FrostDatasource "1" --* "*" LocationInfo : Returns (location)
-    FrostDatasource "1" --* "*" ObservationInfo : Returns (observations)
-    MetaDataLocation "1" --* "*" LocationInfo : Contains
-    OutputObservation "1" --* "*" ObservationMetaData : Contains
-    ObservationMetaData "1" --* "*" ObservationInfo : Contains
+    FrostDatasource "1" --* "*" LocationInfo
+    FrostDatasource "1" --* "*" ObservationInfo
+    MetaDataLocation "1" --* "*" LocationInfo
+    OutputObservation "1" --* "*" ObservationMetaData
+    ObservationMetaData "1" --* "*" ObservationInfo
 
-    %% Enums and Interfaces
-    Direction "1" --* "1" Name : Implements
-
-    %% Utility Functions (Standalone)
-    %% Merk: Calculations er ikke en klasse, men en plassholder for funksjoner; ingen kardinalitet gjelder direkte
-    %% Inkludert for fullstendighetens skyld, men vanligvis ikke knyttet til kardinalitet i dette formatet
-
+    %% Enums
+    Direction --|> Name
+    PriceArea --|> Name
 ```
 # Use case-diagram
 Use case-diagram hjelper utviklere med å forstå kravene og gir en visuell oversikt over systemets funksjonalitet og hvordan brukere interagerer med det.

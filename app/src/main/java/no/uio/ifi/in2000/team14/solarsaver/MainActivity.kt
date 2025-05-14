@@ -20,8 +20,8 @@ import no.uio.ifi.in2000.team14.solarsaver.data.database.datasource.AppDatabase
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.datascreen.DataViewModel
-import no.uio.ifi.in2000.team14.solarsaver.ui.favorite.FavoriteScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.favorite.FavoriteScreenViewModel
+import no.uio.ifi.in2000.team14.solarsaver.ui.favourite.FavouriteScreen
+import no.uio.ifi.in2000.team14.solarsaver.ui.favourite.FavouriteScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.finance.FinanceViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreen
@@ -61,7 +61,7 @@ object FinanceScreen
 object ProductionScreen
 
 @Serializable
-object FavoriteScreen
+object FavouriteScreen
 
 @Serializable
 data class DataScreen(val lat: Double, val lon: Double, val address: String, val favorited: Boolean)
@@ -82,9 +82,17 @@ fun MainApp(context: Context) {
     val weatherViewModel: WeatherViewModel = viewModel()
     val financeViewModel: FinanceViewModel = viewModel()
 
-    val resultViewModel: ResultsViewModel = viewModel(factory = ResultsViewModelFactory(weatherViewModel, financeViewModel, productionScreenViewModel))
-    val dataViewModel: DataViewModel = viewModel(factory = DataViewModelFactory(db, resultViewModel))
-    val favoriteScreenViewModel: FavoriteScreenViewModel = viewModel(factory = FavoriteScreenViewModelFactory(db, dataViewModel))
+    val resultViewModel: ResultsViewModel = viewModel(
+        factory = ResultsViewModelFactory(
+            weatherViewModel,
+            financeViewModel,
+            productionScreenViewModel
+        )
+    )
+    val dataViewModel: DataViewModel =
+        viewModel(factory = DataViewModelFactory(db, resultViewModel))
+    val favoriteScreenViewModel: FavouriteScreenViewModel =
+        viewModel(factory = FavouriteScreenViewModelFactory(db, dataViewModel))
 
 
     NavHost(navController = navController, startDestination = StartScreen)
@@ -96,10 +104,28 @@ fun MainApp(context: Context) {
             locationViewModel.setFav(locationScreen.fav)
             LocationScreen(navController, locationViewModel)
         }
-        composable<FinanceScreen> { FinanceScreen(navController, financeViewModel, resultViewModel)}
-        composable<ProductionScreen> { ProductionScreen(navController, productionScreenViewModel, resultViewModel) }
-        composable<WeatherScreen> { WeatherScreen(navController, weatherViewModel, resultViewModel)}
-        composable<FavoriteScreen> { FavoriteScreen(navController, favoriteScreenViewModel)}
+        composable<FinanceScreen> {
+            FinanceScreen(
+                navController,
+                financeViewModel,
+                resultViewModel
+            )
+        }
+        composable<ProductionScreen> {
+            ProductionScreen(
+                navController,
+                productionScreenViewModel,
+                resultViewModel
+            )
+        }
+        composable<WeatherScreen> {
+            WeatherScreen(
+                navController,
+                weatherViewModel,
+                resultViewModel
+            )
+        }
+        composable<FavouriteScreen> { FavouriteScreen(navController, favoriteScreenViewModel) }
 
         composable<DataScreen> { backStackEntry ->
             val dataScreen: DataScreen = backStackEntry.toRoute()
@@ -145,13 +171,13 @@ class DataViewModelFactory(
 }
 
 @Suppress("UNCHECKED_CAST")
-class FavoriteScreenViewModelFactory(
+class FavouriteScreenViewModelFactory(
     private val db: AppDatabase,
     private val dataViewModel: DataViewModel
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(FavoriteScreenViewModel::class.java)) {
-            return FavoriteScreenViewModel(db, dataViewModel) as T
+        if (modelClass.isAssignableFrom(FavouriteScreenViewModel::class.java)) {
+            return FavouriteScreenViewModel(db, dataViewModel) as T
         } else {
             throw IllegalArgumentException("Unknown ViewModel class")
         }

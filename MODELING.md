@@ -194,18 +194,18 @@ direction LR
         +setOnline(value: Boolean)
         +resetUIState()
     }
-    class FavoriteScreenViewModel {
+    class FavouriteScreenViewModel {
         -dataViewModel: DataViewModel
-        -_uiState: MutableStateFlow<FavoriteUIState>
-        +uiState: StateFlow<FavoriteUIState>
+        -_uiState: MutableStateFlow<FavouriteUIState>
+        +uiState: StateFlow<FavouriteUIState>
         -favouriteDao: FavouriteDao
-        +setFavoriteToEdit(favorite: Favorite?)
-        +setFavoriteToDelete(favorite: Favorite?)
-        +updateFavorites()
-        +onChosenFavorite(fav: Favorite)
+        +setFavouriteToEdit(favorite: Favourite?)
+        +setFavouriteToDelete(favorite: Favourite?)
+        +updateFavourites()
+        +onChosenFavourite(fav: Favourite)
         +setEditDialog(value: Boolean)
         +onChangedLabel(oldLabel: String, newLabel: String)
-        +onDeleteFavorite(fav: Favorite)
+        +onDeleteFavourite(fav: Favourite)
         +onInputChange(nickname: String)
         +setOnline(value: Boolean)
         +setSnackBarMessage(value: String?)
@@ -309,25 +309,16 @@ direction LR
         +showNicknameDialog: Boolean 
         +hasInternet: Boolean
     }
-    class FavoriteUIState {
-        +favorites: List<Favorite>
+    class FavouriteUIState {
+        +favorites: List<Favourite>
         +labelInput: String
         +showDialog: Boolean
         +showEditDialog: Boolean
         +snackbarMessage: String?
         +showInfoDialog: Boolean
-        +itemToEdit: Favorite?
-        +itemToDelete: Favorite?
+        +itemToEdit: Favourite?
+        +itemToDelete: Favourite?
         +hasInternet: Boolean
-    }
-    class Favorite {
-        +label: String,
-        +lat: Double,
-        +lon: Double,
-        +address: String,
-        +roofArea: Double,
-        +roofDegrees: Double,
-        +roofDirection: Name
     }
     class FinanceUIState {
         +dailyDataList: List<Double>
@@ -544,9 +535,9 @@ direction LR
     DataViewModel "1" --> "1" ResultViewModel
     DataViewModel "1" --* "1" DataUIState
 
-    FavoriteScreenViewModel "1" --> "1" DataViewModel
-    FavoriteScreenViewModel "1" --* "1" FavoriteUIState
-    FavoriteScreenViewModel "1" --> "1" FavouriteDao
+    FavouriteScreenViewModel "1" --> "1" DataViewModel
+    FavouriteScreenViewModel "1" --* "1" FavouriteUIState
+    FavouriteScreenViewModel "1" --> "1" FavouriteDao
 
     FinanceViewModel "1" --* "1" FinanceRepository
     FinanceViewModel "1" --* "1" CoordinateRepository
@@ -562,8 +553,8 @@ direction LR
     %% UI Layer - States to the left
     DataUIState "1" --> "1" Name
 
-    FavoriteUIState "1" --* "*" Favorite
-    Favorite "1" --> "1" Name
+    FavouriteUIState "1" --* "*" Favourite
+    Favourite "1" --> "1" Name
 
     ProductionUIState "1" --> "1" Name
     ProductionUIState "1" --> "1" AffectDegree
@@ -577,17 +568,24 @@ direction LR
 
     WeatherRepository "1" --* "1" FrostDatasource
 
-    %% Data Layer - Model Classes (GeoNorge)
+    %% Data Layer - Model Classes
+    AddressOutput "1" --* "*" AddressMeta
+    AddressMeta "1" --* "*" AddressInfo
+
+    CoordinateOutput "1" --* "*" CoordinateInfo
+
+    RegionOutput "1" --* "*" RegionInfo
+
+
+
     GeoNorgeDatasource "1" --* "1" AddressInfo
     AddressOutput "1" --* "*" AddressMeta
     AddressMeta "1" --* "1" AddressInfo
 
-    %% Data Layer - Model Classes (PVGIS)
     RadiationDatasource "1" --* "*" MonthlyRadiation
     RadiationOutputs "1" --* "1" Outputs
     Outputs "1" --* "*" MonthlyRadiation
 
-    %% Data Layer - Model Classes (Frost)
     FrostDatasource "1" --* "*" LocationInfo
     FrostDatasource "1" --* "*" ObservationInfo
     MetaDataLocation "1" --* "*" LocationInfo

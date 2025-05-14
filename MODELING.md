@@ -388,7 +388,7 @@ direction LR
         +fetchName(): String
     }
     class InformationCardList {
-        +informationList: List<List<Any?>>
+        +informationList: List~List~Any?~~
         +forFavorites(): InformationCardList
     }
     class Direction {
@@ -412,7 +412,7 @@ direction LR
         +getRegionFromCoordinates(lat: Double, lon: Double): String?
     }
     class FavouriteDao {
-        <<interface>>
+        <<Interface>>
         +getAll(): List<Favourite>
         +findByName(nickname: String): Favourite?
         +insertAll(vararg favourites: Favourite)
@@ -522,6 +522,22 @@ direction LR
         +Month: Int,
         +radiation: Double,
     }
+    class MetaDataLocation {
+        +data List<LocationInfo>
+    }
+    class LocationInfo {
+        +id: String
+    }
+    class OutputObservation {
+        +data: List<ObservationMetaData>
+    }
+    class ObservationMetaData {
+        +Observations: List<ObservationInfo>
+    }
+    class ObservationInfo {
+        elementId: String
+        +value: Double
+    }
 
    %% Class Relations
     %% UI Layer - ViewModels to the left
@@ -576,18 +592,13 @@ direction LR
 
     RegionOutput "1" --* "*" RegionInfo
 
+    Favourite "1" --> "1" Direction
 
+    FinanceInfoList "1" --* "*" FinanceInfo
 
-    GeoNorgeDatasource "1" --* "1" AddressInfo
-    AddressOutput "1" --* "*" AddressMeta
-    AddressMeta "1" --* "1" AddressInfo
-
-    RadiationDatasource "1" --* "*" MonthlyRadiation
-    RadiationOutputs "1" --* "1" Outputs
+    RadiationOutputs "1" --* "*" Outputs
     Outputs "1" --* "*" MonthlyRadiation
 
-    FrostDatasource "1" --* "*" LocationInfo
-    FrostDatasource "1" --* "*" ObservationInfo
     MetaDataLocation "1" --* "*" LocationInfo
     OutputObservation "1" --* "*" ObservationMetaData
     ObservationMetaData "1" --* "*" ObservationInfo

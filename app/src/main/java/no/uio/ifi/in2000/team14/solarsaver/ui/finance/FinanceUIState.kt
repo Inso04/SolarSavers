@@ -14,6 +14,7 @@ data class FinanceUIState(
     val power: String = "",
     val showDialog: Boolean = false,
     val snackBarMessage: String? = null,
+    val hasInternet: Boolean = true,
 
     // Variables from other parts in the code
     val kWhPerMonth: Double = 0.0,

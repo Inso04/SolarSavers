@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 
 
 class WeatherViewModel: ViewModel() {
@@ -52,6 +53,18 @@ class WeatherViewModel: ViewModel() {
     fun calculateRadiationLevel(): String{
         val radiation = _weatherUIState.value.radiation
         return if (radiation < 50) "Lav" else if (radiation > 80) "Høy" else "Middels"
+    }
+
+    fun setOnline(value: Boolean) {
+        _weatherUIState.update {
+            it.copy(hasInternet = value)
+        }
+    }
+
+    fun setSnackBarMessage(msg: String?){
+        _weatherUIState.update {
+            it.copy(snackBarMessage = msg)
+        }
     }
 
     fun resetUIState(){

@@ -22,6 +22,7 @@ import no.uio.ifi.in2000.team14.solarsaver.data.weather.repository.WeatherReposi
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 import org.maplibre.android.geometry.LatLng
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -283,6 +284,12 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
     fun hideDialog() {
         _dataUIState.update {
             it.copy(showDialog = false)
+        }
+    }
+
+    fun setOnline(value: Boolean){
+        _dataUIState.update {
+            it.copy(hasInternet = value)
         }
     }
 

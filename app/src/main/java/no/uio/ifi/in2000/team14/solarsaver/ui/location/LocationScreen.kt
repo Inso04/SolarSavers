@@ -58,11 +58,13 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.mapStyle
 import org.ramani.compose.MapLibre
 import org.ramani.compose.MapProperties
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
+import kotlin.reflect.jvm.internal.impl.descriptors.Visibilities.Local
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,6 +77,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
 
     val snackBarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     LaunchedEffect(state.snackBarMessage) {
         state.snackBarMessage?.let {
@@ -82,6 +85,13 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 snackBarHostState.showSnackbar(it)
                 viewModel.clearSnackBarMessage()
             }
+        }
+    }
+
+    LaunchedEffect(Unit){
+        if (!isOnline(context)){
+            viewModel.setOnline(false)
+            viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
     }
 
@@ -261,7 +271,7 @@ fun LocationScreenMap(
                     contentColor = Color.White,
                     disabledContainerColor = Color.Gray.copy(alpha = 0.5f),
                     disabledContentColor = Color.Black.copy(alpha = 0.5f),
-                ), enabled = state.hasLocation
+                ), enabled = state.hasLocation && state.hasInternet
             ) {
                 Text("Ferdig")
             }

@@ -22,4 +22,5 @@ data class FavoriteUIState (
     val showInfoDialog: Boolean = false,
     val itemToEdit: Favorite? = null,
     val itemToDelete: Favorite? = null,
+    val hasInternet: Boolean = true,
 )

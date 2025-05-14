@@ -70,6 +70,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
+import kotlin.reflect.jvm.internal.impl.descriptors.Visibilities.Local
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,6 +87,7 @@ fun DataScreen(
 
     val snackBarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     // controller for closing keyboard
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -96,6 +99,14 @@ fun DataScreen(
             uiState.roofArea.isNotBlank() && uiState.roofDegrees.isNotBlank()
         }
     }
+
+    LaunchedEffect(Unit){
+        if (!isOnline(context)){
+            viewModel.setOnline(false)
+            viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
+        }
+    }
+
 
     // Launches the snackBarMessage if it is not null on recomposition
     LaunchedEffect(uiState.snackBarMessage) {
@@ -373,7 +384,7 @@ fun DataScreenPortrait(
                 }
             }
             keyboardController?.hide() // closes the keyboard
-        }, enabled = isButtonEnabled, colors = ButtonColors(
+        }, enabled = isButtonEnabled , colors = ButtonColors(
             containerColor = buttonColor,
             contentColor = Color.White,
             disabledContainerColor = Color.Gray,

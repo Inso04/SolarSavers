@@ -9,4 +9,6 @@ data class WeatherUIState(
     val radiationSummer: Double = 0.0,
     val radiationWinter: Double = 0.0,
     val showDialog: Boolean = false,
+    val snackBarMessage: String? = null,
+    val hasInternet: Boolean = true,
 )

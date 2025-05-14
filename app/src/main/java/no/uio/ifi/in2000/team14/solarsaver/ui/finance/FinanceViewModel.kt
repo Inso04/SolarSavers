@@ -1,8 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.finance
 
-import android.os.Build
 import android.util.Log
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +39,6 @@ class FinanceViewModel : ViewModel() {
 
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     fun runCalculations() {
         viewModelScope.launch {
 
@@ -236,21 +233,21 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
-    fun setSnackbarMessage(msg: String?){
+    fun hideDialog() {
+        _financeUIState.update {
+            it.copy(showDialog = false)
+        }
+    }
+
+    fun setSnackbarMessage(msg: String?) {
         _financeUIState.update {
             it.copy(snackBarMessage = msg)
         }
     }
 
-    fun setOnline(value: Boolean){
+    fun setOnline(value: Boolean) {
         _financeUIState.update {
             it.copy(hasInternet = value)
-        }
-    }
-
-    fun hideDialog() {
-        _financeUIState.update {
-            it.copy(showDialog = false)
         }
     }
 }

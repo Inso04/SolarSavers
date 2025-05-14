@@ -163,6 +163,7 @@ direction LR
 %% Class definitions
 
     %% UI Layer -  ViewModels
+    %% TODO: Update viewmodels and states, changes due to network handling
     class DataViewModel {
 
         -_weatherRepository: WeatherRepository
@@ -365,6 +366,40 @@ direction LR
         +showDialog: Boolean
     }
 
+    %% UI Layer - Utils
+    class AffectDegree {
+        <<enumeration>>
+        +GOOD
+        +OKAY
+        +BAD
+    }
+    class PriceArea {
+        <<enumeration>>
+        %% TODO: Implements Name
+        +NO1
+        +NO2
+        +NO3
+        +NO4
+        +NO5
+        +fetchName(): String
+    }
+    class InformationCardList {
+        +informationList: List<List<Any?>>
+        +forFavorites(): InformationCardList
+    }
+    class Direction {
+        <<enumeration>>
+        +NORTH
+        +SOUTH
+        +EAST
+        +WEST
+        +fetchName(): String
+    }
+    class Name {
+        <<Interface>>
+        +fetchName(): String
+    }
+
     %% Data Layer - Repositories
     class CoordinateRepository {
         -datasource: GeoNorgeDatasource
@@ -482,19 +517,6 @@ direction LR
         +year: Int,
         +Month: Int,
         +radiation: Double,
-    }
-
-    %% Enums and Interfaces
-    class Direction {
-        +NORTH
-        +SOUTH
-        +EAST
-        +WEST
-        +fetchName(): String
-    }
-    class Name {
-        <<Interface>>
-        +fetchName(): String
     }
 
    %% Class Relations

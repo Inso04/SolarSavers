@@ -24,12 +24,13 @@ This markdown file contains the following:
 4. [Coding style](#coding-style)
 5. [Maintence and further development](#maintence-and-further-development)
 
-For easier evaluation of mandatory bullet points needed in the architecture.md file:
+<!-- Vurder om dette skal være med eller ikke -->
+<!-- For easier evaluation of mandatory bullet points needed in the architecture.md file:
 
 1. [General architecture](#general-architecture)
-2. [Principles]()
-3. [Further development]()
-4. [API-level](#api-level)
+2. [Principles](#principles)
+3. [Further development](#maintence-and-further-development)
+4. [API-level](#api-level) -->
 
 ## Introduction
 SolarSaver is an app contructed to tackle the problem of not having a good overview when figuring out whether or not to install solar panels.
@@ -173,7 +174,7 @@ If one has to declare other repositories, one is to do so with the following two
 It is compulsary for all **private repositories** to start with a "_", to signal that the repository in question is private.
 
 
-## Maintence and further development
+## Maintenance and further development
 SolarSaver is a complex project, made up of 4 different APIs and numerous libraries and repositories. Therefor, it is crucial to understand the different components of the project, its role and how it works together with other components.
 
 This section includes:
@@ -253,17 +254,35 @@ The `WeatherRepository` contains the two following methods:
 - `getHistoricalAverageWeatherData()` -> Does the same as `getCurrentWeatherData()`, but over a certain timeframe
 
 #### Front-end
-The app has a total of **X** screens, alongside utilities used in various degree. 
+The app has a total of 7 screens, alongside utilities used in various degree. 
 
 ##### Datascreen
+
+
+##### FavoriteScreen
 
 
 ##### FinanceScreen
 Creates an overview of all financial benefits and estimates. This includes support from the Norwegian government, support from Enova and an estimated savings per month.
 
+For UI-changes, one is to do so in ``FinanceScreen.kt``. **NB:** There are three different possible states that can be found in ``FinanceScreen``:
+- Normal (data is shown)
+- Loading (data is loading)
+- Screen not available (data is not available due to address being outside of Norway)
+
+If one is to change the UI of one of these states, one has to make sure that they are in the correct part of the if-statements.
+
+For back-end and data changes, one is to do so in ``FinanceViewModel.kt``. Certain methods, such as ``setUIState()``, ``runCalculations()`` and ``resetCalculations()`` are **<u>NOT</u>** to be re-written unless one is absolutely sure how to do so. These are helping methods that are linked towards the 
+
 ##### LocationScreen
+<!-- 
+Format:
+*Kort oppsummert hva skjermen gjør*
+*Hvordan videreutvikle/gjøre maintenance*
+ -->
 
 ##### ProductionScreen
+
 
 ##### StartScreen
 The simplest screen of all screens in the project. The start screen is an introduction screen that has an information button and a start button ("Kom i gang").
@@ -271,6 +290,8 @@ The simplest screen of all screens in the project. The start screen is an introd
 To change theme color, change the color of *themeColor*. Be advised: Changing theme color also changes the color of the buttons. The purple secondary color is a hex-color and can be changed in the first column's modifier.
 
 The pentagon logo of SolarSaver is a .png and is therefore not easily changeable.
+
+##### WeatherScreen
 
 ##### Utilities
 All utilities have their own unique set of abilities and use cases. However, common for each utility is that it is used across several screens, viewmodels e.g.

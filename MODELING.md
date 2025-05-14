@@ -166,7 +166,6 @@ direction LR
     %% UI Layer -  ViewModels
     %% TODO: Update viewmodels and states, changes due to network handling
     class DataViewModel {
-
         -_weatherRepository: WeatherRepository
         -_radiationRepository: RadiationRepository
         -solarPowerJob: Job?
@@ -193,6 +192,7 @@ direction LR
         +zoomOut()
         +showDialog()
         +hideDialog()
+        +setOnline(value: Boolean)
         +resetUIState()
     }
     class FavoriteScreenViewModel {
@@ -208,6 +208,7 @@ direction LR
         +onChangedLabel(oldLabel: String, newLabel: String)
         +onDeleteFavorite(fav: Favorite)
         +onInputChange(nickname: String)
+        +setOnline(value: Boolean)
         +setSnackBarMessage(value: String?)
         +setShowInfoDialog(value: Boolean)
     }
@@ -228,6 +229,8 @@ direction LR
         +setPower(power: String)
         +showDialog()
         +hideDialog()
+        +setSnackBarMessage(value: String?)
+        +setOnline(value: Boolean)
     }
     class LocationScreenViewModel {
         -_coordinateRepository: CoordinateRepository
@@ -245,6 +248,7 @@ direction LR
         +clearSnackBarMessage()
         +showDialog()
         +hideDialog()
+        +setOnline(value: Boolean)
     }
     class ProductionScreenViewModel {
         -_productionUIState: MutableStateFlow<ProductionUIState>
@@ -259,6 +263,7 @@ direction LR
         +clearSnackBarMessage()
         +showDialog()
         +hideDialog()
+        +setOnline(value: Boolean)
         +resetUIState()
     }
     class ResultsViewModel {
@@ -277,7 +282,9 @@ direction LR
         +calculateSnowLevel(): String
         +calculateCloudLevel(): String
         +calculateRadiationLevel(): String
+        +setOnline(value: Boolean)
         +resetUIState()
+        -setSnackBarMessage(msg: String?)
     }
 
     %% UI Layer - States

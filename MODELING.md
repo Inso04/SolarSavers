@@ -308,6 +308,7 @@ direction LR
         +isFavourited: Boolean 
         +jobFinished: Boolean 
         +showNicknameDialog: Boolean 
+        +hasInternet: Boolean
     }
     class FavoriteUIState {
         +favorites: List<Favorite>
@@ -318,6 +319,7 @@ direction LR
         +showInfoDialog: Boolean
         +itemToEdit: Favorite?
         +itemToDelete: Favorite?
+        +hasInternet: Boolean
     }
     class Favorite {
         +label: String,
@@ -339,6 +341,7 @@ direction LR
         +power: String
         +showDialog: Boolean
         +snachBarMessage: String?
+        +hasInternet: Boolean
         +kWhPerMonth: Double
         +area: String
         +internationalPointer: Boolean
@@ -351,6 +354,7 @@ direction LR
         +snackBarMessage: String?
         +showDialog: Boolean
         +isFavorited: Boolean = false
+        +hasInternet: Boolean
     }
     class ProductionUIState {
         +expectedPowerProduction: Double
@@ -363,6 +367,7 @@ direction LR
         +affectDegree: AffectDegree
         +numPanels: Int
         +perPanel: Int
+        +isOnline: Boolean
     }
     class WeatherUIState {
         +cloud: Double
@@ -372,6 +377,8 @@ direction LR
         +radiationSummer: Double
         +radiationWinter: Double
         +showDialog: Boolean
+        +snackBarMessage: String?
+        +hasInternet: Boolean
     }
 
     %% UI Layer - Utils

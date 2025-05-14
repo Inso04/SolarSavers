@@ -29,4 +29,4 @@ API-nivå (Android versjon) dere har valgt, og hvorfor.
 *UDF*: By outlining the code by making sure that states flow "down" and events flow "up", UDF (Unidirectional data flow) is upheld. For every bit of code in SolarSaver, when a state is changed, a signal (state) is sent downwards in the code. This will trigger a new event, which is sent in return (upwards in the code).
 
 **Further development**<br>
-The ideal API required for the project is API 36. The reason for this is because of a function used in ``FinancialViewModel`` for retrieving the date of day.
+The ideal API required for the project is API 36. The reason for this is because of a function used in ``FinancialViewModel`` for retrieving the current date.

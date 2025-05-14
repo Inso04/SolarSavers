@@ -254,7 +254,7 @@ Presents the user with all of its favourited locations, along with the options t
 For further development, there are two main functionalities that needs to be assessed:
 - make sure to understand how favourites are updated
 - make sure to understand how the data is retrieved and processed during navigating to results from a favourite-card.
-- 
+
 ##### FinanceScreen
 Creates an overview of all financial benefits and estimates. This includes support from the Norwegian government, support from Enova and an estimated savings per month.
 

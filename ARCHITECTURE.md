@@ -1,19 +1,3 @@
-■ Dette dokumentet er tiltenkt for personer som skal videreutvikle
-appen, sette seg inn i den og fortsette å jobbe med
-“kodestil”/praksis som er brukt.
-■ Beskriver arkitekturen som er benyttet i appen, gir en overordnet
-introduksjon til hvordan prosjektet er strukturert og formidler
-arkitekturvalgene som er gjort for videreutvikling.
-■ Beskrivelse av hvordan viktige objektorienterte prinsipper som
-lav kobling og høy kohesjon samt design patterns som MVVM
-og UDF er ivaretatt i løsningen.
-■ Beskriv løsningen beregnet på lesere som skal jobbe med drift,
-vedlikehold og videreutvikling av løsningen. Beskriv hvilke
-teknologier og arkitektur som brukes i løsningen. Beskriv hvilket
-API-nivå (Android versjon) dere har valgt, og hvorfor.
-
-
-
 # ARCHITECTURE
 
 This markdown file contains the following:
@@ -272,7 +256,7 @@ For UI-changes, one is to do so in ``FinanceScreen.kt``. **NB:** There are three
 
 If one is to change the UI of one of these states, one has to make sure that they are in the correct part of the if-statements.
 
-For back-end and data changes, one is to do so in ``FinanceViewModel.kt``. Certain methods, such as ``setUIState()``, ``runCalculations()`` and ``resetCalculations()`` are **<u>NOT</u>** to be re-written unless one is absolutely sure how to do so. These are helping methods that are linked towards the 
+For back-end and data changes, one is to do so in ``FinanceViewModel.kt``. Certain methods, such as ``setUIState()``, ``runCalculations()`` and ``resetCalculations()`` are **<u>NOT</u>** to be re-written unless one is absolutely sure how to do so. These are helping methods that are linked towards the ResultViewModel, a viewmodel that acts as a "super-viewmodel" for the entire project.
 
 ##### LocationScreen
 <!-- 

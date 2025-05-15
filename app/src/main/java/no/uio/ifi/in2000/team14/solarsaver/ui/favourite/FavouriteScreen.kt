@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team14.solarsaver.ui.favorite
+package no.uio.ifi.in2000.team14.solarsaver.ui.favourite
 
 
 import android.content.res.Configuration
@@ -56,12 +56,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team14.solarsaver.FavoriteScreen
+import no.uio.ifi.in2000.team14.solarsaver.FavouriteScreen
 import no.uio.ifi.in2000.team14.solarsaver.FinanceScreen
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
+import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
 import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
@@ -73,9 +74,9 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun FavoriteScreen(
+fun FavouriteScreen(
     navController: NavController,
-    viewModel: FavoriteScreenViewModel,
+    viewModel: FavouriteScreenViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
@@ -85,11 +86,11 @@ fun FavoriteScreen(
 
     // When navigated to update favorites from database
     LaunchedEffect(Unit) {
-        viewModel.updateFavorites()
+        viewModel.updateFavourites()
     }
 
-    LaunchedEffect(Unit){
-        if (!isOnline(context)){
+    LaunchedEffect(Unit) {
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
@@ -104,41 +105,42 @@ fun FavoriteScreen(
         }
     }
 
-    Scaffold(topBar = {
-        CenterAlignedTopAppBar(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(appBarHeight()),
-            title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
-            colors = TopAppBarColors(
-                scrolledContainerColor = topBarColor,
-                navigationIconContentColor = Color.Black,
-                titleContentColor = Color.Black,
-                actionIconContentColor = Color.Black,
-                containerColor = topBarColor
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(appBarHeight()),
+                title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
+                colors = TopAppBarColors(
+                    scrolledContainerColor = topBarColor,
+                    navigationIconContentColor = Color.Black,
+                    titleContentColor = Color.Black,
+                    actionIconContentColor = Color.Black,
+                    containerColor = topBarColor
 
-            ),
-            actions = {
-                IconButton(onClick = { viewModel.setShowInfoDialog(true) }) {
-                    Icon(Icons.Outlined.Info, contentDescription = "Informasjon")
-                }
-            })
-    }, snackbarHost = { CustomSnackbar(snackBarHostState) },
+                ),
+                actions = {
+                    IconButton(onClick = { viewModel.setShowInfoDialog(true) }) {
+                        Icon(Icons.Outlined.Info, contentDescription = "Informasjon")
+                    }
+                })
+        }, snackbarHost = { CustomSnackbar(snackBarHostState) },
         bottomBar = {
-        CustomBottomAppBar(
-            listOf(
-                Triple("", {
-                    Icon(
-                        painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
-                    )
-                }, { navController.navigate(LocationScreen(false)) }), Triple("", {
-                    Icon(
-                        painterResource(R.drawable.favoritter), "favoritter", tint = Color.Red
-                    )
-                }, { navController.navigate(FavoriteScreen) })
-            ), 1
-        )
-    }) { innerPadding ->
+            CustomBottomAppBar(
+                listOf(
+                    Triple("", {
+                        Icon(
+                            painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
+                        )
+                    }, { navController.navigate(LocationScreen(false)) }), Triple("", {
+                        Icon(
+                            painterResource(R.drawable.favoritter), "favoritter", tint = Color.Red
+                        )
+                    }, { navController.navigate(FavouriteScreen) })
+                ), 1
+            )
+        }) { innerPadding ->
 
         Column(
             modifier = Modifier
@@ -189,12 +191,12 @@ fun FavoriteScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             uiState.favorites.forEach {
-                                FavoriteCard(
+                                FavouriteCard(
                                     viewModel,
                                     favourite = it,
-                                    onRemove = { viewModel.setFavoriteToDelete(it) },
+                                    onRemove = { viewModel.setFavouriteToDelete(it) },
                                     onEdit = {
-                                        viewModel.setFavoriteToEdit(it)
+                                        viewModel.setFavouriteToEdit(it)
                                         viewModel.setEditDialog(true)
                                     },
                                     navController,
@@ -233,11 +235,11 @@ fun FavoriteScreen(
     // Delete confirmation dialog
     uiState.itemToDelete?.let { fav ->
         AlertDialog(
-            onDismissRequest = { viewModel.setFavoriteToDelete(null) },
+            onDismissRequest = { viewModel.setFavouriteToDelete(null) },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.onDeleteFavorite(fav)
-                    viewModel.setFavoriteToDelete(null)
+                    viewModel.onDeleteFavourite(fav)
+                    viewModel.setFavouriteToDelete(null)
                     scope.launch {
                         snackBarHostState.showSnackbar("Favoritt slettet.")
                     }
@@ -247,7 +249,7 @@ fun FavoriteScreen(
             },
             dismissButton = {
                 TextButton(onClick = {
-                    viewModel.setFavoriteToDelete(null)
+                    viewModel.setFavouriteToDelete(null)
                 }) {
                     Text("Avbryt")
                 }
@@ -258,7 +260,7 @@ fun FavoriteScreen(
 
     uiState.itemToEdit?.let { fav ->
         AlertDialog(
-            onDismissRequest = { viewModel.setFavoriteToEdit(null) },
+            onDismissRequest = { viewModel.setFavouriteToEdit(null) },
             title = { Text("Velg nytt kallenavn") },
             text = {
                 Column(Modifier.padding(10.dp)) {
@@ -282,7 +284,7 @@ fun FavoriteScreen(
                     modifier = Modifier.height(48.dp),
                     enabled = uiState.labelInput.isNotBlank(),
                     onClick = {
-                        viewModel.onChangedLabel(fav.label, uiState.labelInput)
+                        viewModel.onChangedLabel(fav.nickname, uiState.labelInput)
                     }
                 ) {
                     Text("Fullfør")
@@ -292,7 +294,7 @@ fun FavoriteScreen(
                 Button(
                     modifier = Modifier.height(48.dp),
                     onClick = {
-                        viewModel.setFavoriteToEdit(null)
+                        viewModel.setFavouriteToEdit(null)
                         viewModel.onInputChange("")
                         viewModel.setSnackBarMessage(null)
                     }) {
@@ -304,9 +306,9 @@ fun FavoriteScreen(
 }
 
 @Composable
-fun FavoriteCard(
-    viewModel: FavoriteScreenViewModel,
-    favourite: Favorite,
+fun FavouriteCard(
+    viewModel: FavouriteScreenViewModel,
+    favourite: Favourite,
     onRemove: () -> Unit,
     onEdit: () -> Unit,
     navController: NavController,
@@ -340,7 +342,7 @@ fun FavoriteCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = favourite.label, fontSize = 18.sp, fontWeight = FontWeight.Bold
+                        text = favourite.nickname, fontSize = 18.sp, fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = favourite.address,
@@ -388,18 +390,18 @@ fun FavoriteCard(
                         Text(
                             "Areal", fontWeight = FontWeight.Medium
                         )
-                        Text("${favourite.roofArea} m² ")
+                        Text("${favourite.area} m² ")
                     }
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Vinkel", fontWeight = FontWeight.Medium)
-                        Text("${favourite.roofDegrees}°")
+                        Text("${favourite.degrees}°")
                     }
 
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Retning", fontWeight = FontWeight.Medium)
-                        Text(favourite.roofDirection.fetchName())
+                        Text(favourite.direction)
                     }
                 }
                 Spacer(Modifier.height(40.dp))
@@ -423,7 +425,7 @@ fun FavoriteCard(
                                 modifier = Modifier.height(45.dp)
                             )
                         }, {
-                            viewModel.onChosenFavorite(favourite)
+                            viewModel.onChosenFavourite(favourite)
                             navController.navigate(
                                 ProductionScreen
                             )
@@ -434,7 +436,7 @@ fun FavoriteCard(
                                 modifier = Modifier.height(45.dp)
                             )
                         }, {
-                            viewModel.onChosenFavorite(favourite)
+                            viewModel.onChosenFavourite(favourite)
                             navController.navigate(FinanceScreen)
                         }), Triple("", {
                             Icon(
@@ -443,7 +445,7 @@ fun FavoriteCard(
                                 modifier = Modifier.height(45.dp)
                             )
                         }, {
-                            viewModel.onChosenFavorite(favourite)
+                            viewModel.onChosenFavourite(favourite)
                             navController.navigate(WeatherScreen)
                         })
                     ), -1

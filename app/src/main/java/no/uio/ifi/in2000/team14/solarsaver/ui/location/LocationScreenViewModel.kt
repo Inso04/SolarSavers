@@ -28,10 +28,10 @@ class LocationScreenViewModel : ViewModel() {
             viewModelScope.launch(Dispatchers.IO) {
                 val coordinateList: LatLng? = try {
                     _coordinateRepository.convertAddressToCoordinates(_locationUIState.value.address)
-                } catch (e: IllegalArgumentException){
+                } catch (e: IllegalArgumentException) {
                     setSnackBarMessage("Adresse ikke funnet, vennligst sjekk for stavefeil og prøv igjen")
                     return@launch
-                } catch (e: Exception){
+                } catch (e: Exception) {
                     setSnackBarMessage("Feil ved innhenting av data, vennligst prøv igjen")
                     return@launch
                 }
@@ -53,10 +53,11 @@ class LocationScreenViewModel : ViewModel() {
                     coordinate.latitude,
                     coordinate.longitude
                 )
-            } catch (e: Exception){
+            } catch (e: Exception) {
                 listOf(
                     String.format(Locale.US, "%.3f", coordinate.latitude),
-                    String.format(Locale.US, "%.3f", coordinate.longitude))
+                    String.format(Locale.US, "%.3f", coordinate.longitude)
+                )
                     .joinToString(", ")
             }
 
@@ -77,6 +78,7 @@ class LocationScreenViewModel : ViewModel() {
     fun zoomIn() {
         setCameraPosition(zoom = _locationUIState.value.cameraPosition.zoom!! * 1.05)
     }
+
     fun zoomOut() {
         setCameraPosition(zoom = _locationUIState.value.cameraPosition.zoom!! * 0.95)
     }
@@ -105,7 +107,7 @@ class LocationScreenViewModel : ViewModel() {
         }
     }
 
-    fun setFav(bool: Boolean){
+    fun setFav(bool: Boolean) {
         _locationUIState.update {
             it.copy(isFavorited = bool)
         }
@@ -123,15 +125,15 @@ class LocationScreenViewModel : ViewModel() {
         }
     }
 
-    fun setOnline(value: Boolean) {
-        _locationUIState.update {
-            it.copy(hasInternet = value)
-        }
-    }
-
     fun hideDialog() {
         _locationUIState.update {
             it.copy(showDialog = false)
+        }
+    }
+
+    fun setOnline(value: Boolean) {
+        _locationUIState.update {
+            it.copy(hasInternet = value)
         }
     }
 }

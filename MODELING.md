@@ -141,7 +141,7 @@ flowchart TB
 
 # Klassediagram
 Klassediagrammene er her for at utviklere skal ha oversikt over hvilke klasser vi har i appen og sammenhengene mellom dem.
-## Smaller connections
+## Klasser separat fra den større klassegrafen
 ```mermaid
 classDiagram
 direction LR
@@ -233,7 +233,7 @@ direction LR
     ObservationMetaData "1" --* "*" ObservationInfo
 ```
 
-## Viewmodels and their connections
+## Viewmodels og deres relasjoner
 ```mermaid
 classDiagram
 direction TB

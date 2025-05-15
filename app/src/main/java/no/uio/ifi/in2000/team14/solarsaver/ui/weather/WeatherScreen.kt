@@ -2,7 +2,6 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.weather
 
 import android.annotation.SuppressLint
 import android.content.res.Configuration
-import androidx.annotation.FractionRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,10 +46,10 @@ import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
@@ -76,13 +75,13 @@ fun WeatherScreen(
     val scope = rememberCoroutineScope()
 
     // Check internet-connection
-    LaunchedEffect(Unit){
-        if (!isOnline(context)){
+    LaunchedEffect(Unit) {
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
     }
-    // Display snackbarMessage
+    // Display snackBarMessage
     LaunchedEffect(state.snackBarMessage) {
         state.snackBarMessage?.let {
             scope.launch {
@@ -165,8 +164,7 @@ fun WeatherScreen(
                     )
                 }
             })
-    }, snackbarHost = { CustomSnackbar(snackBarHostState) },
-        bottomBar = {
+    }, snackbarHost = { CustomSnackBar(snackBarHostState) }, bottomBar = {
         CustomBottomAppBar(
             listOf(
                 Triple(
@@ -191,8 +189,7 @@ fun WeatherScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(innerPadding)
-                    .padding(horizontal = 15.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(horizontal = 15.dp), horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = "Gjennomsnittlige værvariabler for din lokasjon i løpet av et år",

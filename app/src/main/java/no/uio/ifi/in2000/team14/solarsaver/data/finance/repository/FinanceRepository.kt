@@ -7,10 +7,7 @@ class FinanceRepository {
     private val _datasource: FinanceDatasource = FinanceDatasource()
 
     suspend fun getFinanceDataForDate(
-        year: Int,
-        month: Int,
-        day: Int,
-        area: String = "NO1"
+        year: Int, month: Int, day: Int, area: String = "NO1"
     ): List<Double> {
 
         // Inputs under 10 will be be formated as 01 - 09, number 10 will skip that and just become string
@@ -27,7 +24,7 @@ class FinanceRepository {
         val financeList: MutableList<Double> = mutableListOf()
 
         financeResults?.forEach { hour ->
-            financeList.add(hour.NOK_per_kWh)
+            financeList.add(hour.nokPerKwh)
         }
 
         return financeList

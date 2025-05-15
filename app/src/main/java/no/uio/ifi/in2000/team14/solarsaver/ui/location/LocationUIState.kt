@@ -11,6 +11,6 @@ data class LocationUIState(
     val hasLocation: Boolean = false,
     val snackBarMessage: String? = null,
     val showDialog: Boolean = false,
-    val isFavorited: Boolean = false,
+    val makeFavourite: Boolean = false,
     val hasInternet: Boolean = true
 )

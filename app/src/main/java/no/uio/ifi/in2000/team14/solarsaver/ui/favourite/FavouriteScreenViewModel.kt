@@ -16,8 +16,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 
 // ViewModel for managing the state of FavouriteScreen
 class FavouriteScreenViewModel(
-    db: AppDatabase,
-    private val dataViewModel: DataViewModel
+    db: AppDatabase, private val dataViewModel: DataViewModel
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FavouriteUIState())
@@ -33,7 +32,7 @@ class FavouriteScreenViewModel(
         _uiState.update { it.copy(itemToDelete = favorite) }
     }
 
-// Updates the UI to show all favorites from database
+    // Updates the UI to show all favorites from database
     fun updateFavourites() {
         viewModelScope.launch(Dispatchers.IO) {
             val favs = favouriteDao.getAll()
@@ -49,16 +48,13 @@ class FavouriteScreenViewModel(
         // Reuses the datascreen-functions for retrieving data from the api's, which further updates ui-states in result-screens.
         viewModelScope.launch(Dispatchers.IO) {
             dataViewModel.updateStatesFromFavorites(
-                fav.area.toString(),
-                fav.degrees.toString(),
-                when (fav.direction) {
+                fav.area.toString(), fav.degrees.toString(), when (fav.direction) {
                     "Nord" -> Direction.NORTH
                     "Sør" -> Direction.SOUTH
                     "Vest" -> Direction.EAST
                     "Øst" -> Direction.WEST
-                    else ->
-                        throw Exception("Failed read of direction from database, did not match any allowed value")
-                   
+                    else -> throw Exception("Failed read of direction from database, did not match any allowed value")
+
                 }
             )
             dataViewModel.setPosition(fav.lat, fav.lon)
@@ -78,7 +74,7 @@ class FavouriteScreenViewModel(
 
             if (exists != null) {
                 _uiState.update {
-                    it.copy(snackbarMessage = "Kallenavnet er allerede i bruk!")
+                    it.copy(snackBarMessage = "Kallenavnet er allerede i bruk!")
 
                 }
             } else {
@@ -90,7 +86,7 @@ class FavouriteScreenViewModel(
                             labelInput = "",
                             showEditDialog = false,
                             itemToEdit = null,
-                            snackbarMessage = null
+                            snackBarMessage = null
                         )
                     }
                 }
@@ -123,7 +119,7 @@ class FavouriteScreenViewModel(
 
     fun setSnackBarMessage(value: String?) {
         _uiState.update {
-            it.copy(snackbarMessage = value)
+            it.copy(snackBarMessage = value)
         }
     }
 

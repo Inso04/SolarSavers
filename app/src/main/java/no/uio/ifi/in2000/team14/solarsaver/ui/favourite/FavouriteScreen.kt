@@ -63,9 +63,9 @@ import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.SplitButton
@@ -92,15 +92,15 @@ fun FavouriteScreen(
 
     // Check internet-connection
     LaunchedEffect(Unit) {
-        if (!isOnline(context)){
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
     }
 
     // Display snackbar
-    LaunchedEffect(uiState.snackbarMessage) {
-        uiState.snackbarMessage?.let {
+    LaunchedEffect(uiState.snackBarMessage) {
+        uiState.snackBarMessage?.let {
             scope.launch {
                 snackBarHostState.showSnackbar(it)
                 viewModel.setSnackBarMessage(null)
@@ -108,42 +108,40 @@ fun FavouriteScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(appBarHeight()),
-                title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarColors(
-                    scrolledContainerColor = topBarColor,
-                    navigationIconContentColor = Color.Black,
-                    titleContentColor = Color.Black,
-                    actionIconContentColor = Color.Black,
-                    containerColor = topBarColor
+    Scaffold(topBar = {
+        CenterAlignedTopAppBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(appBarHeight()),
+            title = { Text("SolarSaver", fontWeight = FontWeight.Bold) },
+            colors = TopAppBarColors(
+                scrolledContainerColor = topBarColor,
+                navigationIconContentColor = Color.Black,
+                titleContentColor = Color.Black,
+                actionIconContentColor = Color.Black,
+                containerColor = topBarColor
 
-                ),
-                actions = {
-                    IconButton(onClick = { viewModel.setShowInfoDialog(true) }) {
-                        Icon(Icons.Outlined.Info, contentDescription = "Informasjon")
-                    }
-                })
-        }, snackbarHost = { CustomSnackbar(snackBarHostState) },
-        bottomBar = {
-            CustomBottomAppBar(
-                listOf(
-                    Triple("", {
-                        Icon(
-                            painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
-                        )
-                    }, { navController.navigate(LocationScreen(false)) }), Triple("", {
-                        Icon(
-                            painterResource(R.drawable.favoritter), "favoritter", tint = Color.Red
-                        )
-                    }, { navController.navigate(FavouriteScreen) })
-                ), 1
-            )
-        }) { innerPadding ->
+            ),
+            actions = {
+                IconButton(onClick = { viewModel.setShowInfoDialog(true) }) {
+                    Icon(Icons.Outlined.Info, contentDescription = "Informasjon")
+                }
+            })
+    }, snackbarHost = { CustomSnackBar(snackBarHostState) }, bottomBar = {
+        CustomBottomAppBar(
+            listOf(
+                Triple("", {
+                    Icon(
+                        painterResource(R.drawable.kart2), "Kart", tint = Color.Unspecified
+                    )
+                }, { navController.navigate(LocationScreen(false)) }), Triple("", {
+                    Icon(
+                        painterResource(R.drawable.favoritter), "favoritter", tint = Color.Red
+                    )
+                }, { navController.navigate(FavouriteScreen) })
+            ), 1
+        )
+    }) { innerPadding ->
 
         Column(
             modifier = Modifier
@@ -264,18 +262,16 @@ fun FavouriteScreen(
             title = { Text("Velg nytt kallenavn") },
             text = {
                 Column(Modifier.padding(10.dp)) {
-                    if (uiState.snackbarMessage != null) {
+                    if (uiState.snackBarMessage != null) {
                         Text(
-                            text = uiState.snackbarMessage.toString(),
-                            textAlign = TextAlign.Center
+                            text = uiState.snackBarMessage.toString(), textAlign = TextAlign.Center
                         )
                     }
                     Spacer(Modifier.height(5.dp))
                     TextField(
                         value = uiState.labelInput,
                         onValueChange = { viewModel.onInputChange(it) },
-                        label = { Text("navn") }
-                    )
+                        label = { Text("navn") })
                 }
 
             },
@@ -285,23 +281,20 @@ fun FavouriteScreen(
                     enabled = uiState.labelInput.isNotBlank(),
                     onClick = {
                         viewModel.onChangedLabel(fav.nickname, uiState.labelInput)
-                    }
-                ) {
+                    }) {
                     Text("Fullfør")
                 }
             },
             dismissButton = {
                 Button(
-                    modifier = Modifier.height(48.dp),
-                    onClick = {
+                    modifier = Modifier.height(48.dp), onClick = {
                         viewModel.setFavouriteToEdit(null)
                         viewModel.onInputChange("")
                         viewModel.setSnackBarMessage(null)
                     }) {
                     Text("Avbryt")
                 }
-            }
-        )
+            })
     }
 }
 

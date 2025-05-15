@@ -14,7 +14,7 @@ import java.util.Locale
 import kotlin.math.max
 
 class LocationScreenViewModel : ViewModel() {
-    var _coordinateRepository: CoordinateRepository = CoordinateRepository()
+    var coordinateRepository: CoordinateRepository = CoordinateRepository()
     private val _locationUIState = MutableStateFlow(LocationUIState())
     val locationUIState = _locationUIState.asStateFlow()
 
@@ -30,11 +30,11 @@ class LocationScreenViewModel : ViewModel() {
         if (isValidAddress(_locationUIState.value.address)) {
             viewModelScope.launch(Dispatchers.IO) {
                 val coordinateList: LatLng? = try {
-                    _coordinateRepository.convertAddressToCoordinates(_locationUIState.value.address)
-                } catch (e: IllegalArgumentException) {
+                    coordinateRepository.convertAddressToCoordinates(_locationUIState.value.address)
+                } catch (_: IllegalArgumentException) {
                     setSnackBarMessage("Adresse ikke funnet, vennligst sjekk for stavefeil og prøv igjen")
                     return@launch
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     setSnackBarMessage("Feil ved innhenting av data, vennligst prøv igjen")
                     return@launch
                 }
@@ -53,28 +53,23 @@ class LocationScreenViewModel : ViewModel() {
 
         viewModelScope.launch(Dispatchers.IO) {
             val newAddress: String? = try {
-                _coordinateRepository.convertCoordinatesToAddress(
-                    coordinate.latitude,
-                    coordinate.longitude
+                coordinateRepository.convertCoordinatesToAddress(
+                    coordinate.latitude, coordinate.longitude
                 )
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 listOf(
                     String.format(Locale.US, "%.3f", coordinate.latitude),
                     String.format(Locale.US, "%.3f", coordinate.longitude)
-                )
-                    .joinToString(", ")
+                ).joinToString(", ")
             }
 
             _locationUIState.update {
                 it.copy(
-                    coordinate = coordinate,
-                    hasLocation = true,
-                    address = newAddress ?: ""
+                    coordinate = coordinate, hasLocation = true, address = newAddress ?: ""
                 )
             }
             setCameraPosition(
-                target = coordinate,
-                zoom = max(_locationUIState.value.cameraPosition.zoom!!, 16.0)
+                target = coordinate, zoom = max(_locationUIState.value.cameraPosition.zoom!!, 16.0)
             )
         }
     }
@@ -94,8 +89,7 @@ class LocationScreenViewModel : ViewModel() {
             val oldZoom = it.cameraPosition.zoom
             it.copy(
                 cameraPosition = CameraPosition(
-                    target = target ?: oldTarget,
-                    zoom = zoom ?: oldZoom
+                    target = target ?: oldTarget, zoom = zoom ?: oldZoom
                 )
             )
         }
@@ -115,7 +109,7 @@ class LocationScreenViewModel : ViewModel() {
 
     fun setFav(bool: Boolean) {
         _locationUIState.update {
-            it.copy(isFavorited = bool)
+            it.copy(makeFavourite = bool)
         }
     }
 

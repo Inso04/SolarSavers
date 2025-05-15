@@ -16,7 +16,5 @@ data class Outputs(
 
 @Serializable
 data class MonthlyRadiation(
-    val year: Int,
-    val month: Int,
-    @SerialName("H(h)_m") val radiation: Double
+    val year: Int, val month: Int, @SerialName("H(h)_m") val radiation: Double
 )

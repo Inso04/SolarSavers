@@ -46,10 +46,10 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
@@ -74,8 +74,8 @@ fun ProductionScreen(
     val context = LocalContext.current
 
     // Check internet-connection
-    LaunchedEffect(Unit){
-        if (!isOnline(context)){
+    LaunchedEffect(Unit) {
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
@@ -151,7 +151,7 @@ fun ProductionScreen(
                     )
                 }
             })
-    }, snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) }, bottomBar = {
+    }, snackbarHost = { CustomSnackBar(snackBarHostState = snackBarHostState) }, bottomBar = {
         CustomBottomAppBar(
             listOf(
                 Triple(
@@ -170,12 +170,13 @@ fun ProductionScreen(
         )
     }) { innerPadding ->
 
-        if (uiState.expectedPowerProduction == 0.0)
-            LoadingScreen()
-        else if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
-            ProductionScreenLandscape(viewModel, uiState, innerPadding)
-        else
-            ProductionScreenPortrait(viewModel, uiState, innerPadding)
+        if (uiState.expectedPowerProduction == 0.0) LoadingScreen()
+        else if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) ProductionScreenLandscape(
+            viewModel,
+            uiState,
+            innerPadding
+        )
+        else ProductionScreenPortrait(viewModel, uiState, innerPadding)
 
     }
 }
@@ -227,7 +228,7 @@ fun ProductionScreenLandscape(
                 ProductionCard("Antall paneler", "${uiState.numPanels}", null)
             }
             item {
-                ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+                ProductionCard("Virkningsgrad", uiState.affectDegree.degree, null)
             }
         }
     }
@@ -264,7 +265,9 @@ fun ProductionScreenPortrait(
         }
 
         LazyVerticalGrid(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 50.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 50.dp),
             columns = GridCells.Fixed(2),
         ) {
             item {
@@ -281,7 +284,7 @@ fun ProductionScreenPortrait(
                 ProductionCard("Antall paneler", "${uiState.numPanels}", null)
             }
             item {
-                ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+                ProductionCard("Virkningsgrad", uiState.affectDegree.degree, null)
             }
         }
     }

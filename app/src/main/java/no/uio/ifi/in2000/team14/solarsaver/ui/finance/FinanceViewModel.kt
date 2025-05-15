@@ -152,12 +152,10 @@ class FinanceViewModel : ViewModel() {
 
         Log.i(
             "FinanveViewModel.calculateGovernmentalSupport",
-            "Governmental support is: $economicSavings, totalPrice is: $totalPrice, priceAfterSupport is: $priceAfterSupport, energyPriceAfterSupport: $energyPriceAfterSupport, estimatedPowerConsumption: $estimatedPowerConsumption, _dailyDataList is: $_dailyDataList"
-                    + "\nfindTotalPrice(): ${findTotalPrice()}, findSupport(): ${findSupport()}, findSupportCounter(): ${findSupportCounter()}"
+            "Governmental support is: $economicSavings, totalPrice is: $totalPrice, priceAfterSupport is: $priceAfterSupport, energyPriceAfterSupport: $energyPriceAfterSupport, estimatedPowerConsumption: $estimatedPowerConsumption, _dailyDataList is: $_dailyDataList" + "\nfindTotalPrice(): ${findTotalPrice()}, findSupport(): ${findSupport()}, findSupportCounter(): ${findSupportCounter()}"
         )
 
-        if (economicSavings.isNaN())
-            economicSavings = 0.0
+        if (economicSavings.isNaN()) economicSavings = 0.0
 
         _financeUIState.update { financeUIState ->
             financeUIState.copy(

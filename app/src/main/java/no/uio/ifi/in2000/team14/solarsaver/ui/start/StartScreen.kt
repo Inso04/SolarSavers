@@ -58,20 +58,17 @@ fun StartScreen(
 
     if (showDialog) {
         Information(
-            onDismiss = { showDialog = false },
-            infocardList = InformationCardList(
+            onDismiss = { showDialog = false }, infocardList = InformationCardList(
                 informationList = listOf(
                     listOf(
                         "Hva er SolarSaver?",
                         R.drawable.solarsaver_lilla_med_tekst_endelig_design,  // FIKS LOGO SENERE
                         "SolarSaver er en solcellepanel-app med fokus på informasjon til brukeren. Ved bruk av vær- og strømdata vil den estimere strømproduksjon og forventet økonomisk besparrelse."
-                    ),
-                    listOf(
+                    ), listOf(
                         "Hvordan bruke SolarSaver",
                         null,
                         "For å bruke SolarSaver, vil du først måtte legge inn adressen til der du ønsker å finne informasjon. Etter dette må du legge inn noe data selv. Deretter, trykk på knappen 'Beregn' for å se all informasjon SolarSaver har å tilby!"
-                    ),
-                    listOf(
+                    ), listOf(
                         "Hjelp underveis",
                         R.drawable.hjelp_button_bilde, // LEGG TIL BILDE AV HJELP-IKONET,
                         "Skulle du på noe som helst tidspunkt sitte fast eller trenge hjelp, trykk på hjelp-ikonet oppe i hjørnet av skjermen for informasjon om hva du kan gjøre på skjermen."

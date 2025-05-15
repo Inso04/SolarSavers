@@ -47,16 +47,15 @@ import androidx.compose.ui.unit.sp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
@@ -79,8 +78,8 @@ fun FinanceScreen(
     val scope = rememberCoroutineScope()
 
     // Check internet-connection
-    LaunchedEffect(Unit){
-        if (!isOnline(context)){
+    LaunchedEffect(Unit) {
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackbarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
@@ -161,8 +160,7 @@ fun FinanceScreen(
                     )
                 }
             })
-    }, snackbarHost = { CustomSnackbar(snackBarHostState) },
-        bottomBar = {
+    }, snackbarHost = { CustomSnackBar(snackBarHostState) }, bottomBar = {
         CustomBottomAppBar(
             listOf(
                 Triple(

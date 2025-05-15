@@ -61,9 +61,9 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
@@ -71,14 +71,12 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
-import kotlin.reflect.jvm.internal.impl.descriptors.Visibilities.Local
 
 // Composable for the datascreen, shown after a location on the map is chosen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
-    navController: NavController,
-    viewModel: DataViewModel
+    navController: NavController, viewModel: DataViewModel
 ) {
 
     var expanded: Boolean by rememberSaveable { mutableStateOf(false) }
@@ -102,8 +100,8 @@ fun DataScreen(
     }
 
     // Checks if the device has internet-connection and shows snackbar if not
-    LaunchedEffect(Unit){
-        if (!isOnline(context)){
+    LaunchedEffect(Unit) {
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
@@ -243,7 +241,7 @@ fun DataScreen(
                     }
                 })
         },
-        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
+        snackbarHost = { CustomSnackBar(snackBarHostState = snackBarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -389,7 +387,7 @@ fun DataScreenPortrait(
                 }
             }
             keyboardController?.hide() // closes the keyboard
-        }, enabled = isButtonEnabled , colors = ButtonColors(
+        }, enabled = isButtonEnabled, colors = ButtonColors(
             containerColor = buttonColor,
             contentColor = Color.White,
             disabledContainerColor = Color.Gray,

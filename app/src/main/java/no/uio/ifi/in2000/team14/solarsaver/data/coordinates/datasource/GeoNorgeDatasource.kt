@@ -22,32 +22,33 @@ import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model.RegionOutput
 class GeoNorgeDatasource {
 
     // ktor-client with logging
-    private val ktorHttpClient = HttpClient{
-        install(ContentNegotiation){
+    private val ktorHttpClient = HttpClient {
+        install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
-        install(Logging){
+        install(Logging) {
             logger = Logger.DEFAULT
             level = LogLevel.ALL
         }
     }
 
-    suspend fun convertAddressIntoCoordinates(address: String): AddressInfo{
+    suspend fun convertAddressIntoCoordinates(address: String): AddressInfo {
 
         // Format input to fit url for requests
         val addressFormated = address.split(" ").joinToString(separator = "%20")
 
-        val url = "https://ws.geonorge.no/adresser/v1/sok?fuzzy=false&adressetekst=$addressFormated&filtrer=adresser.representasjonspunkt&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
+        val url =
+            "https://ws.geonorge.no/adresser/v1/sok?fuzzy=false&adressetekst=$addressFormated&filtrer=adresser.representasjonspunkt&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
 
         // Serialize using AddressInfo.kt-dataclasses
-        return try{
+        return try {
             val serializedResponse: AddressOutput = ktorHttpClient.get(url).body()
-            if (serializedResponse.addresses.isNotEmpty()){
+            if (serializedResponse.addresses.isNotEmpty()) {
                 serializedResponse.addresses[0].representation
             } else {
                 throw IllegalArgumentException("Adresse ikke funnet. Vennligst sjekk adressen og prøv igjen")
             }
-        } catch (e: Exception){
+        } catch (e: Exception) {
             throw e
         }
     }
@@ -55,17 +56,18 @@ class GeoNorgeDatasource {
     suspend fun convertCoordinatesIntoAddress(lat: Double, lon: Double): CoordinateInfo {
 
         // Format input
-        val url = "https://ws.geonorge.no/adresser/v1/punktsok?lat=$lat&lon=$lon&radius=100&koordsys=4258&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
+        val url =
+            "https://ws.geonorge.no/adresser/v1/punktsok?lat=$lat&lon=$lon&radius=100&koordsys=4258&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
 
         // Serialize using AddressInfo.kt-dataclasses
         return try {
             val serializedResponse: CoordinateOutput = ktorHttpClient.get(url).body()
-            if (serializedResponse.addresses.isNotEmpty()){
+            if (serializedResponse.addresses.isNotEmpty()) {
                 serializedResponse.addresses[0]
             } else {
                 throw IllegalArgumentException("Ingen adresse i nærheten funnet")
             }
-        } catch (e: Exception){
+        } catch (e: Exception) {
             throw e
         }
     }
@@ -73,17 +75,18 @@ class GeoNorgeDatasource {
     suspend fun getRegionFromCoordinates(lat: Double, lon: Double): RegionInfo {
 
         // Format
-        val url = "https://ws.geonorge.no/adresser/v1/punktsok?lat=$lat&lon=$lon&radius=100000&koordsys=4258&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
+        val url =
+            "https://ws.geonorge.no/adresser/v1/punktsok?lat=$lat&lon=$lon&radius=100000&koordsys=4258&utkoordsys=4258&treffPerSide=1&side=0&asciiKompatibel=true"
 
         // Serialize using AddressInfo.kt-dataclasses
         return try {
             val serializedResponse: RegionOutput = ktorHttpClient.get(url).body()
-            if (serializedResponse.addresses.isNotEmpty()){
+            if (serializedResponse.addresses.isNotEmpty()) {
                 serializedResponse.addresses[0]
             } else {
                 throw IllegalArgumentException("Ingen region funnet")
             }
-        } catch (e: Exception){
+        } catch (_: Exception) {
             throw IllegalArgumentException("Ingen region funnet")
         }
     }

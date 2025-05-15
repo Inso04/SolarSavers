@@ -50,10 +50,10 @@ import no.uio.ifi.in2000.team14.solarsaver.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.FavouriteScreen
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
@@ -71,7 +71,7 @@ import org.ramani.compose.UiSettings
 fun LocationScreen(navController: NavController, viewModel: LocationScreenViewModel) {
 
     val state by viewModel.locationUIState.collectAsState()
-    val favState = rememberSaveable { mutableStateOf(state.isFavorited) }
+    val favState = rememberSaveable { mutableStateOf(state.makeFavourite) }
 
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -150,7 +150,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ), 0
             )
         },
-        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
+        snackbarHost = { CustomSnackBar(snackBarHostState = snackBarHostState) },
     ) { innerPadding ->
         // logic for info/help button
         if (state.showDialog) {

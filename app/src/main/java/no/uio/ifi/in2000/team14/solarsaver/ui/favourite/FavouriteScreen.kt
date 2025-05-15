@@ -180,15 +180,6 @@ fun FavouriteScreen(
                     modifier = Modifier.padding(16.dp),
                     textAlign = TextAlign.Center
                 )
-                Button(
-                    onClick = { navController.navigate(LocationScreen(true)) },
-                    modifier = Modifier
-                        .padding(vertical = 8.dp)
-                        .fillMaxWidth(0.9f)
-                        .height(48.dp),
-                ) {
-                    Text("+ Legg til favoritter")
-                }
             } else {
                 // Show list of stored favorites and button
                 LazyColumn(
@@ -218,20 +209,16 @@ fun FavouriteScreen(
                         }
 
                     }
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Button(
-                            onClick = { navController.navigate(LocationScreen(true)) },
-                            modifier = Modifier
-                                .padding(vertical = 8.dp)
-                                .fillMaxWidth(0.9f)
-                                .height(48.dp),
-                        ) {
-                            Text("+ Legg til favoritter")
-                        }
-                    }
                 }
+            }
+            Button(
+                onClick = { navController.navigate(LocationScreen(true)) },
+                modifier = Modifier
+                    .padding(vertical = 30.dp)
+                    .fillMaxWidth(0.9f)
+                    .height(48.dp),
+            ) {
+                Text("+ Legg til favoritter")
             }
         }
     }

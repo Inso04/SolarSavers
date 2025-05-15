@@ -225,7 +225,8 @@ class FinanceViewModel : ViewModel() {
                 kWhPerMonth = 0.0,
                 area = "NO1",
                 finished = false,
-                internationalPointer = false
+                internationalPointer = false,
+                power = ""
             )
         }
     }

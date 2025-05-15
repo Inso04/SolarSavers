@@ -46,7 +46,7 @@ data class InformationCardList(
                 ), listOf(
                     "Hvordan fjerne favoritt?",
                     null,
-                    "På denne siden, trykk på fjern-knappen ved siden av adressen."
+                    "På denne siden, trykk på 'slett favoritt'-knappen under adressen."
                 )
             )
         )

@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
-import org.junit.jupiter.api.Assertions.assertEquals
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class PowerProductionCalculationTest {
@@ -16,7 +16,8 @@ class PowerProductionCalculationTest {
         val roofDirection = "SØR"
 
         // Act
-        val result = calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
+        val result =
+            calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
 
         // Assert
         assertEquals(1000.0 * 50.0 * 1.0 * 1.0 * 1.0 * 0.2175, result)
@@ -32,7 +33,8 @@ class PowerProductionCalculationTest {
         val roofDirection = "SØR"
 
         // Act
-        val result = calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
+        val result =
+            calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
 
         // Assert
         assertEquals(1000.0 * 50.0 * 1.0 * 1.0 * 0.9 * 0.2175, result)
@@ -48,7 +50,8 @@ class PowerProductionCalculationTest {
         val roofDirection = "SØR"
 
         // Act
-        val result = calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
+        val result =
+            calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
 
         // Assert
         assertEquals(1000.0 * 50.0 * 1.0 * 1.0 * 0.9 * 0.2175, result)
@@ -64,7 +67,8 @@ class PowerProductionCalculationTest {
         val roofDirection = "VEST"
 
         // Act
-        val result = calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
+        val result =
+            calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
 
         // Assert
         assertEquals(1000.0 * 50.0 * 0.9 * 1.0 * 1.0 * 0.2175, result)
@@ -80,7 +84,8 @@ class PowerProductionCalculationTest {
         val roofDirection = "SØR"
 
         // Act
-        val result = calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
+        val result =
+            calculatePowerProduction(radiation, temperature, roofArea, roofDegrees, roofDirection)
 
         // Assert
         assertEquals(1000.0 * 50.0 * 1.0 * 0.9 * 1.0 * 0.2175, result)

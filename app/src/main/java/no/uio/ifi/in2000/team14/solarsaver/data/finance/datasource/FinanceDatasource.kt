@@ -36,10 +36,7 @@ class FinanceDatasource {
 
     // Same procedure: Format -> serialize -> return responses or throw errors
     suspend fun getFinanceDataForDate(
-        year: String,
-        month: String,
-        day: String,
-        area: String
+        year: String, month: String, day: String, area: String
     ): List<FinanceInfo>? {
         // needed to split the url with a '+' due to it not being able to handle the underscore at $day_$area
         Log.d("RunningTestBefore", "Dette er før krasj")
@@ -56,10 +53,10 @@ class FinanceDatasource {
 
         } catch (e: UnknownHostException) {
             throw e
-        } catch (e: NoTransformationFoundException) {  // Invalid date
+        } catch (_: NoTransformationFoundException) {  // Invalid date
             Log.w("DateWarning", "$year-$month-$day is not a legal date")
             null
-        } catch (e: JsonConvertException) {
+        } catch (_: JsonConvertException) {
             Log.w("ConvertWarning", "$year-$month-$day is date. $area is area")
             null
         }

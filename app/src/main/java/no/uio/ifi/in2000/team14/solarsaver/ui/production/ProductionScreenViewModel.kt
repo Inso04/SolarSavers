@@ -23,7 +23,7 @@ class ProductionScreenViewModel : ViewModel() {
         roofArea: Double,
         roofDirection: Name,
         radiation: Double,
-    ){
+    ) {
         _productionUIState.update {
             it.copy(
                 latitude = lat,
@@ -44,26 +44,28 @@ class ProductionScreenViewModel : ViewModel() {
         }
     }
 
-    fun calculateNumPanels(area: Double){
+    fun calculateNumPanels(area: Double) {
         _productionUIState.update {
-            it.copy(numPanels = floor(area/1.6).toInt())
+            it.copy(numPanels = floor(area / 1.6).toInt())
         }
     }
 
-    fun calculatePerPanel(incomingEnergy: Double){
+    fun calculatePerPanel(incomingEnergy: Double) {
         _productionUIState.update {
             it.copy(perPanel = (incomingEnergy * 1.6).roundToInt())
         }
     }
 
 
-    fun setAffectDegree(direction: Name){
-        _productionUIState.update{
-            it.copy(affectDegree = when(direction){
-                Direction.NORTH -> AffectDegree.BAD
-                Direction.SOUTH -> AffectDegree.GOOD
-                else -> AffectDegree.OKAY
-            })
+    fun setAffectDegree(direction: Name) {
+        _productionUIState.update {
+            it.copy(
+                affectDegree = when (direction) {
+                    Direction.NORTH -> AffectDegree.BAD
+                    Direction.SOUTH -> AffectDegree.GOOD
+                    else -> AffectDegree.OKAY
+                }
+            )
         }
     }
 
@@ -72,6 +74,7 @@ class ProductionScreenViewModel : ViewModel() {
             it.copy(zoom = it.zoom * 1.02)
         }
     }
+
     fun zoomOut() {
         _productionUIState.update {
             it.copy(zoom = it.zoom * 0.98)
@@ -96,25 +99,25 @@ class ProductionScreenViewModel : ViewModel() {
         }
     }
 
-    fun setOnline(value: Boolean){
+    fun setOnline(value: Boolean) {
         _productionUIState.update {
             it.copy(isOnline = value)
         }
     }
 
-    fun resetUIState(){
+    fun resetUIState() {
         _productionUIState.update {
             it.copy(
-            expectedPowerProduction = 0.0,
-            roofDirection = Direction.NORTH,
-            snackBarMessage = null,
-            latitude = 0.0,
-            longitude = 0.0,
-            zoom = 16.0,
-            showDialog = false,
-            affectDegree = AffectDegree.GOOD,
-            numPanels = 0,
-            perPanel = 0,
+                expectedPowerProduction = 0.0,
+                roofDirection = Direction.NORTH,
+                snackBarMessage = null,
+                latitude = 0.0,
+                longitude = 0.0,
+                zoom = 16.0,
+                showDialog = false,
+                affectDegree = AffectDegree.GOOD,
+                numPanels = 0,
+                perPanel = 0,
             )
         }
     }

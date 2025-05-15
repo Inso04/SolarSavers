@@ -8,31 +8,31 @@ open class CoordinateRepository {
     private val datasource = GeoNorgeDatasource()
 
     // Returns a list of size 2, where list[0] = latitude, list[1] = longitude
-    suspend fun convertAddressToCoordinates(address: String): LatLng?{
+    suspend fun convertAddressToCoordinates(address: String): LatLng? {
 
         return try {
             val result = datasource.convertAddressIntoCoordinates(address)
             LatLng(result.lat, result.lon)
-        } catch (e: IllegalArgumentException){
+        } catch (e: IllegalArgumentException) {
             throw e
-        } catch (e: Exception){
+        } catch (e: Exception) {
             throw e
         }
     }
 
-    open suspend fun convertCoordinatesToAddress(lat: Double, lon: Double): String?{
+    open suspend fun convertCoordinatesToAddress(lat: Double, lon: Double): String? {
 
         return try {
             val result = datasource.convertCoordinatesIntoAddress(lat, lon)
             result.addressText
-        } catch (e: IllegalArgumentException){
+        } catch (e: IllegalArgumentException) {
             throw e
-        } catch (e: Exception){
+        } catch (e: Exception) {
             throw e
         }
     }
 
-    suspend fun getRegionFromCoordinates(lat: Double, lon: Double): String?{
+    suspend fun getRegionFromCoordinates(lat: Double, lon: Double): String? {
 
         // Ranges for which region the coordinate belongs to (manually written)
         val regions = listOf(
@@ -48,9 +48,9 @@ open class CoordinateRepository {
             "NO1", "NO2", "NO3", "NO4", "NO5"
         )
 
-        val result = try{
+        val result = try {
             datasource.getRegionFromCoordinates(lat, lon).municipality
-        } catch (e: Exception){
+        } catch (e: Exception) {
             throw e
         }
 
@@ -58,7 +58,7 @@ open class CoordinateRepository {
 
         // Check what region the response outputs, if none it defaults to 0 ("NO1")
         regions.forEachIndexed { count, pair ->
-            if (result.toInt() in pair.first || result.toInt() in pair.second){
+            if (result.toInt() in pair.first || result.toInt() in pair.second) {
                 indexFound = count
             }
         }

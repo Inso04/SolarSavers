@@ -1,7 +1,10 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.*
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -28,8 +31,7 @@ class AddressConversionTest {
     @BeforeEach
     fun setUp() {
         viewModel = LocationScreenViewModel()
-        viewModel._coordinateRepository =
-            TestCoordinateRepository()
+        viewModel.coordinateRepository = TestCoordinateRepository()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

@@ -17,8 +17,7 @@ data class AddressMeta(
 
 @Serializable
 data class AddressInfo(
-    val lat: Double,
-    val lon: Double
+    val lat: Double, val lon: Double
 )
 
 @Serializable

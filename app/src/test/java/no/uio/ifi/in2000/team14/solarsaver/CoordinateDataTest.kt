@@ -1,15 +1,15 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
-import org.junit.jupiter.api.Assertions.assertEquals
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
 class CoordinateDataTest {
 
     @Test
-    fun test_address_to_coordinate_conversion_from_api() = runTest{
+    fun test_address_to_coordinate_conversion_from_api() = runTest {
 
         // Arrange
         val repo = CoordinateRepository()
@@ -25,7 +25,7 @@ class CoordinateDataTest {
     }
 
     @Test
-    fun test_invalid_address_conversion() = runTest{
+    fun test_invalid_address_conversion() = runTest {
 
         // Arrange
         val repo = CoordinateRepository()

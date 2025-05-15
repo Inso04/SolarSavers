@@ -2,7 +2,6 @@ package no.uio.ifi.in2000.team14.solarsaver.ui.weather
 
 import android.annotation.SuppressLint
 import android.content.res.Configuration
-import androidx.annotation.FractionRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -47,12 +47,12 @@ import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationDialog
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
@@ -69,20 +69,20 @@ fun WeatherScreen(
 
     val state by viewModel.weatherUIState.collectAsState()
     val isLandscape =
-        LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val snackBarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     // Check internet-connection
-    LaunchedEffect(Unit){
-        if (!isOnline(context)){
+    LaunchedEffect(Unit) {
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
     }
-    // Display snackbarMessage
+    // Display snackBarMessage
     LaunchedEffect(state.snackBarMessage) {
         state.snackBarMessage?.let {
             scope.launch {
@@ -93,7 +93,7 @@ fun WeatherScreen(
     }
 
     if (state.showDialog) {
-        Information(
+        InformationDialog(
             onDismiss = { viewModel.hideDialog() }, InformationCardList(
                 informationList = listOf(
                     listOf(
@@ -165,8 +165,7 @@ fun WeatherScreen(
                     )
                 }
             })
-    }, snackbarHost = { CustomSnackbar(snackBarHostState) },
-        bottomBar = {
+    }, snackbarHost = { CustomSnackBar(snackBarHostState) }, bottomBar = {
         CustomBottomAppBar(
             listOf(
                 Triple(
@@ -191,8 +190,7 @@ fun WeatherScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(innerPadding)
-                    .padding(horizontal = 15.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(horizontal = 15.dp), horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = "Gjennomsnittlige værvariabler for din lokasjon i løpet av et år",
@@ -300,6 +298,7 @@ fun WeatherCard(
     }
 }
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun WeatherScreenPreview() {

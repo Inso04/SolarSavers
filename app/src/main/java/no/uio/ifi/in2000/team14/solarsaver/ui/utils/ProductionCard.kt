@@ -27,9 +27,7 @@ fun ProductionCard(header: String, data: String, footer: String?) {
         elevation = CardDefaults.cardElevation(5.dp)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxSize(),
-            contentAlignment = Alignment.Center
+            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
         ) {
             Column(
                 verticalArrangement = Arrangement.Center,
@@ -47,8 +45,7 @@ fun ProductionCard(header: String, data: String, footer: String?) {
                     style = MaterialTheme.typography.titleLarge
                 )
                 Text(
-                    text = footer ?: "",
-                    style = MaterialTheme.typography.titleMedium
+                    text = footer ?: "", style = MaterialTheme.typography.titleMedium
                 )
             }
         }

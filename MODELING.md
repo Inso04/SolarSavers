@@ -1,9 +1,3 @@
-■ Beskrivelse og diagrammer, vi anbefaler å generere dem med
-Mermaid som vist på forelesning. Se kravene til modellering
-lenger ned i dette dokumentet. Ha med hvorfor diagrammet er
-valgt og hva dere ønsker å med det.
-
-
 # Sekvensdiagram
 Requirements: 
 - The user has a working phone with internet/wifi
@@ -74,38 +68,54 @@ App->>Bruker: Shows todays cloud-, radiation-, snowlevel and temp
 ```
 
 # Aktivitetsdiagram
+Requirements: 
+- The user has a working phone with internet/wifi
+- The address written during the diagram exists in Norway
+- The app is "fresh", meaning no favorites added
+- The user knows the area and degree for the roof, and estimated power usage
 ```mermaid
 flowchart TB
     Start((Start))
+
     Address([Fill in address])
     Roof([Fill in area, angle & direction for roof])
+    Finance([Fill inn estimated power usage])
     AddrToCoord([Convert address to coordinates])
 
     getRad([Get radiation data])
     getWeather([Get historical weather data])
     calculate([Calculate power production])
 
-    Info([Show expected power production])
+    PowerInfo([Show expected power production])
+    FinanceInfo([Show expected saving and support])
+    WeatherInfo([Show expected weather today])
 
     Snack1([Show Snackbar with 'Invalid Address'])
     Snack2([Show Snackbar with 'Error fetching radiation data'])
     Snack3([Show Snackbar with 'Error fetching weather data'])
 
-    Button{Click on 'Beregn estimert energi' button}
+    Startbutton{Click on 'Kom i gang' button}
+    Donebutton{Click on keyboard's done button}
+    RadButton{Click on 'Beregn estimert energi' button}
+    FinanceButton{Click on finance button on bottombar}
+    WeatherButton{Click on weather button on bottombar}
+
     ConSuccess{Is conversion successful?}
     RadSuccess{Is radiation data successful?} 
     WeatherSuccess{Is weather data successful?} 
 
     End((End))
 
-    Start-->Address
-    Address-->Roof
-    Roof-->Button
-    Button-->AddrToCoord
-
+    Start-->Startbutton
+    Startbutton-->Address
+    Address-->Donebutton
+    Donebutton-->AddrToCoord
     AddrToCoord-->ConSuccess
-    ConSuccess-- YES -->getRad
+    
+    ConSuccess-- YES -->Roof
     ConSuccess-- NO -->Snack1
+    Roof-->RadButton
+    RadButton-->getRad
 
     getRad-->RadSuccess
     RadSuccess-- YES -->getWeather
@@ -115,164 +125,342 @@ flowchart TB
     WeatherSuccess-- YES -->calculate
     WeatherSuccess-- NO -->Snack3
 
-    calculate-->Info
+    calculate-->PowerInfo
+    PowerInfo-->FinanceButton
+    FinanceButton-->Finance
+    Finance-->FinanceInfo
+
+    FinanceInfo-->WeatherButton
+    WeatherButton-->WeatherInfo
 
     Snack1-->End
     Snack2-->End
     Snack3-->End
-    Info-->End
+    WeatherInfo-->End
 ```
 
 # Klassediagram
-Klassediagrammet er her for at utviklere skal ha oversikt over hvilke klasser vi har i appen og sammenhengene mellom dem.
+Klassediagrammene er her for at utviklere skal ha oversikt over hvilke klasser vi har i appen og sammenhengene mellom dem.
+## Klasser separat fra den større klassegrafen
 ```mermaid
 classDiagram
 direction LR
+    %% Other stuff
+    class FinanceInfo {
+        +NOK_per_kWh: Double,
+        +EUR_per_kWh: Double,
+        +EXR: Double,
+        +time_start: String,
+        +time_end: String
+    }
+
+    class AppDatabase {
+            <<Abstract>>
+            +favouriteDao(): FavouriteDao*
+    }
+
+    class InformationCardList {
+        +informationList: List~List~Any?~~
+        +forFavorites(): InformationCardList
+    }
+
+    class CoordinateOutput {
+        +addresses: List~CoordinateInfo~
+    }
+    class CoordinateInfo {
+        +addressText: String
+    }
+    CoordinateOutput "1" --* "*" CoordinateInfo
+
+    class RegionOutput {
+        +addresses: List~RegionInfo~
+    }
+    class RegionInfo {
+        +municipality: String
+    }
+    RegionOutput "1" --* "*" RegionInfo
+
+    class AddressOutput {
+        +addresses: List~AddressMeta~
+    }
+    class AddressMeta {
+        +representation: AddressInfo
+    }
+    class AddressInfo {
+        +lat: Double,
+        +lon: Double
+    }
+    AddressOutput "1" --* "*" AddressMeta
+    AddressMeta "1" --* "*" AddressInfo
+
+    class MetaDataLocation {
+        +data List~LocationInfo~
+    }
+    class LocationInfo {
+        +id: String
+    }
+    MetaDataLocation "1" --* "*" LocationInfo
+
+    class RadiationOutputs {
+        +outputs: Outputs
+    }
+    class Outputs {
+        +monthly: List~MonthlyRadiation~
+    }
+    class MonthlyRadiation {
+        +year: Int,
+        +Month: Int,
+        +radiation: Double,
+    }
+    RadiationOutputs "1" --* "*" Outputs
+    Outputs "1" --* "*" MonthlyRadiation
+
+    class OutputObservation {
+        +data: List~ObservationMetaData~
+    }
+    class ObservationMetaData {
+        +Observations: List~ObservationInfo~
+    }
+    class ObservationInfo {
+        elementId: String
+        +value: Double
+    }
+    OutputObservation "1" --* "*" ObservationMetaData
+    ObservationMetaData "1" --* "*" ObservationInfo
+```
+
+## Viewmodels og deres relasjoner
+```mermaid
+classDiagram
+direction TB
 %% Class definitions
-    %% UI Layer
-    class MainActivity {
-        +onCreate(savedInstanceState: Bundle)
-    }
-    class DataScreen {
-        +DataScreen(navController: NavController, viewModel: DataViewModel, modifier: Modifier)
-    }
+
+    %% UI Layer -  ViewModels
     class DataViewModel {
         -_weatherRepository: WeatherRepository
         -_radiationRepository: RadiationRepository
-        -_dataUIState: MutableStateFlow<DataUIState>
         -solarPowerJob: Job?
-        +dataUIState: StateFlow<DataUIState>
+        -favouriteDao: FavouriteDao
+        -resViewModel: ResultViewModel
+        -_dataUIState: MutableStateFlow~DataUIState~
+        +dataUIState: StateFlow~DataUIState~
         +setPosition(latitude: Double, longitude: Double)
+        +updateStatesFromFavorites(area: String, degrees: String, direction: Name)
         +onButtonClick()
-        +calculateSolarPower()
+        +setAddressAndFav(address: String, fav: Boolean)
+        -calculateSolarPower()
         -getOneYearTimeFrame(): String
         -setSnackBarMessage(msg: String)
+        +onChangedNickName(): Boolean
+        +clearErrorMessage()
+        +updateNicknameDialog()
+        +updateNickame(name: String)
         +clearSnackBarMessage()
         +updateArea(value: String)
         +updateDegrees(value: String)
         +updateDirection(value: Name)
         +zoomIn()
         +zoomOut()
+        +showDialog()
+        +hideDialog()
+        +setOnline(value: Boolean)
+        +resetUIState()
     }
-    class DataUIState {
-        +expectedPowerProduction: Double
-        +incomingSolarEnergy: Double
-        +temperature: Double
-        +roofArea: String
-        +roofDegrees: String
-        +roofDirection: Name
-        +snackBarMessage: String?
-        +latitude: Double
-        +longitude: Double
-        +zoom: Double
+    class FavouriteScreenViewModel {
+        -dataViewModel: DataViewModel
+        -_uiState: MutableStateFlow~FavouriteUIState~
+        +uiState: StateFlow~FavouriteUIState~
+        -favouriteDao: FavouriteDao
+        +setFavouriteToEdit(favorite: Favourite?)
+        +setFavouriteToDelete(favorite: Favourite?)
+        +updateFavourites()
+        +onChosenFavourite(fav: Favourite)
+        +setEditDialog(value: Boolean)
+        +onChangedLabel(oldLabel: String, newLabel: String)
+        +onDeleteFavourite(fav: Favourite)
+        +onInputChange(nickname: String)
+        +setOnline(value: Boolean)
+        +setSnackBarMessage(value: String?)
+        +setShowInfoDialog(value: Boolean)
     }
-
-    class LocationScreen {
-            +LocationScreen(navController: NavController, viewModel: LocationScreenViewModel)
-        }
+    class FinanceViewModel {
+        -_financeRepository: FinanceRepository
+        -coordinateRepository: CoordinateRepository
+        -_financeUIState: MutableStateFlow~FinanceUIState~
+        +financeUIState: StateFlow~FinanceUIState~
+        -_financeUIStateGetter: FinanceUIState
+        -_dailyDataList: List~Double~
+        +setUIState(lat: Double, lon: Double, kwh: Double)
+        +runCalculations()
+        -findDailyCost(year: Int, month: Int, day: Int, area: String)
+        +calculateGovernmentalSupport()
+        +calculateEnovaSupport()
+        +calculateEstimatedSavingsPerMonth()
+        +resetUIState()
+        +setPower(power: String)
+        +showDialog()
+        +hideDialog()
+        +setSnackBarMessage(value: String?)
+        +setOnline(value: Boolean)
+    }
     class LocationScreenViewModel {
         -_coordinateRepository: CoordinateRepository
-        -_locationUIState: MutableStateFlow<LocationUIState>
-        +locationUIState: LocationUIState
+        -_locationUIState: MutableStateFlow~LocationUIState~
+        +locationUIState: StateFlow~LocationUIState~
         +onAddressChange(newString: String)
         +onAddressCommitted()
-        +onCoordinateChange(coordinate: LatLng, onTap: Boolean)
+        +onCoordinateChange(coordinate: LatLng)
         +zoomIn()
         +zoomOut()
         -setCameraPosition(target: LatLng?, zoom: Double?)
         -isValidAddress(address: String): Boolean
         -setSnackBarMessage(msg: String?)
+        +setFav(bool: Boolean)
         +clearSnackBarMessage()
+        +showDialog()
+        +hideDialog()
+        +setOnline(value: Boolean)
     }
-    class LocationUIState {
-            +address: String
-            +coordinate: LatLng?
-            +cameraPosition: CameraPosition
-            +hasLocation: Boolean
-            +snackBarMessage: String?
-        }
-
-    %% Data Layer - Repositories
-    class CoordinateRepository {
-        -datasource: GeoNorgeDatasource
-        +convertAddressToCoordinates(address: String,): List<Double>
+    class ProductionScreenViewModel {
+        -_productionUIState: MutableStateFlow~ProductionUIState~
+        +productionUIState: StateFlow~ProductionUIState~
+        +setUIState(lat: Double, lon: Double, powerProd: Double, roofArea: Double, direction: Name, radiation: Double)
+        -setSnackBarMessage(msg: String?)
+        +calculateNumPanels(area: Double)
+        +calculatePerPanel(incomingEnergy: Double)
+        +setAffectDegree(direction: Name)
+        +zoomIn()
+        +zoomOut()
+        +clearSnackBarMessage()
+        +showDialog()
+        +hideDialog()
+        +setOnline(value: Boolean)
+        +resetUIState()
     }
-    class RadiationRepository {
-        -datasource: RadiationDatasource
-        +getRadiationData(latitude: Double, longitude: Double): List<Double>
-        +getRadiationDataForMonth(latitude: Double, longitude: Double, month: Int): Double
-        -calculateAverage(items: List<MonthlyRadiation>): List<Double>
+    class ResultViewModel {
+        -weatherViewModel: WeatherViewModel
+        -financeViewModel: FinanceViewModel
+        -productionViewModel: ProductionScreenViewModel
+        +setAllUIStatesAndCallFunctions(lat: Double, lon: Double, cluod: Double, Snow: Double, Radiation: Double, powerProd: Double, roofArea: Double, roofDirection: Name)
+        +resetUIStates()
     }
-    class WeatherRepository {
-        -datasource: FrostDatasource
-        +getCurrentWeatherData(longitude: Double, latitude: Double): List<Double>
-        +getHistoricalAverageWeatherData(longitude: Double, latitude: Double, timeframe: String): List<Double>
-    }
-
-    %% Data Layer - Datasources
-    class GeoNorgeDatasource {
-        -ktorHttpClient: HttpClient
-        +convertAddressIntoCoordinates(address: String): AddressInfo
-    }
-    class RadiationDatasource {
-        -ktorHttpClient: HttpClient
-        +getRadiationForLocation(latitude: Double, longitude: Double): List<MonthlyRadiation>
-    }
-    class FrostDatasource {
-        -clientId: String
-        -clientPassword: String
-        -ktorHttpClient: HttpClient
-        +getLocationInfo(longitude: Double, latitude: Double, timeframe: String): List<LocationInfo>
-        +getObservations(ids: List<String>, timeframe: String): List<ObservationInfo>
+    class WeatherViewModel {
+        -_weatherUIState: MutableStateFlow~WeatherUIState~
+        +weatherUIState: StateFlow~WeatherUIState~
+        +setUIState(cloud: Double, snow: Double, temperature: Double, radiation: Double)
+        +showDialog()
+        +hideDialog()
+        +calculateSnowLevel(): String
+        +calculateCloudLevel(): String
+        +calculateRadiationLevel(): String
+        +setOnline(value: Boolean)
+        +resetUIState()
+        -setSnackBarMessage(msg: String?)
     }
 
-    %% Model Layer - Data Classes
-    class AddressInfo {
+    %% UI Layer - States
+    class DataUIState {
+        +address: String 
+        +expectedPowerProduction: Double 
+        +incomingSolarEnergy: Double 
+        +temperature: Double 
+        +roofArea: String 
+        +roofDegrees: String 
+        +roofDirection: Name 
+        +snackBarMessage: String? 
+        +latitude: Double 
+        +longitude: Double 
+        +cloud: Double 
+        +snow: Double 
+        +zoom: Double 
+        +showDialog: Boolean 
+        +errorMessage: String? 
+        +nickname: String 
+        +isFavourited: Boolean 
+        +jobFinished: Boolean 
+        +showNicknameDialog: Boolean 
+        +hasInternet: Boolean
+    }
+    class FavouriteUIState {
+        +favorites: List~Favourite~
+        +labelInput: String
+        +showDialog: Boolean
+        +showEditDialog: Boolean
+        +snackbarMessage: String?
+        +showInfoDialog: Boolean
+        +itemToEdit: Favourite?
+        +itemToDelete: Favourite?
+        +hasInternet: Boolean
+    }
+    class FinanceUIState {
+        +dailyDataList: List~Double~
+        +savingsPerMonth: Double
+        +governmentalSupport: Double
+        +enovaSupport: Int
         +lat: Double
         +lon: Double
+        +finished: Boolean
+        +power: String
+        +showDialog: Boolean
+        +snachBarMessage: String?
+        +hasInternet: Boolean
+        +kWhPerMonth: Double
+        +area: String
+        +internationalPointer: Boolean
     }
-    class AddressOutput {
-        +addresses: List<AddressMeta>
+    class LocationUIState {
+        +address: String
+        +coordinate: LatLng?
+        +cameraPosition: CameraPosition
+        +hasLocation: Boolean
+        +snackBarMessage: String?
+        +showDialog: Boolean
+        +isFavorited: Boolean
+        +hasInternet: Boolean
     }
-    class AddressMeta {
-        +representation: AddressInfo
+    class ProductionUIState {
+        +expectedPowerProduction: Double
+        +roofDirection: Name
+        +snackBarMessage: String?
+        +latitude: Double
+        +longitude: Double
+        +zoom: Double
+        +showDialog: Boolean
+        +affectDegree: AffectDegree
+        +numPanels: Int
+        +perPanel: Int
+        +isOnline: Boolean
     }
-    class MonthlyRadiation {
-        +year: Int
-        +month: Int
+    class WeatherUIState {
+        +cloud: Double
+        +temperature: Double
+        +snow: Double
         +radiation: Double
-    }
-    class RadiationOutputs {
-        +outputs: Outputs
-    }
-    class Outputs {
-        +monthly: List<MonthlyRadiation>
-    }
-    class LocationInfo {
-        +id: String
-    }
-    class MetaDataLocation {
-        +data: List<LocationInfo>
-    }
-    class ObservationInfo {
-        +elementId: String
-        +value: Double
-    }
-    class OutputObservation {
-        +data: List<ObservationMetaData>
-    }
-    class ObservationMetaData {
-        +observations: List<ObservationInfo>
+        +radiationSummer: Double
+        +radiationWinter: Double
+        +showDialog: Boolean
+        +snackBarMessage: String?
+        +hasInternet: Boolean
     }
 
-    %% Utility Functions (as standalone)
-    class Calculations {
-        +calculatePowerProduction(radiation: Double, roofArea: Double, roofDegrees: Double, roofDirection: String): Double
-        +calculateNetRadiation(radiation: Double, temperature: Double, cloudiness: Double, snowLevel: Double): Double
+    %% UI Layer - Utils
+    class AffectDegree {
+        <<enumeration>>
+        +GOOD
+        +OKAY
+        +BAD
     }
-
-    %% Enums and Interfaces
+    class PriceArea {
+        <<enumeration>>
+        +NO1
+        +NO2
+        +NO3
+        +NO4
+        +NO5
+        +fetchName(): String
+    }
     class Direction {
+        <<enumeration>>
         +NORTH
         +SOUTH
         +EAST
@@ -280,55 +468,122 @@ direction LR
         +fetchName(): String
     }
     class Name {
-        <<interface>>
+        <<Interface>>
         +fetchName(): String
     }
 
+    %% Data Layer - Repositories
+    class CoordinateRepository {
+        -datasource: GeoNorgeDatasource
+        +convertAddressToCoordinates(address: String,): LatLng?
+        +convertCoordinatesToAddress(lat: Double, lon: Double): String?
+        +getRegionFromCoordinates(lat: Double, lon: Double): String?
+    }
+    class FavouriteDao {
+        <<Interface>>
+        +getAll(): List~Favourite~
+        +findByName(nickname: String): Favourite?
+        +insertAll(vararg favourites: Favourite)
+        +delete(favourite: Favourite)
+        +updateNickname(oldNickName: String, newNickName: String)
+    }
+    class FinanceRepository {
+            -_datasource: FinanceDataSource
+            +getFinanceDataForDate(year: Int, month: Int, day: Int, area: String): List~Double~
+    }
+    class RadiationRepository {
+        -datasource: RadiationDatasource
+        +getRadiationData(latitude: Double, longitude: Double): List~Double~
+        +getRadiationDataForMonth(latitude: Double, longitude: Double, month: Int): Double
+        -calculateAverage(items: List~MonthlyRadiation~): List~Double~
+    }
+    class WeatherRepository {
+        -datasource: FrostDatasource
+        +getCurrentWeatherData(longitude: Double, latitude: Double): List~Double~
+        +getHistoricalAverageWeatherData(longitude: Double, latitude: Double, timeframe: String): List~Double~
+    }
+
+    %% Data Layer - Datasources
+    class GeoNorgeDatasource {
+        -ktorHttpClient: HttpClient
+        +convertAddressIntoCoordinates(address: String): AddressInfo
+        +updateNickname(oldNickName: String, newNickName: String)
+        +fun getRegionFromCoordinates(lat: Double, lon: Double): RegionInfo
+    }
+    class FinanceDataSource {
+            -ktorHttpClient: HttpClient
+            +getFinanceDataForDate(year: String, month: String, day: String, area: String): List~FinanceInfo~
+    }
+    class RadiationDatasource {
+        -ktorHttpClient: HttpClient
+        +getRadiationForLocation(latitude: Double, longitude: Double): List~MonthlyRadiation~
+    }
+    class FrostDatasource {
+        -clientId: String
+        -clientPassword: String
+        -ktorHttpClient: HttpClient
+        +getLocationInfo(longitude: Double, latitude: Double, timeframe: String): List~LocationInfo~
+        +getObservations(ids: List~String~, timeframe: String): List~ObservationInfo~
+    }
+
+    %% DataLayer - Model (data classes)
+    class Favourite {
+        +nickname: String,
+        +address: String,
+        +lat: Double,
+        +lon: Double,
+        +area: String,
+        +degrees: String,
+        +direction: String,
+    }
+
    %% Class Relations
-    %% UI Layer
-    MainActivity "1" --* "1" DataScreen : Launches
-    MainActivity "1" --* "1" LocationScreen : Launches
+    %% UI Layer - ViewModels to the left
+    ResultViewModel "1" --> "1" FinanceViewModel
+    ResultViewModel "1" --> "1" ProductionScreenViewModel
+    ResultViewModel "1" --> "1" WeatherViewModel
 
-    DataScreen "1" --* "1" DataViewModel : Uses
-    DataViewModel "1" --* "1" DataUIState : Manages
-    DataViewModel "1" --* "1" RadiationRepository : Depends on
-    DataViewModel "1" --* "1" WeatherRepository : Depends on
-    DataViewModel "1" --* "1" Calculations : Calls
-    DataUIState "1" --* "1" Name : Holds
+    DataViewModel "1" --* "1" WeatherRepository
+    DataViewModel "1" --* "1" RadiationRepository
+    DataViewModel "1" --> "1" FavouriteDao
+    DataViewModel "1" --> "1" ResultViewModel
+    DataViewModel "1" --* "1" DataUIState
 
-    LocationScreen "1" --* "1" LocationScreenViewModel : Uses
-    LocationScreenViewModel "1" --* "1" LocationUIState : Manages
-    LocationScreenViewModel "1" --* "1" CoordinateRepository: Depends on
+    FavouriteScreenViewModel "1" --> "1" DataViewModel
+    FavouriteScreenViewModel "1" --* "1" FavouriteUIState
+    FavouriteScreenViewModel "1" --> "1" FavouriteDao
 
-    %% Data Layer - Repositories and Datasources
-    CoordinateRepository "1" --* "1" GeoNorgeDatasource : Uses
-    RadiationRepository "1" --* "1" RadiationDatasource : Uses
-    WeatherRepository "1" --* "1" FrostDatasource : Uses
+    FinanceViewModel "1" --* "1" FinanceRepository
+    FinanceViewModel "1" --* "1" CoordinateRepository
+    FinanceViewModel "1" --* "1" FinanceUIState
 
-    %% Data Layer - Model Classes (GeoNorge)
-    GeoNorgeDatasource "1" --* "1" AddressInfo : Returns
-    AddressOutput "1" --* "*" AddressMeta : Contains
-    AddressMeta "1" --* "1" AddressInfo : Contains
+    LocationScreenViewModel "1" --* "1" CoordinateRepository
+    LocationScreenViewModel "1" --* "1" LocationUIState
 
-    %% Data Layer - Model Classes (PVGIS)
-    RadiationDatasource "1" --* "*" MonthlyRadiation : Returns
-    RadiationOutputs "1" --* "1" Outputs : Contains
-    Outputs "1" --* "*" MonthlyRadiation : Contains
+    ProductionScreenViewModel "1" --* "1" ProductionUIState
 
-    %% Data Layer - Model Classes (Frost)
-    FrostDatasource "1" --* "*" LocationInfo : Returns (location)
-    FrostDatasource "1" --* "*" ObservationInfo : Returns (observations)
-    MetaDataLocation "1" --* "*" LocationInfo : Contains
-    OutputObservation "1" --* "*" ObservationMetaData : Contains
-    ObservationMetaData "1" --* "*" ObservationInfo : Contains
+    WeatherViewModel "1" --* "1" WeatherUIState
 
-    %% Enums and Interfaces
-    Direction "1" --* "1" Name : Implements
+    %% UI Layer - States to the left
+    DataUIState "1" --> "1" Name
 
-    %% Utility Functions (Standalone)
-    %% Merk: Calculations er ikke en klasse, men en plassholder for funksjoner; ingen kardinalitet gjelder direkte
-    %% Inkludert for fullstendighetens skyld, men vanligvis ikke knyttet til kardinalitet i dette formatet
+    FavouriteUIState "1" --* "*" Favourite
 
+    ProductionUIState "1" --> "1" Name
+    ProductionUIState "1" --> "1" AffectDegree
+
+    %% Data Layer - Repositories to the left
+    CoordinateRepository "1" --* "1" GeoNorgeDatasource
+
+    FinanceRepository "1" --* "1" FinanceDataSource
+
+    RadiationRepository "1" --* "1" RadiationDatasource
+
+    WeatherRepository "1" --* "1" FrostDatasource
+
+    %% Enums
+    Direction --|> Name
+    PriceArea --|> Name
 ```
 # Use case-diagram
 Use case-diagram hjelper utviklere med å forstå kravene og gir en visuell oversikt over systemets funksjonalitet og hvordan brukere interagerer med det.

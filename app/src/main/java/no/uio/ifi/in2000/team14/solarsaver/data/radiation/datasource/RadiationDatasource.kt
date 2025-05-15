@@ -17,20 +17,23 @@ import no.uio.ifi.in2000.team14.solarsaver.data.radiation.model.RadiationOutputs
 // Datasource for the PVGIS-api
 class RadiationDatasource {
 
-    private val ktorHttpClient = HttpClient{
-        install(ContentNegotiation){
+    private val ktorHttpClient = HttpClient {
+        install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
-        install(Logging){
+        install(Logging) {
             logger = Logger.DEFAULT
             level = LogLevel.ALL
         }
     }
 
-    suspend fun getRadiationForLocation(latitude: Double, longitude: Double): List<MonthlyRadiation> {
+    suspend fun getRadiationForLocation(
+        latitude: Double, longitude: Double
+    ): List<MonthlyRadiation> {
 
         // Create url from input
-        val url = "https://re.jrc.ec.europa.eu/api/MRcalc?lat=$latitude&lon=$longitude&horirrad=1&outputformat=json&startyear=2020"
+        val url =
+            "https://re.jrc.ec.europa.eu/api/MRcalc?lat=$latitude&lon=$longitude&horirrad=1&outputformat=json&startyear=2020"
 
         // Serialize using the RadiationInfo.kt-dataclasses
         return try {

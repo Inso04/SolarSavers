@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 
-// Zoombutton used in the map-composables
+// Zoom button used in the map-composables
 @Composable
 fun ZoomButton(
     onClickIn: () -> Unit, onClickOut: () -> Unit

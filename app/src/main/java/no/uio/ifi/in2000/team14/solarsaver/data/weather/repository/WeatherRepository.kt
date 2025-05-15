@@ -6,7 +6,10 @@ import no.uio.ifi.in2000.team14.solarsaver.data.weather.datasource.FrostDatasour
 class WeatherRepository {
 
     // Using my (Magnus) clientId for authentication to the API
-    private val datasource = FrostDatasource(clientId = "bf9bb916-9b2d-48c1-b521-77040f83b947", clientPassword = "7d4c6c4b-b118-46f0-96ac-c44bf86c0ef5")
+    private val datasource = FrostDatasource(
+        clientId = "bf9bb916-9b2d-48c1-b521-77040f83b947",
+        clientPassword = "7d4c6c4b-b118-46f0-96ac-c44bf86c0ef5"
+    )
 
     /*
        This function returns data for the current date, as averages amongst all the observations.
@@ -16,7 +19,7 @@ class WeatherRepository {
        - The third index represents snow on ground level (which we can assume will also be on the roof)
          with values 0-4, where 0 means no snow, and 4 means the ground is covered in snow.
     */
-    suspend fun getCurrentWeatherData(longitude: Double, latitude: Double): List<Double>{
+    suspend fun getCurrentWeatherData(longitude: Double, latitude: Double): List<Double> {
 
         return try {
             val locationIds = datasource.getLocationInfo(longitude, latitude).map { it.id }
@@ -38,15 +41,17 @@ class WeatherRepository {
                     .average()
 
             listOf(temperatureDataAverage, cloudDataAverage, snowDataAverage)
-        } catch (e: IllegalArgumentException){
+        } catch (e: IllegalArgumentException) {
             throw e
-        } catch (e: Exception){
+        } catch (e: Exception) {
             throw e
         }
     }
 
     // This function does the same, but retrieves averages among observations over a certain amount of time
-    suspend fun getHistoricalAverageWeatherData(longitude: Double, latitude: Double, timeframe: String): List<Double>{
+    suspend fun getHistoricalAverageWeatherData(
+        longitude: Double, latitude: Double, timeframe: String
+    ): List<Double> {
 
         return try {
             val locationIds =
@@ -64,9 +69,9 @@ class WeatherRepository {
                     .map { it.value }.average()
 
             listOf(temperatureDataAverage, cloudDataAverage, snowDataAverage)
-        } catch (e: IllegalArgumentException){
+        } catch (e: IllegalArgumentException) {
             throw e
-        } catch (e: Exception){
+        } catch (e: Exception) {
             throw e
         }
     }

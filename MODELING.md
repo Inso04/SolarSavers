@@ -154,7 +154,7 @@ direction LR
         +time_end: String
     }
     class FinanceInfoList {
-        +financeInfoList: List<FinanceInfo>
+        +financeInfoList: List~FinanceInfo~
     }
     FinanceInfoList "1" --* "*" FinanceInfo
 
@@ -164,12 +164,12 @@ direction LR
         }
 
     class InformationCardList {
-        +informationList: List<List<Any?>>
+        +informationList: List~List~Any?~~
         +forFavorites(): InformationCardList
     }
 
     class CoordinateOutput {
-        +addresses: List<CoordinateInfo>
+        +addresses: List~CoordinateInfo~
     }
     class CoordinateInfo {
         +addressText: String
@@ -177,7 +177,7 @@ direction LR
     CoordinateOutput "1" --* "*" CoordinateInfo
 
     class RegionOutput {
-        +addresses: List<RegionInfo>
+        +addresses: List~RegionInfo~
     }
     class RegionInfo {
         +municipality: String
@@ -185,7 +185,7 @@ direction LR
     RegionOutput "1" --* "*" RegionInfo
 
     class AddressOutput {
-        +addresses: List<AddressMeta>
+        +addresses: List~AddressMeta~
     }
     class AddressMeta {
         +representation: AddressInfo
@@ -198,7 +198,7 @@ direction LR
     AddressMeta "1" --* "*" AddressInfo
 
     class MetaDataLocation {
-        +data List<LocationInfo>
+        +data List~LocationInfo~
     }
     class LocationInfo {
         +id: String
@@ -209,7 +209,7 @@ direction LR
         +outputs: Outputs
     }
     class Outputs {
-        +monthly: List<MonthlyRadiation>
+        +monthly: List~MonthlyRadiation~
     }
     class MonthlyRadiation {
         +year: Int,
@@ -220,10 +220,10 @@ direction LR
     Outputs "1" --* "*" MonthlyRadiation
 
     class OutputObservation {
-        +data: List<ObservationMetaData>
+        +data: List~ObservationMetaData~
     }
     class ObservationMetaData {
-        +Observations: List<ObservationInfo>
+        +Observations: List~ObservationInfo~
     }
     class ObservationInfo {
         elementId: String
@@ -246,8 +246,8 @@ direction TB
         -solarPowerJob: Job?
         -favouriteDao: FavouriteDao
         -resViewModel: ResultViewModel
-        -_dataUIState: MutableStateFlow<DataUIState>
-        +dataUIState: StateFlow<DataUIState>
+        -_dataUIState: MutableStateFlow~DataUIState~
+        +dataUIState: StateFlow~DataUIState~
         +setPosition(latitude: Double, longitude: Double)
         +updateStatesFromFavorites(area: String, degrees: String, direction: Name)
         +onButtonClick()
@@ -272,8 +272,8 @@ direction TB
     }
     class FavouriteScreenViewModel {
         -dataViewModel: DataViewModel
-        -_uiState: MutableStateFlow<FavouriteUIState>
-        +uiState: StateFlow<FavouriteUIState>
+        -_uiState: MutableStateFlow~FavouriteUIState~
+        +uiState: StateFlow~FavouriteUIState~
         -favouriteDao: FavouriteDao
         +setFavouriteToEdit(favorite: Favourite?)
         +setFavouriteToDelete(favorite: Favourite?)
@@ -290,10 +290,10 @@ direction TB
     class FinanceViewModel {
         -_financeRepository: FinanceRepository
         -coordinateRepository: CoordinateRepository
-        -_financeUIState: MutableStateFlow<FinanceUIState>
-        +financeUIState: StateFlow<FinanceUIState>
+        -_financeUIState: MutableStateFlow~FinanceUIState~
+        +financeUIState: StateFlow~FinanceUIState~
         -_financeUIStateGetter: FinanceUIState
-        -_dailyDataList: List<Double>
+        -_dailyDataList: List~Double~
         +setUIState(lat: Double, lon: Double, kwh: Double)
         +runCalculations()
         -findDailyCost(year: Int, month: Int, day: Int, area: String)
@@ -309,8 +309,8 @@ direction TB
     }
     class LocationScreenViewModel {
         -_coordinateRepository: CoordinateRepository
-        -_locationUIState: MutableStateFlow<LocationUIState>
-        +locationUIState: StateFlow<LocationUIState>
+        -_locationUIState: MutableStateFlow~LocationUIState~
+        +locationUIState: StateFlow~LocationUIState~
         +onAddressChange(newString: String)
         +onAddressCommitted()
         +onCoordinateChange(coordinate: LatLng)
@@ -326,8 +326,8 @@ direction TB
         +setOnline(value: Boolean)
     }
     class ProductionScreenViewModel {
-        -_productionUIState: MutableStateFlow<ProductionUIState>
-        +productionUIState: StateFlow<ProductionUIState>
+        -_productionUIState: MutableStateFlow~ProductionUIState~
+        +productionUIState: StateFlow~ProductionUIState~
         +setUIState(lat: Double, lon: Double, powerProd: Double, roofArea: Double, direction: Name, radiation: Double)
         -setSnackBarMessage(msg: String?)
         +calculateNumPanels(area: Double)
@@ -349,8 +349,8 @@ direction TB
         +resetUIStates()
     }
     class WeatherViewModel {
-        -_weatherUIState: MutableStateFlow<WeatherUIState>
-        +weatherUIState: StateFlow<WeatherUIState>
+        -_weatherUIState: MutableStateFlow~WeatherUIState~
+        +weatherUIState: StateFlow~WeatherUIState~
         +setUIState(cloud: Double, snow: Double, temperature: Double, radiation: Double)
         +showDialog()
         +hideDialog()
@@ -386,7 +386,7 @@ direction TB
         +hasInternet: Boolean
     }
     class FavouriteUIState {
-        +favorites: List<Favourite>
+        +favorites: List~Favourite~
         +labelInput: String
         +showDialog: Boolean
         +showEditDialog: Boolean
@@ -397,7 +397,7 @@ direction TB
         +hasInternet: Boolean
     }
     class FinanceUIState {
-        +dailyDataList: List<Double>
+        +dailyDataList: List~Double~
         +savingsPerMonth: Double
         +governmentalSupport: Double
         +enovaSupport: Int
@@ -485,7 +485,7 @@ direction TB
     }
     class FavouriteDao {
         <<Interface>>
-        +getAll(): List<Favourite>
+        +getAll(): List~Favourite~
         +findByName(nickname: String): Favourite?
         +insertAll(vararg favourites: Favourite)
         +delete(favourite: Favourite)
@@ -493,19 +493,19 @@ direction TB
     }
     class FinanceRepository {
             -_datasource: FinanceDataSource
-            +getFinanceDataForDate(year: Int, month: Int, day: Int, area: String): List<Double>
-            +getAverageFinanceDataForDate(year: Int, month: Int, day: Int, area: String): List<Double>
+            +getFinanceDataForDate(year: Int, month: Int, day: Int, area: String): List~Double~
+            +getAverageFinanceDataForDate(year: Int, month: Int, day: Int, area: String): List~Double~
         }
     class RadiationRepository {
         -datasource: RadiationDatasource
-        +getRadiationData(latitude: Double, longitude: Double): List<Double>
+        +getRadiationData(latitude: Double, longitude: Double): List~Double~
         +getRadiationDataForMonth(latitude: Double, longitude: Double, month: Int): Double
-        -calculateAverage(items: List<MonthlyRadiation>): List<Double>
+        -calculateAverage(items: List~MonthlyRadiation~): List~Double~
     }
     class WeatherRepository {
         -datasource: FrostDatasource
-        +getCurrentWeatherData(longitude: Double, latitude: Double): List<Double>
-        +getHistoricalAverageWeatherData(longitude: Double, latitude: Double, timeframe: String): List<Double>
+        +getCurrentWeatherData(longitude: Double, latitude: Double): List~Double~
+        +getHistoricalAverageWeatherData(longitude: Double, latitude: Double, timeframe: String): List~Double~
     }
 
     %% Data Layer - Datasources
@@ -517,18 +517,18 @@ direction TB
     }
     class FinanceDataSource {
             -ktorHttpClient: HttpClient
-            +getFinanceDataForDate(year: String, month: String, day: String, area: String): List<FinanceInfo>
+            +getFinanceDataForDate(year: String, month: String, day: String, area: String): List~FinanceInfo~
         }
     class RadiationDatasource {
         -ktorHttpClient: HttpClient
-        +getRadiationForLocation(latitude: Double, longitude: Double): List<MonthlyRadiation>
+        +getRadiationForLocation(latitude: Double, longitude: Double): List~MonthlyRadiation~
     }
     class FrostDatasource {
         -clientId: String
         -clientPassword: String
         -ktorHttpClient: HttpClient
-        +getLocationInfo(longitude: Double, latitude: Double, timeframe: String): List<LocationInfo>
-        +getObservations(ids: List<String>, timeframe: String): List<ObservationInfo>
+        +getLocationInfo(longitude: Double, latitude: Double, timeframe: String): List~LocationInfo~
+        +getObservations(ids: List~String~, timeframe: String): List~ObservationInfo~
     }
 
     %% DataLayer - Model (data classes)

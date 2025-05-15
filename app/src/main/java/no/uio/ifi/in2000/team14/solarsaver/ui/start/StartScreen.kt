@@ -62,7 +62,7 @@ fun StartScreen(
                 informationList = listOf(
                     listOf(
                         "Hva er SolarSaver?",
-                        R.drawable.solarsaver_lilla_med_tekst_endelig_design,  // FIKS LOGO SENERE
+                        R.drawable.solarsaver_lilla_med_tekst_endelig_design,
                         "SolarSaver er en solcellepanel-app med fokus på informasjon til brukeren. Ved bruk av vær- og strømdata vil den estimere strømproduksjon og forventet økonomisk besparrelse."
                     ),
                     listOf(
@@ -72,7 +72,7 @@ fun StartScreen(
                     ),
                     listOf(
                         "Hjelp underveis",
-                        R.drawable.hjelp_button_bilde, // LEGG TIL BILDE AV HJELP-IKONET,
+                        R.drawable.hjelp_button_bilde_sort,
                         "Skulle du på noe som helst tidspunkt sitte fast eller trenge hjelp, trykk på hjelp-ikonet oppe i hjørnet av skjermen for informasjon om hva du kan gjøre på skjermen."
                     )
                 )

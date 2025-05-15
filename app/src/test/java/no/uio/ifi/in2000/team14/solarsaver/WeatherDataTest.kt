@@ -2,9 +2,9 @@ package no.uio.ifi.in2000.team14.solarsaver
 
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team14.solarsaver.data.weather.repository.WeatherRepository
-import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 
 class WeatherDataTest {
@@ -25,7 +25,8 @@ class WeatherDataTest {
         // Averages from current date
         val resultsCurrentDate = repo.getCurrentWeatherData(lon, lat)
         // Averages from 2022-2025
-        val resultsHistoricalAverage = repo.getHistoricalAverageWeatherData(lon, lat,"2022-01-01/2025-01-01")
+        val resultsHistoricalAverage =
+            repo.getHistoricalAverageWeatherData(lon, lat, "2022-01-01/2025-01-01")
 
         // Assert
         assertEquals(resultsCurrentDate.size, 3)
@@ -41,7 +42,8 @@ class WeatherDataTest {
         val lat = 59.221
 
         // Act
-        val resultsHistoricalAverage = repo.getHistoricalAverageWeatherData(lon, lat, "2022-01-01/2025-01-01")
+        val resultsHistoricalAverage =
+            repo.getHistoricalAverageWeatherData(lon, lat, "2022-01-01/2025-01-01")
 
         print(resultsHistoricalAverage)
         // Assert

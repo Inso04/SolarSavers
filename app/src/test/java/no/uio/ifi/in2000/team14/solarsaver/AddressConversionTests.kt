@@ -31,8 +31,7 @@ class AddressConversionTest {
     @BeforeEach
     fun setUp() {
         viewModel = LocationScreenViewModel()
-        viewModel.coordinateRepository =
-            TestCoordinateRepository()
+        viewModel.coordinateRepository = TestCoordinateRepository()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

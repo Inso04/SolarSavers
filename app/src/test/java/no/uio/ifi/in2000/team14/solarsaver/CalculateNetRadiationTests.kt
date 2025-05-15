@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
-import org.junit.jupiter.api.Assertions.assertEquals
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class RadiationCalculationTest {
@@ -36,7 +36,7 @@ class RadiationCalculationTest {
     }
 
     @Test
-    fun test_calculateNetRadiation_withSnow() = runTest{
+    fun test_calculateNetRadiation_withSnow() = runTest {
         // Arrange
         val radiation = 100.0
         val cloudiness = 0.0

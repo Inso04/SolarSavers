@@ -225,7 +225,7 @@ fun FinanceScreen(
                     OutlinedTextField(
                         value = uiState.power,
                         onValueChange = {
-                            if (it.isDigitsOnly()) {
+                            if (it.isDigitsOnly() || it.isEmpty()) {
                                 viewModel.setPower(it)
                                 viewModel.calculateGovernmentalSupport()
                             }

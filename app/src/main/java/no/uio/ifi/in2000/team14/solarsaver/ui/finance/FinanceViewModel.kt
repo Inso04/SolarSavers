@@ -108,6 +108,11 @@ class FinanceViewModel : ViewModel() {
 
     // Calculations for governmental support based on electricity-costs and power-consumption (from user)
     fun calculateGovernmentalSupport() {
+        if (_financeUIStateGetter.power.isEmpty()) {
+            _financeUIState.update {
+                it.copy(governmentalSupport = -1.0)
+            }
+        }
         val estimatedPowerConsumption = try {
             _financeUIStateGetter.power.toInt()
         } catch (_: NumberFormatException) {

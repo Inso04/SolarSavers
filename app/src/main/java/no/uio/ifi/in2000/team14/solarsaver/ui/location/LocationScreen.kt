@@ -54,8 +54,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationDialog
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
@@ -154,7 +154,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
     ) { innerPadding ->
         // logic for info/help button
         if (state.showDialog) {
-            Information(
+            InformationDialog(
                 onDismiss = { viewModel.hideDialog() }, InformationCardList(
                     informationList = listOf(
                         listOf(

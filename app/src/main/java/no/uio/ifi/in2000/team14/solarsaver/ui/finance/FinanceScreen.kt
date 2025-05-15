@@ -55,8 +55,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationDialog
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
@@ -96,11 +96,10 @@ fun FinanceScreen(
 
     val gapIncrement = 15
     // Screen-size-value
-    val isLandscape =
-        LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     if (uiState.showDialog) {
-        Information(
+        InformationDialog(
             onDismiss = { viewModel.hideDialog() }, infocardList = InformationCardList(
                 informationList = listOf(
                     listOf(
@@ -155,7 +154,9 @@ fun FinanceScreen(
             actions = {
                 IconButton(onClick = { viewModel.showDialog() }) {
                     Icon(
-                        imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = "Informasjon",
+                        tint = Color.Black
                     )
                 }
             })

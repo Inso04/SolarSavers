@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -152,7 +153,7 @@ fun FavouriteScreen(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(
-                    if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 5.dp else 16.dp
+                    if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 5.dp else 16.dp
                 ),
             ) {
                 Icon(
@@ -313,7 +314,7 @@ fun FavouriteCard(
     Card(
         modifier = Modifier
             .fillMaxWidth(
-                if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.48f else 0.98f
+                if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.48f else 0.98f
             )
             .padding(8.dp)
             .clickable { isExpanded = !isExpanded },

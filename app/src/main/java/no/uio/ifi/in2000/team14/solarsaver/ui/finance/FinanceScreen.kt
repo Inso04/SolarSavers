@@ -34,19 +34,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
@@ -98,7 +97,7 @@ fun FinanceScreen(
     val gapIncrement = 15
     // Screen-size-value
     val isLandscape =
-        LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     if (uiState.showDialog) {
         Information(
@@ -312,10 +311,4 @@ fun FinanceCard(description: String, amount: Int, isLandscape: Boolean) {
             )
         }
     }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun FinanceScreenPreview() {
-    FinanceScreen(navController = rememberNavController(), viewModel = FinanceViewModel())
 }

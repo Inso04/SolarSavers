@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -253,7 +254,7 @@ fun DataScreen(
 
             ) {
             // Display different UI's for different screen-sizes/configrations
-            if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) DataScreenLandscape(
+            if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) DataScreenLandscape(
                 viewModel,
                 uiState,
                 expanded,

@@ -147,20 +147,102 @@ flowchart TB
 
 # Klassediagram
 Klassediagrammene er her for at utviklere skal ha oversikt over hvilke klasser vi har i appen og sammenhengene mellom dem.
-## Activities
+## Smaller connections
 ```mermaid
 classDiagram
 direction LR
-    %% UI Layer - Activities
-    class MainActivity {
-        +onCreate(savedInstanceState: Bundle)
+    %% Other stuff
+    class FinanceInfo {
+        +NOK_per_kWh: Double,
+        +EUR_per_kWh: Double,
+        +EXR: Double,
+        +time_start: String,
+        +time_end: String
     }
+    class FinanceInfoList {
+        +financeInfoList: List<FinanceInfo>
+    }
+    FinanceInfoList "1" --* "*" FinanceInfo
+
+    class AppDatabase {
+            <<Abstract>>
+            +favouriteDao(): FavouriteDao*
+        }
+
+    class InformationCardList {
+        +informationList: List<List<Any?>>
+        +forFavorites(): InformationCardList
+    }
+
+    class CoordinateOutput {
+        +addresses: List<CoordinateInfo>
+    }
+    class CoordinateInfo {
+        +addressText: String
+    }
+    CoordinateOutput "1" --* "*" CoordinateInfo
+
+    class RegionOutput {
+        +addresses: List<RegionInfo>
+    }
+    class RegionInfo {
+        +municipality: String
+    }
+    RegionOutput "1" --* "*" RegionInfo
+
+    class AddressOutput {
+        +addresses: List<AddressMeta>
+    }
+    class AddressMeta {
+        +representation: AddressInfo
+    }
+    class AddressInfo {
+        +lat: Double,
+        +lon: Double
+    }
+    AddressOutput "1" --* "*" AddressMeta
+    AddressMeta "1" --* "*" AddressInfo
+
+    class MetaDataLocation {
+        +data List<LocationInfo>
+    }
+    class LocationInfo {
+        +id: String
+    }
+    MetaDataLocation "1" --* "*" LocationInfo
+
+    class RadiationOutputs {
+        +outputs: Outputs
+    }
+    class Outputs {
+        +monthly: List<MonthlyRadiation>
+    }
+    class MonthlyRadiation {
+        +year: Int,
+        +Month: Int,
+        +radiation: Double,
+    }
+    RadiationOutputs "1" --* "*" Outputs
+    Outputs "1" --* "*" MonthlyRadiation
+
+    class OutputObservation {
+        +data: List<ObservationMetaData>
+    }
+    class ObservationMetaData {
+        +Observations: List<ObservationInfo>
+    }
+    class ObservationInfo {
+        elementId: String
+        +value: Double
+    }
+    OutputObservation "1" --* "*" ObservationMetaData
+    ObservationMetaData "1" --* "*" ObservationInfo
 ```
 
-## Data
+## Viewmodels and their connections
 ```mermaid
 classDiagram
-direction LR
+direction TB
 %% Class definitions
 
     %% UI Layer -  ViewModels
@@ -387,10 +469,6 @@ direction LR
         +NO5
         +fetchName(): String
     }
-    class InformationCardList {
-        +informationList: List~List~Any?~~
-        +forFavorites(): InformationCardList
-    }
     class Direction {
         <<enumeration>>
         +NORTH
@@ -443,10 +521,6 @@ direction LR
         +updateNickname(oldNickName: String, newNickName: String)
         +fun getRegionFromCoordinates(lat: Double, lon: Double): RegionInfo
     }
-    class AppDatabase {
-            <<Abstract>>
-            +favouriteDao(): FavouriteDao*
-        }
     class FinanceDataSource {
             -ktorHttpClient: HttpClient
             +getFinanceDataForDate(year: String, month: String, day: String, area: String): List<FinanceInfo>
@@ -464,34 +538,6 @@ direction LR
     }
 
     %% DataLayer - Model (data classes)
-    class AddressOutput {
-        +addresses: List<AddressMeta>
-    }
-
-    class AddressMeta {
-        +representation: AddressInfo
-    }
-
-    class AddressInfo {
-        +lat: Double,
-        +lon: Double
-    }
-
-    class CoordinateOutput {
-        +addresses: List<CoordinateInfo>
-    }
-
-    class CoordinateInfo {
-        +addressText: String
-    }
-
-    class RegionOutput {
-        +addresses: List<RegionInfo>
-    }
-
-    class RegionInfo {
-        +municipality: String
-    }
     class Favourite {
         +nickname: String,
         +address: String,
@@ -500,43 +546,6 @@ direction LR
         +area: String,
         +degrees: String,
         +direction: String,
-    }
-    class FinanceInfo {
-        +NOK_per_kWh: Double,
-        +EUR_per_kWh: Double,
-        +EXR: Double,
-        +time_start: String,
-        +time_end: String
-    }
-    class FinanceInfoList {
-        +financeInfoList: List<FinanceInfo>
-    }
-    class RadiationOutputs {
-        +outputs: Outputs
-    }
-    class Outputs {
-        +monthly: List<MonthlyRadiation>
-    }
-    class MonthlyRadiation {
-        +year: Int,
-        +Month: Int,
-        +radiation: Double,
-    }
-    class MetaDataLocation {
-        +data List<LocationInfo>
-    }
-    class LocationInfo {
-        +id: String
-    }
-    class OutputObservation {
-        +data: List<ObservationMetaData>
-    }
-    class ObservationMetaData {
-        +Observations: List<ObservationInfo>
-    }
-    class ObservationInfo {
-        elementId: String
-        +value: Double
     }
 
    %% Class Relations
@@ -570,7 +579,6 @@ direction LR
     DataUIState "1" --> "1" Name
 
     FavouriteUIState "1" --* "*" Favourite
-    Favourite "1" --> "1" Name
 
     ProductionUIState "1" --> "1" Name
     ProductionUIState "1" --> "1" AffectDegree
@@ -583,25 +591,6 @@ direction LR
     RadiationRepository "1" --* "1" RadiationDatasource
 
     WeatherRepository "1" --* "1" FrostDatasource
-
-    %% Data Layer - Model Classes
-    AddressOutput "1" --* "*" AddressMeta
-    AddressMeta "1" --* "*" AddressInfo
-
-    CoordinateOutput "1" --* "*" CoordinateInfo
-
-    RegionOutput "1" --* "*" RegionInfo
-
-    Favourite "1" --> "1" Direction
-
-    FinanceInfoList "1" --* "*" FinanceInfo
-
-    RadiationOutputs "1" --* "*" Outputs
-    Outputs "1" --* "*" MonthlyRadiation
-
-    MetaDataLocation "1" --* "*" LocationInfo
-    OutputObservation "1" --* "*" ObservationMetaData
-    ObservationMetaData "1" --* "*" ObservationInfo
 
     %% Enums
     Direction --|> Name

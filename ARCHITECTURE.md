@@ -96,6 +96,7 @@ The key word is often the first word in the method's name. The three most used k
 - **get** -> Indicates that the method is retrieving something from somewhere (e.g. an API)
 - **calculate** -> Signals that the method is doing a mathematical operation. Often it will be finding certain values where there are several variables that are in play, or finding averages
 - **convert** -> Tells that the method is used for converting data from one type to another. A specific example from the project is `convertCoordinatesToAddress()`, where input type is two integers and output is of the type `String?`
+
 It is not compulsory to follow these key words, but it is highly advised to do so, given that these key words signal what the method does and its upmost key functions are.
 If there are doubt of which to use or functions that fit several of the key words given above, one is to pick the most fitting key word for the given method that is questioned.
 

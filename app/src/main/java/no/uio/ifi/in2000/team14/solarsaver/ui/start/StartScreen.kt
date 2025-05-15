@@ -27,7 +27,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -45,7 +45,7 @@ fun StartScreen(
     navController: NavController
 ) {
     val isPortrait =
-        LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
     val themeColor = Color.White  // Button color, alongside primary background color
     val gradientColors = listOf(
         // Primary color

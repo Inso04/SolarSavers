@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.production
 
+import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -171,7 +173,7 @@ fun ProductionScreen(
     }) { innerPadding ->
 
         if (uiState.expectedPowerProduction == 0.0) LoadingScreen()
-        else if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) ProductionScreenLandscape(
+        else if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) ProductionScreenLandscape(
             viewModel,
             uiState,
             innerPadding
@@ -291,6 +293,7 @@ fun ProductionScreenPortrait(
 }
 
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun HomeScreenPreview() {

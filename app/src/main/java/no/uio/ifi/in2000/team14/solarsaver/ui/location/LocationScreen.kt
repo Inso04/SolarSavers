@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -229,7 +230,7 @@ fun LocationScreenMap(
         }
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.TopEnd else Alignment.TopCenter
+            contentAlignment = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.TopEnd else Alignment.TopCenter
         ) {
             TextField(
                 value = state.address,
@@ -237,7 +238,7 @@ fun LocationScreenMap(
                 label = { Text(text = "Adresse") },
                 singleLine = true,
                 modifier = Modifier
-                    .fillMaxWidth(if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.4f else 0.9f)
+                    .fillMaxWidth(if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.4f else 0.9f)
                     .padding(top = 10.dp, end = 5.dp),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { keyboardController?.hide(); viewModel.onAddressCommitted() }),
@@ -251,7 +252,7 @@ fun LocationScreenMap(
 
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.BottomEnd else Alignment.BottomCenter
+            contentAlignment = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.BottomEnd else Alignment.BottomCenter
         ) {
             Button(
                 onClick = {
@@ -266,9 +267,9 @@ fun LocationScreenMap(
                 }, modifier = Modifier
                     .padding(
                         bottom = 5.dp,
-                        end = if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 70.dp else 0.dp
+                        end = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 70.dp else 0.dp
                     )
-                    .fillMaxWidth(if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.2f else 0.5f)
+                    .fillMaxWidth(if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.2f else 0.5f)
                     .height(48.dp), colors = ButtonColors(
                     containerColor = buttonColor,
                     contentColor = Color.White,

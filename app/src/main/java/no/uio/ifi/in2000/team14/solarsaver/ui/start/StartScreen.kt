@@ -127,7 +127,7 @@ fun StartScreen(
                 contentColor = Color.Black
             ),
             border = BorderStroke(  // Makes a border around the button with the color set to themeColor
-                1.dp, themeColor
+                1.dp, Color.Black
             )
         ) {
             Text(text = "Informasjon")

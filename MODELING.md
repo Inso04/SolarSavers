@@ -153,15 +153,11 @@ direction LR
         +time_start: String,
         +time_end: String
     }
-    class FinanceInfoList {
-        +financeInfoList: List~FinanceInfo~
-    }
-    FinanceInfoList "1" --* "*" FinanceInfo
 
     class AppDatabase {
             <<Abstract>>
             +favouriteDao(): FavouriteDao*
-        }
+    }
 
     class InformationCardList {
         +informationList: List~List~Any?~~
@@ -494,8 +490,7 @@ direction TB
     class FinanceRepository {
             -_datasource: FinanceDataSource
             +getFinanceDataForDate(year: Int, month: Int, day: Int, area: String): List~Double~
-            +getAverageFinanceDataForDate(year: Int, month: Int, day: Int, area: String): List~Double~
-        }
+    }
     class RadiationRepository {
         -datasource: RadiationDatasource
         +getRadiationData(latitude: Double, longitude: Double): List~Double~
@@ -518,7 +513,7 @@ direction TB
     class FinanceDataSource {
             -ktorHttpClient: HttpClient
             +getFinanceDataForDate(year: String, month: String, day: String, area: String): List~FinanceInfo~
-        }
+    }
     class RadiationDatasource {
         -ktorHttpClient: HttpClient
         +getRadiationForLocation(latitude: Double, longitude: Double): List~MonthlyRadiation~

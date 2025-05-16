@@ -4,7 +4,8 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.AffectDegree
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
 
-data class ProductionUIState (
+// UI-states
+data class ProductionUIState(
     val expectedPowerProduction: Double = 0.0,
     val roofDirection: Name = Direction.NORTH,
     val snackBarMessage: String? = null,

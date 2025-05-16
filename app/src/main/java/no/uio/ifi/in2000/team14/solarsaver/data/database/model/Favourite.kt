@@ -4,7 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-
+// The table used in the Room-database. Includes the column for the information that is being stored.
 @Entity
 data class Favourite(
     @PrimaryKey val nickname: String,

@@ -1,8 +1,7 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
-import no.uio.ifi.in2000.team14.solarsaver.data.radiation.repository.RadiationRepository
-
 import kotlinx.coroutines.test.runTest
+import no.uio.ifi.in2000.team14.solarsaver.data.radiation.repository.RadiationRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -12,7 +11,7 @@ import org.junit.jupiter.api.Test
 class RadiationDataTest {
 
     @Test
-    fun test_radiation_API_request() = runTest{
+    fun test_radiation_API_request() = runTest {
 
         // Arrange
         val repo = RadiationRepository()

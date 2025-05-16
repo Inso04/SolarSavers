@@ -1,7 +1,8 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.*
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team14.solarsaver.ui.production.ProductionScreenViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.AffectDegree
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
@@ -15,6 +16,7 @@ class ProductionScreenViewModelTest {
 
     private lateinit var viewModel: ProductionScreenViewModel
 
+    // Setup mock-viewmodel
     @BeforeEach
     fun setUp() {
         viewModel = ProductionScreenViewModel()

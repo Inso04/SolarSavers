@@ -3,6 +3,8 @@ package no.uio.ifi.in2000.team14.solarsaver.data.coordinates.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+
+// Serializable data classes to be used to convert api-responses into kotlin-objects
 @Serializable
 data class AddressOutput(
     @SerialName("adresser") val addresses: List<AddressMeta>
@@ -15,8 +17,7 @@ data class AddressMeta(
 
 @Serializable
 data class AddressInfo(
-    val lat: Double,
-    val lon: Double
+    val lat: Double, val lon: Double
 )
 
 @Serializable

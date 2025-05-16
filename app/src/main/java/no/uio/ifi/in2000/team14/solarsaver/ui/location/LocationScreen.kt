@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -50,12 +51,12 @@ import no.uio.ifi.in2000.team14.solarsaver.DataScreen
 import no.uio.ifi.in2000.team14.solarsaver.FavouriteScreen
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationDialog
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ZoomButton
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
@@ -65,12 +66,13 @@ import org.ramani.compose.MapProperties
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
 
+// Composable for the Map / LocationScreen where users can choose their location
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocationScreen(navController: NavController, viewModel: LocationScreenViewModel) {
 
     val state by viewModel.locationUIState.collectAsState()
-    val favState = rememberSaveable { mutableStateOf(state.isFavorited) }
+    val favState = rememberSaveable { mutableStateOf(state.makeFavourite) }
 
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -78,6 +80,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    // Display snackbar-message
     LaunchedEffect(state.snackBarMessage) {
         state.snackBarMessage?.let {
             coroutineScope.launch {
@@ -87,6 +90,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
         }
     }
 
+    // Check for internet-connection
     LaunchedEffect(Unit) {
         if (!isOnline(context)) {
             viewModel.setOnline(false)
@@ -147,11 +151,11 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
                 ), 0
             )
         },
-        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
+        snackbarHost = { CustomSnackBar(snackBarHostState = snackBarHostState) },
     ) { innerPadding ->
         // logic for info/help button
         if (state.showDialog) {
-            Information(
+            InformationDialog(
                 onDismiss = { viewModel.hideDialog() }, InformationCardList(
                     informationList = listOf(
                         listOf(
@@ -187,6 +191,7 @@ fun LocationScreen(navController: NavController, viewModel: LocationScreenViewMo
     }
 }
 
+// Composable for the actual map, using MapLibre
 @Composable
 fun LocationScreenMap(
     state: LocationUIState,
@@ -225,7 +230,7 @@ fun LocationScreenMap(
         }
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.TopEnd else Alignment.TopCenter
+            contentAlignment = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.TopEnd else Alignment.TopCenter
         ) {
             TextField(
                 value = state.address,
@@ -233,7 +238,7 @@ fun LocationScreenMap(
                 label = { Text(text = "Adresse") },
                 singleLine = true,
                 modifier = Modifier
-                    .fillMaxWidth(if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.4f else 0.9f)
+                    .fillMaxWidth(if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.4f else 0.9f)
                     .padding(top = 10.dp, end = 5.dp),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { keyboardController?.hide(); viewModel.onAddressCommitted() }),
@@ -247,7 +252,7 @@ fun LocationScreenMap(
 
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.BottomEnd else Alignment.BottomCenter
+            contentAlignment = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) Alignment.BottomEnd else Alignment.BottomCenter
         ) {
             Button(
                 onClick = {
@@ -262,9 +267,9 @@ fun LocationScreenMap(
                 }, modifier = Modifier
                     .padding(
                         bottom = 5.dp,
-                        end = if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 70.dp else 0.dp
+                        end = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 70.dp else 0.dp
                     )
-                    .fillMaxWidth(if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.2f else 0.5f)
+                    .fillMaxWidth(if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.2f else 0.5f)
                     .height(48.dp), colors = ButtonColors(
                     containerColor = buttonColor,
                     contentColor = Color.White,

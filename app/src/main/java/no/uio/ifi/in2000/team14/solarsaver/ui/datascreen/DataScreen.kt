@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -61,23 +62,22 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.DropDownMenu
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationDialog
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
-import kotlin.reflect.jvm.internal.impl.descriptors.Visibilities.Local
 
+// Composable for the datascreen, shown after a location on the map is chosen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
-    navController: NavController,
-    viewModel: DataViewModel
+    navController: NavController, viewModel: DataViewModel
 ) {
 
     var expanded: Boolean by rememberSaveable { mutableStateOf(false) }
@@ -100,8 +100,9 @@ fun DataScreen(
         }
     }
 
-    LaunchedEffect(Unit){
-        if (!isOnline(context)){
+    // Checks if the device has internet-connection and shows snackbar if not
+    LaunchedEffect(Unit) {
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
@@ -118,6 +119,7 @@ fun DataScreen(
         }
     }
 
+    // Dialog for creating nickname for the favorite
     if (uiState.showNicknameDialog) {
         AlertDialog(
             onDismissRequest = { viewModel.updateNicknameDialog() },
@@ -135,6 +137,7 @@ fun DataScreen(
                 }
             },
 
+            // If the new nickname is unique, add favorite and navigate
             confirmButton = {
                 Button(
                     modifier = Modifier.height(48.dp), onClick = {
@@ -161,7 +164,7 @@ fun DataScreen(
     }
     // logic for info/help button
     if (uiState.showDialog) {
-        Information(
+        InformationDialog(
             onDismiss = { viewModel.hideDialog() }, InformationCardList(
                 informationList = listOf(
                     listOf(
@@ -188,7 +191,6 @@ fun DataScreen(
             )
         )
     }
-
 
     Scaffold(
         topBar = {
@@ -240,7 +242,7 @@ fun DataScreen(
                     }
                 })
         },
-        snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) },
+        snackbarHost = { CustomSnackBar(snackBarHostState = snackBarHostState) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -251,7 +253,8 @@ fun DataScreen(
             verticalArrangement = Arrangement.Center,
 
             ) {
-            if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) DataScreenLandscape(
+            // Display different UI's for different screen-sizes/configrations
+            if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) DataScreenLandscape(
                 viewModel,
                 uiState,
                 expanded,
@@ -273,6 +276,7 @@ fun DataScreen(
     }
 }
 
+// Smaller screens
 @Composable
 fun DataScreenPortrait(
     viewModel: DataViewModel,
@@ -384,7 +388,7 @@ fun DataScreenPortrait(
                 }
             }
             keyboardController?.hide() // closes the keyboard
-        }, enabled = isButtonEnabled , colors = ButtonColors(
+        }, enabled = isButtonEnabled, colors = ButtonColors(
             containerColor = buttonColor,
             contentColor = Color.White,
             disabledContainerColor = Color.Gray,
@@ -398,7 +402,7 @@ fun DataScreenPortrait(
     }
 }
 
-
+// Larger screens
 @Composable
 fun DataScreenLandscape(
     viewModel: DataViewModel,

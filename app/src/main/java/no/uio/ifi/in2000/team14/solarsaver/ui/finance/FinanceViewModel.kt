@@ -39,6 +39,8 @@ class FinanceViewModel : ViewModel() {
 
     }
 
+    // First retrieves region from CoordinateRepository through GeoNorgeDatasource,
+    // Then retrieves the electricity-costs from HvaKosterStrommen, followed by calculations
     fun runCalculations() {
         viewModelScope.launch {
 
@@ -78,6 +80,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Retrieves the HvaKosterStrommen-data
     private suspend fun findDailyCost(year: Int, month: Int, day: Int, area: String) {
         try {
 
@@ -103,7 +106,13 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Calculations for governmental support based on electricity-costs and power-consumption (from user)
     fun calculateGovernmentalSupport() {
+        if (_financeUIStateGetter.power.isEmpty()) {
+            _financeUIState.update {
+                it.copy(governmentalSupport = -1.0)
+            }
+        }
         val estimatedPowerConsumption = try {
             _financeUIStateGetter.power.toInt()
         } catch (_: NumberFormatException) {
@@ -148,12 +157,10 @@ class FinanceViewModel : ViewModel() {
 
         Log.i(
             "FinanveViewModel.calculateGovernmentalSupport",
-            "Governmental support is: $economicSavings, totalPrice is: $totalPrice, priceAfterSupport is: $priceAfterSupport, energyPriceAfterSupport: $energyPriceAfterSupport, estimatedPowerConsumption: $estimatedPowerConsumption, _dailyDataList is: $_dailyDataList"
-                    + "\nfindTotalPrice(): ${findTotalPrice()}, findSupport(): ${findSupport()}, findSupportCounter(): ${findSupportCounter()}"
+            "Governmental support is: $economicSavings, totalPrice is: $totalPrice, priceAfterSupport is: $priceAfterSupport, energyPriceAfterSupport: $energyPriceAfterSupport, estimatedPowerConsumption: $estimatedPowerConsumption, _dailyDataList is: $_dailyDataList" + "\nfindTotalPrice(): ${findTotalPrice()}, findSupport(): ${findSupport()}, findSupportCounter(): ${findSupportCounter()}"
         )
 
-        if (economicSavings.isNaN())
-            economicSavings = 0.0
+        if (economicSavings.isNaN()) economicSavings = 0.0
 
         _financeUIState.update { financeUIState ->
             financeUIState.copy(
@@ -162,6 +169,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Calculations for Enova-support (installation included)
     private fun calculateEnovaSupport() {
         val installationSupport = 7500
 
@@ -185,6 +193,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Calculates monthly savings based on power-production and electricity costs
     private fun calculateEstimatedSavingsPerMonth() {
         val solarkWhPerMonth: Int = _financeUIStateGetter.kWhPerMonth.toInt()
 
@@ -203,6 +212,7 @@ class FinanceViewModel : ViewModel() {
         }
     }
 
+    // Resets all of the UI-states when navigating to home-screen
     fun resetUIState() {
         _financeUIState.update {
             it.copy(
@@ -215,7 +225,8 @@ class FinanceViewModel : ViewModel() {
                 kWhPerMonth = 0.0,
                 area = "NO1",
                 finished = false,
-                internationalPointer = false
+                internationalPointer = false,
+                power = ""
             )
         }
     }

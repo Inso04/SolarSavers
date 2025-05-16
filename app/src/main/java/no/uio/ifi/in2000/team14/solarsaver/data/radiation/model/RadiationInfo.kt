@@ -3,7 +3,7 @@ package no.uio.ifi.in2000.team14.solarsaver.data.radiation.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// Classes to serialize the radiation-data
+// Data-classes to serialize the radiation-data from PVGIS
 @Serializable
 data class RadiationOutputs(
     val outputs: Outputs
@@ -16,7 +16,5 @@ data class Outputs(
 
 @Serializable
 data class MonthlyRadiation(
-    val year: Int,
-    val month: Int,
-    @SerialName("H(h)_m") val radiation: Double
+    val year: Int, val month: Int, @SerialName("H(h)_m") val radiation: Double
 )

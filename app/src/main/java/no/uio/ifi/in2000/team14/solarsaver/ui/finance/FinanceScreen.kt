@@ -34,36 +34,35 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.text.isDigitsOnly
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationDialog
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 import kotlin.math.roundToInt
 
+// Composable for the finance-screen within the result-screens
 @SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,13 +76,15 @@ fun FinanceScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(Unit){
-        if (!isOnline(context)){
+    // Check internet-connection
+    LaunchedEffect(Unit) {
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackbarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
     }
 
+    // Display snackbar-message
     LaunchedEffect(uiState.snackBarMessage) {
         uiState.snackBarMessage?.let {
             scope.launch {
@@ -94,11 +95,11 @@ fun FinanceScreen(
     }
 
     val gapIncrement = 15
-    val isLandscape =
-        LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    // Screen-size-value
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     if (uiState.showDialog) {
-        Information(
+        InformationDialog(
             onDismiss = { viewModel.hideDialog() }, infocardList = InformationCardList(
                 informationList = listOf(
                     listOf(
@@ -153,12 +154,13 @@ fun FinanceScreen(
             actions = {
                 IconButton(onClick = { viewModel.showDialog() }) {
                     Icon(
-                        imageVector = Icons.Outlined.Info, contentDescription = "Informasjon"
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = "Informasjon",
+                        tint = Color.Black
                     )
                 }
             })
-    }, snackbarHost = { CustomSnackbar(snackBarHostState) },
-        bottomBar = {
+    }, snackbarHost = { CustomSnackBar(snackBarHostState) }, bottomBar = {
         CustomBottomAppBar(
             listOf(
                 Triple(
@@ -223,7 +225,7 @@ fun FinanceScreen(
                     OutlinedTextField(
                         value = uiState.power,
                         onValueChange = {
-                            if (it.isDigitsOnly()) {
+                            if (it.isDigitsOnly() || it.isEmpty()) {
                                 viewModel.setPower(it)
                                 viewModel.calculateGovernmentalSupport()
                             }
@@ -310,10 +312,4 @@ fun FinanceCard(description: String, amount: Int, isLandscape: Boolean) {
             )
         }
     }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun FinanceScreenPreview() {
-    FinanceScreen(navController = rememberNavController(), viewModel = FinanceViewModel())
 }

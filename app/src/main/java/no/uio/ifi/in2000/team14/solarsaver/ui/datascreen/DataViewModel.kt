@@ -1,11 +1,8 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.datascreen
 
 import android.annotation.SuppressLint
-import android.app.Application
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.Room
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,11 +19,10 @@ import no.uio.ifi.in2000.team14.solarsaver.data.weather.repository.WeatherReposi
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Direction
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Name
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
-import org.maplibre.android.geometry.LatLng
 import java.text.SimpleDateFormat
 import java.util.Calendar
 
+// Viewmodel for datascreen
 class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewModel() {
     private val _weatherRepository: WeatherRepository = WeatherRepository()
     private val _radiationRepository: RadiationRepository = RadiationRepository()
@@ -37,30 +33,33 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
     private val _dataUIState = MutableStateFlow(DataUIState())
     val dataUIState = _dataUIState.asStateFlow()
 
+    // Sets the position from the map as the current coordinate, and starts the process of data-retrieval from the api's
     fun setPosition(latitude: Double, longitude: Double) {
         _dataUIState.update { it.copy(latitude = latitude, longitude = longitude) }
 
         calculateSolarPower()
     }
 
+    // Used from favorite-screen before navigation to results.
+    // Since these values are stored in the DB, we can reuse these instead of needing manual inputs
     fun updateStatesFromFavorites(
-        area: String,
-        degrees: String,
-        direction: Name
-    ){
+        area: String, degrees: String, direction: Name
+    ) {
         _dataUIState.update {
             it.copy(
-                roofArea = area,
-                roofDegrees = degrees,
-                roofDirection = direction
+                roofArea = area, roofDegrees = degrees, roofDirection = direction
             )
         }
     }
 
+    // Waits for the data-retrieval process to finish, before starting calculations.
+    // This will be called once the user has provided area, degrees and direction-inputs and clicked the "calculate" button.
     fun onButtonClick() {
         viewModelScope.launch(Dispatchers.IO) {
             clearSnackBarMessage()
+            // Waits for current job to be finished before continuing
             solarPowerJob!!.join()
+            // Local calculations from the collected data
             val expectedPower: Double = calculatePowerProduction(
                 _dataUIState.value.incomingSolarEnergy,
                 _dataUIState.value.temperature,
@@ -75,6 +74,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
                 )
             }
 
+            // Sets the states for all the result-screens
             resViewModel.setAllUIStatesAndCallFunctions(
                 lat = _dataUIState.value.latitude,
                 lon = _dataUIState.value.longitude,
@@ -91,6 +91,8 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
                 it.copy(jobFinished = true)
             }
 
+            // Inserts the location-data into favorites if favorited and if nickname does not already exist
+            // Used as a double-check in case the favorites wasn't added during OnChangedNickname
             if (_dataUIState.value.isFavourited) {
                 if (favouriteDao.findByName(_dataUIState.value.nickname) == null) {
                     favouriteDao.insertAll(
@@ -106,24 +108,23 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
                     )
                 }
             }
-
+            // Resets dataUIState, ensuring that the screen is fresh if navigated back to through home-button or back-navigation
             resetUIState()
         }
     }
 
-    fun setAddressAndFav(address: String, fav: Boolean){
+    fun setAddressAndFav(address: String, fav: Boolean) {
         _dataUIState.update {
             it.copy(address = address, isFavourited = fav)
         }
     }
 
-
+    // Main function, which utilizes the Weather- and Radiation repositories to retrieve data from Frost and PVGIS
     private fun calculateSolarPower() {
         solarPowerJob = viewModelScope.launch(Dispatchers.IO) {
             val radiationList: List<Double> = try {
                 _radiationRepository.getRadiationData(
-                    longitude = dataUIState.value.longitude,
-                    latitude = dataUIState.value.latitude
+                    longitude = dataUIState.value.longitude, latitude = dataUIState.value.latitude
                 )
             } catch (e: IllegalArgumentException) {
                 setSnackBarMessage(e.message)
@@ -153,6 +154,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
             val cloudiness: Double = weatherList[1]
             val snowLevel: Double = weatherList[2]
 
+            // Calculates net-radiation-values based on the weather-variables
             val incomingEnergy = calculateNetRadiation(
                 radiationList[0], cloudiness, snowLevel
             )
@@ -168,6 +170,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
+    // Used to retrieve a 1-year time period based on current date
     @SuppressLint("SimpleDateFormat")
     private fun getOneYearTimeFrame(): String {
 
@@ -193,6 +196,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
+    // Used to check if the favorite already exists - if yes, show snackbar, if not, add to favorites and proceed
     suspend fun onChangedNickname(): Boolean {
         val exists = withContext(Dispatchers.IO) {
             favouriteDao.findByName(_dataUIState.value.nickname)
@@ -223,19 +227,19 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
-    private fun clearErrorMessage(){
+    private fun clearErrorMessage() {
         _dataUIState.update {
             it.copy(errorMessage = null)
         }
     }
 
-    fun updateNicknameDialog(){
+    fun updateNicknameDialog() {
         _dataUIState.update {
             it.copy(showNicknameDialog = !_dataUIState.value.showNicknameDialog, nickname = "")
         }
     }
 
-    fun updateNickname(name: String){
+    fun updateNickname(name: String) {
         _dataUIState.update {
             it.copy(nickname = name)
         }
@@ -264,11 +268,13 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
             it.copy(roofDirection = value)
         }
     }
+
     fun zoomIn() {
         _dataUIState.update {
             it.copy(zoom = it.zoom * 1.02)
         }
     }
+
     fun zoomOut() {
         _dataUIState.update {
             it.copy(zoom = it.zoom * 0.98)
@@ -287,24 +293,24 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
         }
     }
 
-    fun setOnline(value: Boolean){
+    fun setOnline(value: Boolean) {
         _dataUIState.update {
             it.copy(hasInternet = value)
         }
     }
 
-    fun resetUIState(){
+    fun resetUIState() {
         _dataUIState.update {
             it.copy(
-            expectedPowerProduction = 0.0,
-            incomingSolarEnergy = 0.0,
-            temperature = 0.0,
-            snackBarMessage = null,
-            roofArea= "",
-            roofDegrees = "",
-            roofDirection = Direction.NORTH,
-            nickname = "",
-            jobFinished = false,
+                expectedPowerProduction = 0.0,
+                incomingSolarEnergy = 0.0,
+                temperature = 0.0,
+                snackBarMessage = null,
+                roofArea = "",
+                roofDegrees = "",
+                roofDirection = Direction.NORTH,
+                nickname = "",
+                jobFinished = false,
             )
         }
     }

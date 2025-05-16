@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver.ui.production
 
+import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,12 +48,12 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
-import no.uio.ifi.in2000.team14.solarsaver.ui.CustomSnackbar
 import no.uio.ifi.in2000.team14.solarsaver.ui.ResultsViewModel
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationDialog
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.LoadingScreen
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.MiniMapComposable
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.ProductionCard
@@ -59,6 +61,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ui.utils.appBarHeight
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.isOnline
 import kotlin.math.roundToInt
 
+// Composable for the production screen within the result-screens
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductionScreen(
@@ -72,8 +75,9 @@ fun ProductionScreen(
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    LaunchedEffect(Unit){
-        if (!isOnline(context)){
+    // Check internet-connection
+    LaunchedEffect(Unit) {
+        if (!isOnline(context)) {
             viewModel.setOnline(false)
             viewModel.setSnackBarMessage("Ingen internett-tilkobling. Vennligst sjekk forbindelsen din")
         }
@@ -91,7 +95,7 @@ fun ProductionScreen(
 
     // logic for info/help button
     if (uiState.showDialog) {
-        Information(
+        InformationDialog(
             onDismiss = { viewModel.hideDialog() }, InformationCardList(
                 informationList = listOf(
                     listOf(
@@ -149,7 +153,7 @@ fun ProductionScreen(
                     )
                 }
             })
-    }, snackbarHost = { CustomSnackbar(snackbarHostState = snackBarHostState) }, bottomBar = {
+    }, snackbarHost = { CustomSnackBar(snackBarHostState = snackBarHostState) }, bottomBar = {
         CustomBottomAppBar(
             listOf(
                 Triple(
@@ -168,16 +172,18 @@ fun ProductionScreen(
         )
     }) { innerPadding ->
 
-        if (uiState.expectedPowerProduction == 0.0)
-            LoadingScreen()
-        else if (LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
-            ProductionScreenLandscape(viewModel, uiState, innerPadding)
-        else
-            ProductionScreenPortrait(viewModel, uiState, innerPadding)
+        if (uiState.expectedPowerProduction == 0.0) LoadingScreen()
+        else if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) ProductionScreenLandscape(
+            viewModel,
+            uiState,
+            innerPadding
+        )
+        else ProductionScreenPortrait(viewModel, uiState, innerPadding)
 
     }
 }
 
+// For larger devices/screens
 @Composable
 fun ProductionScreenLandscape(
     viewModel: ProductionScreenViewModel, uiState: ProductionUIState, innerPadding: PaddingValues
@@ -224,13 +230,13 @@ fun ProductionScreenLandscape(
                 ProductionCard("Antall paneler", "${uiState.numPanels}", null)
             }
             item {
-                ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+                ProductionCard("Virkningsgrad", uiState.affectDegree.degree, null)
             }
         }
     }
 }
 
-
+// For smaller devices/screens
 @Composable
 fun ProductionScreenPortrait(
     viewModel: ProductionScreenViewModel, uiState: ProductionUIState, innerPadding: PaddingValues
@@ -261,7 +267,9 @@ fun ProductionScreenPortrait(
         }
 
         LazyVerticalGrid(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 50.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 50.dp),
             columns = GridCells.Fixed(2),
         ) {
             item {
@@ -278,13 +286,14 @@ fun ProductionScreenPortrait(
                 ProductionCard("Antall paneler", "${uiState.numPanels}", null)
             }
             item {
-                ProductionCard("Virkningsgrad", uiState.affectDegree.navn, null)
+                ProductionCard("Virkningsgrad", uiState.affectDegree.degree, null)
             }
         }
     }
 }
 
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun HomeScreenPreview() {

@@ -19,7 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +27,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,15 +36,16 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.team14.solarsaver.LocationScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
-import no.uio.ifi.in2000.team14.solarsaver.ui.utils.Information
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationCardList
+import no.uio.ifi.in2000.team14.solarsaver.ui.utils.InformationDialog
 
+// Composable for the start-screen, shown on app-startup
 @Composable
 fun StartScreen(
     navController: NavController
 ) {
     val isPortrait =
-        LocalContext.current.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
     val themeColor = Color.White  // Button color, alongside primary background color
     val gradientColors = listOf(
         // Primary color
@@ -53,24 +54,21 @@ fun StartScreen(
         Color("#9E75FF".toColorInt()),
     )
 
-    var showDialog by remember { mutableStateOf(false) }  // Used for the "Informasjon" button
+    var showDialog by rememberSaveable { mutableStateOf(false) }  // Used for the "Informasjon" button
 
     if (showDialog) {
-        Information(
-            onDismiss = { showDialog = false },
-            infocardList = InformationCardList(
+        InformationDialog(
+            onDismiss = { showDialog = false }, infocardList = InformationCardList(
                 informationList = listOf(
                     listOf(
                         "Hva er SolarSaver?",
                         R.drawable.solarsaver_lilla_med_tekst_endelig_design,
                         "SolarSaver er en solcellepanel-app med fokus på informasjon til brukeren. Ved bruk av vær- og strømdata vil den estimere strømproduksjon og forventet økonomisk besparrelse."
-                    ),
-                    listOf(
+                    ), listOf(
                         "Hvordan bruke SolarSaver",
                         null,
                         "For å bruke SolarSaver, vil du først måtte legge inn adressen til der du ønsker å finne informasjon. Etter dette må du legge inn noe data selv. Deretter, trykk på knappen 'Beregn' for å se all informasjon SolarSaver har å tilby!"
-                    ),
-                    listOf(
+                    ), listOf(
                         "Hjelp underveis",
                         R.drawable.hjelp_button_bilde_sort,
                         "Skulle du på noe som helst tidspunkt sitte fast eller trenge hjelp, trykk på hjelp-ikonet oppe i hjørnet av skjermen for informasjon om hva du kan gjøre på skjermen."
@@ -129,7 +127,7 @@ fun StartScreen(
                 contentColor = Color.Black
             ),
             border = BorderStroke(  // Makes a border around the button with the color set to themeColor
-                1.dp, themeColor
+                1.dp, Color.Black
             )
         ) {
             Text(text = "Informasjon")

@@ -17,7 +17,7 @@ import org.ramani.compose.MapProperties
 import org.ramani.compose.Symbol
 import org.ramani.compose.UiSettings
 
-
+// Composable to show the chosen location in a minimap in the data-screen and production-screen
 @Composable
 fun MiniMapComposable(
     lat: Double,

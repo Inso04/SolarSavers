@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+// Composable used in productionscreen
 @Composable
 fun ProductionCard(header: String, data: String, footer: String?) {
     Card(
@@ -26,9 +27,7 @@ fun ProductionCard(header: String, data: String, footer: String?) {
         elevation = CardDefaults.cardElevation(5.dp)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxSize(),
-            contentAlignment = Alignment.Center
+            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
         ) {
             Column(
                 verticalArrangement = Arrangement.Center,
@@ -46,8 +45,7 @@ fun ProductionCard(header: String, data: String, footer: String?) {
                     style = MaterialTheme.typography.titleLarge
                 )
                 Text(
-                    text = footer ?: "",
-                    style = MaterialTheme.typography.titleMedium
+                    text = footer ?: "", style = MaterialTheme.typography.titleMedium
                 )
             }
         }

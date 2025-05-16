@@ -1,9 +1,6 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
@@ -36,19 +33,14 @@ class AddressConversionTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun test_onCoordinateChange_successfulAddressConversion() = runTest {
-        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
-        val testScope = TestScope(testDispatcher)
 
         val testCoordinate = LatLng(59.221, 10.949)
         val expectedAddress = "Langøyfaret 4"
 
-        // Act
-        testScope.run {
-            vm.onCoordinateChange(testCoordinate)
-        }
+        val job = vm.onCoordinateChange(testCoordinate)
 
-        // Awaits for testscope to finish before moving any further
-        advanceUntilIdle()
+        job.join()
+
 
         // Assert
         assertEquals(testCoordinate, vm.locationUIState.value.coordinate)

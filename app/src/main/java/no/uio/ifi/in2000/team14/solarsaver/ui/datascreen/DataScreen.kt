@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -147,7 +148,9 @@ fun DataScreen(
                                 navController.navigate(ProductionScreen)
                             }
                         }
-                    }, enabled = uiState.nickname.isNotBlank()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = buttonColor),
+                    enabled = uiState.nickname.isNotBlank()
 
                 ) {
                     Text("Fullfør")
@@ -157,7 +160,7 @@ fun DataScreen(
                 Button(
                     modifier = Modifier.height(48.dp), onClick = {
                         viewModel.updateNicknameDialog()
-                    }) {
+                    }, colors = ButtonDefaults.buttonColors(containerColor = buttonColor)) {
                     Text("Avbryt")
                 }
             })

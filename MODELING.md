@@ -33,7 +33,6 @@ sequenceDiagram
     DataSource->>Api: Calls on re.jrc.ec.europa.eu with given coordinates
     Api->>DataSource: Returns radiation from coordinates
     DataSource->>Repository: Returns a list of monthly radiation
-    DataSource->>Repository: Returns a list of monthly radiation
     Repository->>Repository: calculateAverage()
     Repository->>App: Returns a list of average radiation for overall, summer & winter
 
@@ -88,7 +87,7 @@ flowchart TB
 
     PowerInfo([Show expected power production])
     FinanceInfo([Show expected saving and support])
-    WeatherInfo([Show expected weather today])
+    WeatherInfo([Show climate variables])
 
     Snack1([Show Snackbar with 'Invalid Address'])
     Snack2([Show Snackbar with 'Error fetching radiation data'])

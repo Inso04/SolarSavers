@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team14.solarsaver.data.coordinates.repository.CoordinateRepository
 import no.uio.ifi.in2000.team14.solarsaver.ui.location.LocationScreenViewModel
@@ -30,7 +29,6 @@ class AddressConversionTest {
         vm.coordinateRepository = TestCoordinateRepository()
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun test_onCoordinateChange_successfulAddressConversion() = runTest {
 

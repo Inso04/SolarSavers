@@ -1,5 +1,8 @@
 package no.uio.ifi.in2000.team14.solarsaver
 
+import android.location.Location
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -26,12 +29,11 @@ class TestCoordinateRepository : CoordinateRepository() {
 
 class AddressConversionTest {
 
-    private lateinit var viewModel: LocationScreenViewModel
+    private val vm: LocationScreenViewModel = LocationScreenViewModel()
 
     @BeforeEach
     fun setUp() {
-        viewModel = LocationScreenViewModel()
-        viewModel.coordinateRepository = TestCoordinateRepository()
+        vm.coordinateRepository = TestCoordinateRepository()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -45,15 +47,15 @@ class AddressConversionTest {
 
         // Act
         testScope.run {
-            viewModel.onCoordinateChange(testCoordinate)
+            vm.onCoordinateChange(testCoordinate)
         }
 
         // Awaits for testscope to finish before moving any further
         advanceUntilIdle()
 
         // Assert
-        assertEquals(testCoordinate, viewModel.locationUIState.value.coordinate)
-        assertEquals(expectedAddress, viewModel.locationUIState.value.address)
-        assertEquals(true, viewModel.locationUIState.value.hasLocation)
+        assertEquals(testCoordinate, vm.locationUIState.value.coordinate)
+        assertEquals(expectedAddress, vm.locationUIState.value.address)
+        assertEquals(true, vm.locationUIState.value.hasLocation)
     }
 }

@@ -73,10 +73,6 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.icons.extended)
 
-
-    implementation(libs.firebase.crashlytics.buildtools)
-    implementation(libs.firebase.dataconnect)
-
     implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.ktor.client.auth)

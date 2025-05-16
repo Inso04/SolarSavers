@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 
 /**
  * Button for use in the [CustomBottomAppBar] and for navigation to the result screens.
@@ -60,11 +61,12 @@ fun SplitButton(
                     topEndPercent = if (i == buttonContent.size - 1 && roundedEnd) 50 else 0,
                 ),
                 colors = ButtonDefaults.buttonColors(
+                    containerColor = buttonColor,
                     disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer
                 ),
                 enabled = isActive != i,
-                border = BorderStroke(width = 4.dp, color = MaterialTheme.colorScheme.primary)
+                border = BorderStroke(width = 4.dp, color = buttonColor)
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 
 // The outer informative card which are presented when the info-icon is clicked on every screen
 // Consists of one or more informationcards in a list.
@@ -102,7 +103,7 @@ fun InformationDialog(
                 }
                 item {
                     TextButton(onClick = onDismiss) {  // Closes the dialog/card
-                        Text("Lukk")
+                        Text("Lukk", color = buttonColor)
                     }
                 }
             }

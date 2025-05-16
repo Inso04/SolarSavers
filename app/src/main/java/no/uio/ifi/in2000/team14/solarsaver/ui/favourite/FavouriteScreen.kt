@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -64,6 +65,7 @@ import no.uio.ifi.in2000.team14.solarsaver.ProductionScreen
 import no.uio.ifi.in2000.team14.solarsaver.R
 import no.uio.ifi.in2000.team14.solarsaver.WeatherScreen
 import no.uio.ifi.in2000.team14.solarsaver.data.database.model.Favourite
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.theme.topBarColor
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomBottomAppBar
 import no.uio.ifi.in2000.team14.solarsaver.ui.utils.CustomSnackBar
@@ -159,13 +161,13 @@ fun FavouriteScreen(
                 Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = buttonColor
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     "Favoritter",
                     style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Bold, color = buttonColor
                     ),
                 )
             }
@@ -185,6 +187,7 @@ fun FavouriteScreen(
                         .padding(vertical = 30.dp)
                         .fillMaxWidth(0.9f)
                         .height(48.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = buttonColor)
                 ) {
                     Text("+ Legg til favoritter")
                 }
@@ -225,6 +228,7 @@ fun FavouriteScreen(
                                 .padding(vertical = 30.dp)
                                 .fillMaxWidth(0.9f)
                                 .height(48.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = buttonColor)
                         ) {
                             Text("+ Legg til favoritter")
                         }
@@ -253,14 +257,14 @@ fun FavouriteScreen(
                     scope.launch {
                         snackBarHostState.showSnackbar("Favoritt slettet.")
                     }
-                }) {
+                }, colors = ButtonDefaults.buttonColors(containerColor = buttonColor)) {
                     Text("Ja, slett")
                 }
             },
             dismissButton = {
                 TextButton(onClick = {
                     viewModel.setFavouriteToDelete(null)
-                }) {
+                }, colors = ButtonDefaults.buttonColors(containerColor = buttonColor)) {
                     Text("Avbryt")
                 }
             },
@@ -304,7 +308,7 @@ fun FavouriteScreen(
                         viewModel.setFavouriteToEdit(null)
                         viewModel.onInputChange("")
                         viewModel.setSnackBarMessage(null)
-                    }) {
+                    }, colors = ButtonDefaults.buttonColors(containerColor = buttonColor)) {
                     Text("Avbryt")
                 }
             })
@@ -473,14 +477,14 @@ fun FavouriteCard(
                     Text(
                         "Rediger Kallenavn",
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = buttonColor
                     )
                 }
                 TextButton(onClick = { onRemove() }) {
                     Text(
                         "Slett favoritt",
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = buttonColor
                     )
                 }
             }

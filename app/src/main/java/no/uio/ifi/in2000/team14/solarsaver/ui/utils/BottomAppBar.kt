@@ -15,6 +15,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team14.solarsaver.R
+import no.uio.ifi.in2000.team14.solarsaver.ui.theme.buttonColor
 
 /**
  * Bottom app bar for the result screens.
@@ -29,7 +30,8 @@ fun CustomBottomAppBar(
     buttonContent: List<Triple<String, @Composable () -> Unit, () -> Unit>>, isActive: Int
 ) {
     BottomAppBar(
-        modifier = Modifier.height(appBarHeight())
+        modifier = Modifier.height(appBarHeight()),
+        contentColor = buttonColor
     ) {
         SplitButton(buttonContent, isActive, roundedEnd = false)
     }

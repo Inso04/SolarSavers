@@ -96,7 +96,6 @@ The key word is often the first word in the method's name. The three most used k
 - **get** -> Indicates that the method is retrieving something from somewhere (e.g. an API)
 - **calculate** -> Signals that the method is doing a mathematical operation. Often it will be finding certain values where there are several variables that are in play, or finding averages
 - **convert** -> Tells that the method is used for converting data from one type to another. A specific example from the project is `convertCoordinatesToAddress()`, where input type is two integers and output is of the type `String?`
-
 It is not compulsory to follow these key words, but it is highly advised to do so, given that these key words signal what the method does and its upmost key functions are.
 If there are doubt of which to use or functions that fit several of the key words given above, one is to pick the most fitting key word for the given method that is questioned.
 
@@ -110,7 +109,7 @@ As stated, all viewmodels are to be named ``viewModel`` as inputs. However, ther
 Each viewmodel is to have the following architecture as a bare minimum. Example is a FinanceViewModel:
 ```kotlin
 class FinanceViewModel : ViewModel() {
-    private val _financeRepository: FinanceRepository = FinanceRepository()
+    private val financeRepository: FinanceRepository = FinanceRepository()
     private val _financeUIState = MutableStateFlow(FinanceUIState())
     val financeUIState = _financeUIState.asStateFlow()
 }
@@ -118,7 +117,7 @@ class FinanceViewModel : ViewModel() {
 All viewmodels are to follow this architecture. A more general and descriptive architecture is as follows:
 ```
 class *name + 'ViewModel'*: ViewModel() {
-    private val _*name*+'Repostitory': *type of repository* = *repository*
+    private val *name*+'Repostitory': *type of repository* = *repository*
     (Other repositories)
     private val _*name*+'UIState': *type of uistate* = MutableStateFlow(*uistate*)
     val _*name*+'UIState': *type of uistate* = _*name*+asStateFlow()
@@ -126,11 +125,10 @@ class *name + 'ViewModel'*: ViewModel() {
 ```
 If one has to declare other repositories, one is to do so with the following two rules:
 1. The "main repository" (the repository linked to the screen) is **<u>always</u>** to be declared first
-2. All other repositories is to be declared in alphabetical order and without in-between spacing 
-It is compulsory for all **private repositories** to start with a "_", to signal that the repository in question is private.
+2. All other repositories is to be declared in alphabetical order and without in-between spacing
 
 ## Maintenance and further development
-SolarSaver is a complex project, made up of 4 different APIs and numerous libraries and repositories. Therefor, it is crucial to understand the different components of the project, its role and how it works together with other components.
+SolarSaver is a complex project, made up of 5 different APIs and numerous libraries and repositories. Therefor, it is crucial to understand the different components of the project, its role and how it works together with other components.
 This section includes:
 1. [Documentation](#documentation)
 2. [Info about API-level](#api-level)
@@ -211,7 +209,7 @@ This is a Room-database used solely for the purpose of storing favourites. It ha
 and uses nicknames as its primary key. The rest of the columns are input-values the user has provided during the addition of a favourite.
 
 #### Front-end
-The app has a total of 7 screens, alongside utilities used in various degree. 
+The app has a total of 7 screens, alongside utilities used in various degree.
 
 ##### Datascreen
 Presents the user with the chosen location, as well as the options to provide inputs to roof-details.
@@ -220,9 +218,45 @@ from the API's, and does all the calculations before providing them to the resul
 
 ##### FavoriteScreen
 Presents the user with all of its favourited locations, along with the options to change nicknames, delete favourites, and navigate to the results.
+
 For further development, there are two main functionalities that needs to be assessed:
 - make sure to understand how favourites are updated
 - make sure to understand how the data is retrieved and processed during navigating to results from a favourite-card.
 
 ##### FinanceScreen
 Creates an overview of all financial benefits and estimates. This includes support from the Norwegian government, support from Enova and an estimated savings per month.
+
+For UI-changes, one is to do so in ``FinanceScreen.kt``. **NB:** There are three different possible states that can be found in ``FinanceScreen``:
+- Normal (data is shown)
+- Loading (data is loading)
+- Screen not available (data is not available due to address being outside of Norway)
+
+If one is to change the UI of one of these states, one has to make sure that they are in the correct part of the if-statements.
+
+For back-end and data changes, one is to do so in ``FinanceViewModel.kt``. Certain methods, such as ``setUIState()``, ``runCalculations()`` and ``resetCalculations()`` are **<u>NOT</u>** to be re-written unless one is absolutely sure how to do so. These are helping methods that are linked towards the ResultViewModel, a viewmodel that acts as a "super-viewmodel" for the entire project.
+
+##### LocationScreen
+Presents the user with a MapLibre-map, allows the user to either manually write in addresses or choose the desired location using the map itself.
+For further development, understanding the connection between the datascreen and locationscreen is important,
+as the data used in datascreen heavily relies on the coordinates received from the locationscreen.
+
+##### ProductionScreen
+Presents the user with information about the estimated power-production as a result of using solar-panels in the location chosen.
+
+The screen is simple, as it only conducts local calculations without the need of any other datasource. Therefore changes
+to this screen does not require too much understanding of the other components.
+
+##### StartScreen
+The simplest screen of all screens in the project. The start screen is an introduction screen that has an information button and a start button ("Kom i gang").
+
+To change theme color, change the color of *themeColor*. Be advised: Changing theme color also changes the color of the buttons. The purple secondary color is a hex-color and can be changed in the first column's modifier.
+
+The pentagon logo of SolarSaver is a .png and is therefore not easily changeable.
+
+##### WeatherScreen
+Presents the user with standardized result-values for the different weather-variables used in calculation.
+This screen is also simplistic and solely uses local calculations, and does therefore not require much understanding of the other components under
+further development.
+
+##### Utilities
+All utilities have their own unique set of abilities and use cases. However, common for each utility is that it is used across several screens, e.g viewmodels.

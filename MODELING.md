@@ -616,53 +616,48 @@ Use case-beskrivelse hjelper utviklere med å forstå systemets funksjonelle kra
 
 Brukstilfelle: Estimering av solenergiproduksjon for en boligeiendom
 
-Navn: Anslå solenergiproduksjon
-actor: Huseier (bruker)
-Mål: Å estimere forventet månedlig solenergiproduksjon for en gitt eiendom, og kunne lagre og utforske resultatene (f.eks. favoritter, vær- og finansdata).
+**Navn:** Anslå solenergiproduksjon<br>
+**Actor:** Huseier (bruker)<br>
+**Mål:** Å estimere forventet månedlig solenergiproduksjon for en gitt eiendom, og kunne lagre og utforske resultatene (f.eks. favoritter, vær- og finansdata).
 
 Forutsetninger (preconditions):
-   •	Brukeren har en enhet med SolarSaver-appen installert (Android-basert, gitt koden).
-   •	Appen har internettilgang for å hente data fra eksterne APIer (GeoNorge, PVGIS, Frost).
-   •	Brukeren kjenner sin adresse og grunnleggende takdetaljer (areal, vinkel, retning).
+- Brukeren har en enhet med SolarSaver-appen installert (Android-basert, gitt koden).
+- Appen har internettilgang for å hente data fra eksterne APIer (GeoNorge, PVGIS, Frost).
+- Brukeren kjenner sin adresse og grunnleggende takdetaljer (areal, vinkel, retning).
 
 Hovedscenario for suksess:
 
 1.	Start appen:
-   •    Brukeren åpner SolarSaver-appen. Startskjermen vises.
+       - Brukeren åpner SolarSaver-appen. Startskjermen vises.
 
 2.	Skriv inn adresse:
-   •	Brukeren skriver inn adresse.
-   •	De fyller inn takareal, takvinkel og velger himmelretning.
+       - Brukeren skriver inn adresse.
+       - De fyller inn takareal, takvinkel og velger himmelretning.
 
 3.	Start beregning:
-   •	Brukeren trykker på knappen "Beregn estimert energi".
-   •	Appen henter koordinater via GeoNorge, stråling via PVGIS og værdata via Frost.
+       - Brukeren trykker på knappen "Beregn estimert energi".
+       - Appen henter koordinater via GeoNorge, stråling via PVGIS og værdata via Frost.
 
 4.	Justering og beregning:
-   •	Appen justerer strålingsdata basert på værforhold.
-   •	Deretter beregnes månedlig strømproduksjon.
+       - Appen justerer strålingsdata basert på værforhold.
+       - Deretter beregnes månedlig strømproduksjon.
 
 5.	Vis resultat
-   .    Resultater vises, inkludert innkommende stråling og estimert kWh-produksjon.
+       - Resultater vises, inkludert innkommende stråling og estimert kWh-produksjon.
 
 6.	Lagre som favoritt
-   .    Brukeren kan trykke "Legg til favoritt" for å lagre beregningen lokalt i Room-database.
+       - Brukeren kan trykke "Legg til favoritt" for å lagre beregningen lokalt i Room-database.
 
 7.   Se favoritter
-   .    Brukeren åpner Favoritter-skjermen.
-   .    En liste over lagrede estimater vises; brukeren kan åpne detaljer.
+       - Brukeren åpner Favoritter-skjermen.
+       - En liste over lagrede estimater vises; brukeren kan åpne detaljer.
 
 8.   Utforsk tilleggdata (valgfritt)
-    .   Brukeren kan se detaljerte værdata (Vær-skjerm).
-    .   Utforske økonomisk informasjon (Finans-skjerm).
-    .   Bruke kart for å velge adresse visuelt.
+        - Brukeren kan se detaljerte værdata (Vær-skjerm).
+        - Utforske økonomisk informasjon (Finans-skjerm).
+        - Bruke kart for å velge adresse visuelt.
 
 Postbetingelser (Postconditions):
-   •	Brukeren får se estimert solenergi og kan lagre eller gjenbruke data senere.
-   •    Favoritter er lagret lokalt og tilgjengelig.
-   •    Ekstern data om vær og økonomi er tilgjengelig.
-
-Unntak:
-   •    Ugyldig input (f.eks. feil adresse) kan gi standardverdier.
-   •    Dersom APIer er utilgjengelige, kan null- eller reserveverdier vises.
-   •    Tegn som Æ, Ø og Å kan føre til feil ved visse oppslag.
+- Brukeren får se estimert solenergi og kan lagre eller gjenbruke data senere.
+- Favoritter er lagret lokalt og tilgjengelig.
+- Ekstern data om vær og økonomi er tilgjengelig.

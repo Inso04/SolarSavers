@@ -156,7 +156,7 @@ class DataViewModel(db: AppDatabase, resultViewModel: ResultsViewModel) : ViewMo
 
             // Calculates net-radiation-values based on the weather-variables
             val incomingEnergy = calculateNetRadiation(
-                radiationList[0], cloudiness, snowLevel
+                radiationList[0], snowLevel
             )
 
             _dataUIState.update {

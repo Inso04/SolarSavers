@@ -160,7 +160,7 @@ fun DataScreen(
                 Button(
                     modifier = Modifier.height(48.dp), onClick = {
                         viewModel.updateNicknameDialog()
-                    }, colors = ButtonDefaults.buttonColors(contentColor = buttonColor)) {
+                    }, colors = ButtonDefaults.buttonColors(containerColor = buttonColor)) {
                     Text("Avbryt")
                 }
             })

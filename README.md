@@ -35,8 +35,7 @@ Only Android Studio is required.
 - Jetpack compose
 - Ktor
 - Coil
-- Firebase (needs explanation)
 - Room
-- Material (3)
+- Material3
 - slf4j enables logging of API calls
 
